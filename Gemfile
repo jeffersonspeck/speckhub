@@ -3,7 +3,8 @@ ruby "3.4.13"
 
 gem "rails", "~> 8.1.4"
 gem "sprockets-rails"
-gem "pg", "~> 1.6"
+# Compiled from source: the precompiled build needs a newer glibc than the production server has.
+gem "pg", "~> 1.6", force_ruby_platform: true
 gem 'rack', '~> 3.2'
 gem 'zeitwerk', '~> 2.7'
 gem "puma", "~> 7.2"

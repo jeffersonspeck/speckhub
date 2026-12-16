@@ -1,0 +1,18 @@
+<%# locals: item: — what the radar shows about an item when one of its dates is pointed at %>
+<div class="radar-card">
+  <div class="radar-card-header">
+    <%= render "radar_items/avatar", item: item %>
+    <div><strong><%= item.full_name %></strong><small><%= radar_summary(item) %></small></div>
+  </div>
+  <ul>
+    <% item.schedule.each do |milestone| %>
+      <% type = radar_date_type(item, milestone) %>
+      <% past = milestone.days.negative? %>
+      <li class="<%= class_names("radar-date-#{type}", "is-past": past) %>" data-date="<%= type %>">
+        <span class="radar-key"><i class="fas <%= RadarHelper::RADAR_DATE_ICONS[type] %>"></i></span>
+        <div><small><%= t("radar.dates.#{type}") %></small><b><%= radar_date_text(item, milestone) %></b></div>
+        <span class="<%= class_names("radar-countdown", (radar_urgency(milestone) unless past)) %>"><%= past ? t("radar.past") : radar_countdown(milestone) %></span>
+      </li>
+    <% end %>
+  </ul>
+</div>

@@ -1,0 +1,109 @@
+<% content_for :title, @delphi_study.title %>
+<div class="container py-5" style="max-width: 860px;">
+  <div class="journey-panel mb-4">
+    <div class="p-4 p-lg-5">
+      <span class="page-eyebrow"><%= t("journey.research.delphi.public_results.eyebrow") %></span>
+      <h1 class="h3"><%= @delphi_study.title %></h1>
+      <div class="d-flex flex-wrap gap-2 mb-3">
+        <span class="badge text-bg-light text-dark border"><%= t("journey.research.delphi.variants.#{@delphi_study.variant}") %></span>
+        <span class="badge text-bg-light text-dark border"><%= t("journey.research.delphi.statuses.#{@delphi_study.status}") %></span>
+      </div>
+
+      <% if @delphi_study.objective.present? %>
+        <h2 class="h6 text-muted mb-1"><%= t("journey.research.delphi.fields.objective") %></h2>
+        <p><%= rich_text_content(@delphi_study.objective) %></p>
+      <% end %>
+
+      <% if @delphi_study.description.present? %>
+        <h2 class="h6 text-muted mb-1"><%= t("journey.research.delphi.fields.description") %></h2>
+        <p><%= rich_text_content(@delphi_study.description) %></p>
+      <% end %>
+
+      <% if @delphi_study.stopping_criteria.present? %>
+        <h2 class="h6 text-muted mb-1"><%= t("journey.research.delphi.fields.stopping_criteria") %></h2>
+        <p class="text-muted"><%= rich_text_content(@delphi_study.stopping_criteria) %></p>
+      <% end %>
+
+      <div class="row g-2 small text-muted mb-3">
+        <div class="col-auto"><%= t("journey.research.delphi.fields.scale_min") %> – <%= t("journey.research.delphi.fields.scale_max") %>: <strong><%= @delphi_study.scale_min %>–<%= @delphi_study.scale_max %></strong></div>
+        <div class="col-auto"><%= t("journey.research.delphi.consolidation.fields.consensus") %>: <strong><%= @delphi_study.consensus_threshold %>%</strong></div>
+        <% if @delphi_study.max_rounds.present? %>
+          <div class="col-auto"><%= t("journey.research.delphi.fields.max_rounds") %>: <strong><%= @delphi_study.max_rounds %></strong></div>
+        <% end %>
+      </div>
+
+      <div class="d-flex flex-wrap gap-3 small text-muted">
+        <span><i class="fas fa-folder-tree me-1"></i><%= @research_project.title %></span>
+        <span><i class="fas fa-users me-1"></i><%= t("journey.research.delphi.summary_line", participants: @delphi_study.active_participants.count, rounds: @delphi_study.delphi_rounds.count) %></span>
+      </div>
+
+      <div class="alert alert-light border small mt-3 mb-0"><i class="fas fa-user-secret me-2"></i><%= t("journey.research.delphi.public_results.anonymity_note") %></div>
+    </div>
+  </div>
+
+  <div class="journey-panel mb-4">
+    <div class="p-4">
+      <h2 class="h6"><%= t("journey.research.delphi.public_results.methodology_title") %></h2>
+      <p class="mb-0"><%= t("journey.research.delphi.methodology.variant_descriptions.#{@delphi_study.variant}_html") %></p>
+    </div>
+  </div>
+
+  <%= render "shared/delphi_methodology_help" %>
+
+  <% if @closed_rounds.any? %>
+    <% @closed_rounds.each do |round| %>
+      <section class="journey-panel mt-4">
+        <div class="journey-panel-header">
+          <div><span><%= t("journey.research.delphi.rounds.eyebrow") %></span><h2><%= t("journey.research.delphi.rounds.number_label", number: round.number) %></h2></div>
+          <span class="badge text-bg-<%= round.consensus_reached? ? "success" : "warning" %>"><%= round.consensus_reached? ? t("journey.research.delphi.rounds.consensus_reached") : t("journey.research.delphi.rounds.consensus_not_reached") %></span>
+        </div>
+        <div class="p-4">
+          <% if round.instructions.present? %><p class="text-muted small"><%= rich_text_content(round.instructions) %></p><% end %>
+          <% round.delphi_statements.ordered.each do |statement| %>
+            <div class="border rounded p-3 mb-3">
+              <div class="d-flex justify-content-between align-items-start gap-3 mb-2">
+                <p class="mb-0"><%= rich_text_content(statement.body) %></p>
+                <span class="badge text-bg-<%= statement.consensus_reached? ? "success" : "warning" %> flex-shrink-0"><%= statement.consensus_reached? ? t("journey.research.delphi.consolidation.yes") : t("journey.research.delphi.consolidation.no") %></span>
+              </div>
+              <div class="row g-2 small text-muted mb-3">
+                <div class="col-auto"><%= t("journey.research.delphi.consolidation.fields.median") %>: <strong><%= statement.median_score || "—" %></strong></div>
+                <div class="col-auto"><%= t("journey.research.delphi.consolidation.fields.iqr") %>: <strong><%= statement.iqr || "—" %></strong></div>
+                <div class="col-auto"><%= t("journey.research.delphi.consolidation.fields.agreement") %>: <strong><%= statement.percent_agreement ? "#{statement.percent_agreement}%" : "—" %></strong></div>
+              </div>
+              <% responses = statement.delphi_responses.real.order(:score, :id) %>
+              <% if responses.any? %>
+                <button type="button" class="btn btn-link btn-sm p-0" data-bs-toggle="collapse" data-bs-target="#public-responses-<%= statement.id %>"><%= t("journey.research.delphi.public_results.view_responses", count: responses.count) %></button>
+                <div class="collapse mt-2" id="public-responses-<%= statement.id %>">
+                  <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0">
+                      <thead>
+                        <tr>
+                          <% if @delphi_study.show_registered_participant_names? %><th><%= t("journey.research.delphi.public_results.respondent") %></th><% end %>
+                          <th style="width: 1%"><%= t("journey.research.delphi.public_results.response_score") %></th>
+                          <th><%= t("journey.research.delphi.public_results.response_comment") %></th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <% responses.each do |response| %>
+                          <tr>
+                            <% if @delphi_study.show_registered_participant_names? %>
+                              <td class="text-muted"><%= response.delphi_participant.registered? ? response.delphi_participant.name : t("journey.research.delphi.public_results.anonymous_respondent") %></td>
+                            <% end %>
+                            <td><span class="badge text-bg-light text-dark border"><%= response.score || t("journey.research.delphi.statements.no_score") %></span></td>
+                            <td class="text-muted"><%= response.comment.present? ? rich_text_content(response.comment) : "—" %></td>
+                          </tr>
+                        <% end %>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              <% end %>
+            </div>
+          <% end %>
+        </div>
+      </section>
+    <% end %>
+  <% else %>
+    <div class="journey-panel mt-4"><div class="p-4"><p class="text-muted mb-0"><%= t("journey.research.delphi.public_results.no_rounds_yet") %></p></div></div>
+  <% end %>
+</div>

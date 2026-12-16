@@ -1,0 +1,47 @@
+<div class="container-fluid">
+  <div class="shadow-sm p-3 mb-4 bg-white rounded">
+    <h1 class="mb-0"><%= t('titles.details', model: Certificate) %></h1>
+    <div class="shadow-sm p-4 mb-4 bg-white rounded">
+      <% if flash.any? %>
+        <% flash.each do |type, message| %>
+          <div class="alert <%= alert_class_for(type) %> alert-dismissible fade show" role="alert">
+            <%= message %>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+          </div>
+        <% end %>
+      <% end %>
+      <div class="form-group mb-3">
+        <p><strong><%= Certificate.human_attribute_name(:name) %>:</strong></p>
+        <div>
+          <%= @certificate.try(:name) %>
+        </div>
+      </div>
+      <div class="form-group mb-3">
+        <p><strong><%= t("app.certificates.event") %>:</strong></p>
+        <div>
+          <%= @certificate.event.try(:name) %>
+        </div>
+      </div>
+      <div class="form-group mb-3">
+        <p><strong><%= t("app.certificates.template") %>:</strong></p>
+        <div>
+          <%= @certificate.certificate_template.try(:name) %>
+        </div>
+      </div>
+      <div class="form-group mb-3">
+        <p><strong><%= t("app.certificates.issued_at") %>:</strong></p>
+        <div>
+          <%= l(@certificate.issued_at, format: :default) if @certificate.issued_at %>
+        </div>
+      </div>
+      <div class="mt-3">
+        <%= link_to edit_certificate_path(@certificate), class: "btn btn-warning" do %>
+          <i class="fas fa-pen"></i> <%= t('actions.edit') %>
+        <% end %>
+        <%= link_to certificates_path, class: "btn btn-secondary" do %>
+          <i class="fas fa-arrow-left"></i> <%= t('actions.back') %>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>

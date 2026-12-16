@@ -1,0 +1,17 @@
+pt-BR:
+  help_content:
+    title: "Manual de ajuda"
+    subtitle: "Cadastre o conteúdo de ajuda exibido no ícone de dúvida de cada tela, em cada idioma."
+    routine: "Tela / rotina"
+    locale: "Idioma"
+    body: "Conteúdo"
+    body_hint: "Você pode colar ou arrastar imagens (prints) diretamente no editor."
+    published: "Publicado"
+    register: "Cadastrar"
+    new: "Novo conteúdo de ajuda"
+    edit: "Editar conteúdo de ajuda"
+    missing: "Ainda não há conteúdo de ajuda cadastrado para esta tela."
+    flashes:
+      created: "Conteúdo de ajuda cadastrado."
+      updated: "Conteúdo de ajuda atualizado."
+      deleted: "Conteúdo de ajuda removido."

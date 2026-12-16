@@ -1,0 +1,2 @@
+<%# locals: institutions:, linkable: false %>
+<% institutions.each do |institution| %><span><i class="fas fa-building"></i><% if local_assigns[:linkable] && institution.company.slug.present? %><%= link_to institution.company.name, public_company_profile_path(institution.company.slug) %><% else %><%= institution.company.name %><% end %></span><% end %>

@@ -1,0 +1,17 @@
+<div id="<%= dom_id company_user %>">
+  <p>
+    <strong><%= CompanyUser.human_attribute_name(:user) %>:</strong>
+    <%= company_user.user_id %>
+  </p>
+
+  <p>
+    <strong><%= CompanyUser.human_attribute_name(:company) %>:</strong>
+    <%= company_user.company_id %>
+  </p>
+
+  <p>
+    <strong><%= CompanyUser.human_attribute_name(:role) %>:</strong>
+    <%= company_user.role %>
+  </p>
+
+</div>

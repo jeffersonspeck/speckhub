@@ -1,0 +1,8 @@
+pt-BR:
+  activerecord:
+    errors:
+      models:
+        research_portfolio:
+          attributes:
+            research_project_type:
+              inactive: "está inativo e não pode ser escolhido"

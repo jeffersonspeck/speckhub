@@ -1,0 +1,147 @@
+<article id="update-<%= update.id %>" class="timeline-item" data-timeline-item>
+  <span class="timeline-item-dot <%= update.addressed? ? "is-addressed" : "is-pending" %>"></span>
+
+  <div class="timeline-item-card">
+    <div class="timeline-item-row">
+      <% if research_project_participant %>
+        <div class="journey-category-order" aria-label="<%= t("app.common.move_up") %> / <%= t("app.common.move_down") %>">
+          <% if update_positions[update.id].to_i.zero? %>
+            <button class="btn btn-sm btn-light border" type="button" disabled aria-label="<%= t("app.common.move_up") %>"><i class="fas fa-arrow-up"></i></button>
+          <% else %>
+            <%= button_to move_up_research_project_update_path(research_project, update), method: :patch, class: "btn btn-sm btn-light border", form: { class: "d-inline-flex" }, title: t("app.common.move_up"), aria: { label: t("app.common.move_up") } do %><i class="fas fa-arrow-up"></i><% end %>
+          <% end %>
+          <% if update_positions[update.id] == update_positions.size - 1 %>
+            <button class="btn btn-sm btn-light border" type="button" disabled aria-label="<%= t("app.common.move_down") %>"><i class="fas fa-arrow-down"></i></button>
+          <% else %>
+            <%= button_to move_down_research_project_update_path(research_project, update), method: :patch, class: "btn btn-sm btn-light border", form: { class: "d-inline-flex" }, title: t("app.common.move_down"), aria: { label: t("app.common.move_down") } do %><i class="fas fa-arrow-down"></i><% end %>
+          <% end %>
+        </div>
+      <% end %>
+
+      <button class="timeline-item-toggle" type="button" data-bs-toggle="collapse" data-bs-target="#update-content-<%= update.id %>" aria-expanded="false" aria-controls="update-content-<%= update.id %>">
+        <i class="fas fa-chevron-right timeline-item-caret"></i>
+        <div class="timeline-item-summary">
+          <div class="d-flex justify-content-between gap-2 flex-wrap">
+            <span><strong><%= update.user.name %></strong> <small class="text-muted"><%= l(update.created_at, format: :short) %></small></span>
+            <span class="badge <%= update.addressed? ? "text-bg-success" : "text-bg-warning" %>"><%= t("journey.research.timeline.statuses.#{update.status}") %></span>
+          </div>
+          <p class="timeline-item-excerpt"><%= rich_text_excerpt(update.body) %></p>
+        </div>
+      </button>
+    </div>
+
+    <div class="collapse" id="update-content-<%= update.id %>">
+      <div class="timeline-item-body">
+        <% if research_project_participant %>
+          <div class="d-flex gap-2 justify-content-end mb-2">
+            <%= button_to t("journey.research.timeline.#{update.addressed? ? "mark_pending" : "mark_addressed"}"), toggle_status_research_project_update_path(research_project, update), method: :patch, class: "btn btn-sm btn-outline-secondary" %>
+            <% if research_project_owner || update.user_id == current_user.id %>
+              <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#edit-update-modal-<%= update.id %>" title="<%= t("app.common.edit") %>" aria-label="<%= t("app.common.edit") %>"><i class="fas fa-pen"></i></button>
+              <%= button_to research_project_update_path(research_project, update), method: :delete, class: "btn btn-sm btn-outline-danger d-inline-block", form: { data: { turbo_confirm: t("journey.research.timeline.confirm_remove_update") } }, title: t("app.common.delete") do %><i class="fas fa-trash"></i><% end %>
+            <% end %>
+          </div>
+        <% end %>
+
+        <div class="journey-prose mb-3"><%= rich_text_content(update.body) %></div>
+        <% if update.attachments.attached? %>
+          <div class="d-flex flex-wrap gap-2 mb-3">
+            <% update.attachments.each do |attachment| %>
+              <%= render "shared/attachment_viewer_link", url: rails_blob_path(attachment, disposition: "inline"), download_url: rails_blob_path(attachment, disposition: "attachment"), name: attachment.filename.to_s, content_type: attachment.content_type %>
+            <% end %>
+          </div>
+        <% end %>
+
+        <div class="mt-3 ps-3 border-start">
+          <h3 class="h6"><%= t("journey.research.timeline.comments.title") %></h3>
+          <% comments = update.comments.chronological %>
+          <% if comments.empty? %>
+            <p class="text-muted small"><%= t("journey.research.timeline.comments.empty") %></p>
+          <% else %>
+            <div class="d-flex flex-column gap-2 mb-3">
+              <% comments.each do |comment| %>
+                <div id="comment-<%= comment.id %>" class="timeline-comment">
+                  <div class="d-flex justify-content-between gap-2 flex-wrap">
+                    <div><strong><%= comment.user.name %></strong> <small class="text-muted"><%= l(comment.created_at, format: :short) %></small></div>
+                    <div class="d-flex gap-2 align-items-center">
+                      <span class="badge <%= comment.addressed? ? "text-bg-success" : "text-bg-warning" %>"><%= t("journey.research.timeline.statuses.#{comment.status}") %></span>
+                      <% if research_project_participant %>
+                        <%= button_to t("journey.research.timeline.#{comment.addressed? ? "mark_pending" : "mark_addressed"}"), toggle_status_research_project_update_comment_path(research_project, update, comment), method: :patch, class: "btn btn-sm btn-outline-secondary" %>
+                        <% if research_project_owner || comment.user_id == current_user.id %>
+                          <% unless research_project.published? %>
+                            <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#edit-comment-modal-<%= comment.id %>" title="<%= t("app.common.edit") %>" aria-label="<%= t("app.common.edit") %>"><i class="fas fa-pen"></i></button>
+                          <% end %>
+                          <%= button_to research_project_update_comment_path(research_project, update, comment), method: :delete, class: "btn btn-sm btn-outline-danger d-inline-block", form: { data: { turbo_confirm: t("journey.research.timeline.confirm_remove_comment") } }, title: t("app.common.delete") do %><i class="fas fa-trash"></i><% end %>
+                        <% end %>
+                      <% end %>
+                    </div>
+                  </div>
+                  <div class="journey-prose"><%= rich_text_content(comment.body) %></div>
+                  <% if comment.attachments.attached? %>
+                    <div class="d-flex flex-wrap gap-2 mt-2">
+                      <% comment.attachments.each do |attachment| %>
+                        <%= render "shared/attachment_viewer_link", url: rails_blob_path(attachment, disposition: "inline"), download_url: rails_blob_path(attachment, disposition: "attachment"), name: attachment.filename.to_s, content_type: attachment.content_type %>
+                      <% end %>
+                    </div>
+                  <% end %>
+                </div>
+
+                <% if research_project_owner || comment.user_id == current_user.id %>
+                  <div class="modal fade" id="edit-comment-modal-<%= comment.id %>" tabindex="-1" aria-hidden="true">
+                    <div class="modal-dialog modal-dialog-centered modal-lg">
+                      <div class="modal-content">
+                        <div class="modal-header">
+                          <h5 class="modal-title"><%= t("app.common.edit") %></h5>
+                          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="<%= t('app.common.close') %>"></button>
+                        </div>
+                        <div class="modal-body">
+                          <%= form_with model: comment, url: research_project_update_comment_path(research_project, update, comment), method: :patch do |form| %>
+                            <div class="mb-3"><%= form.text_area :body, class: "form-control", rows: 5, required: true, id: "research_project_update_comment_#{comment.id}_body" %></div>
+                            <div class="text-end"><%= form.submit t("app.common.save"), class: "btn btn-primary" %></div>
+                          <% end %>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                <% end %>
+              <% end %>
+            </div>
+          <% end %>
+
+          <% if research_project_participant %>
+            <% if research_project.published? %>
+              <p class="text-muted small mb-0"><%= t("journey.research.timeline.comments.disabled_published") %></p>
+            <% else %>
+              <details class="timeline-comment-form">
+                <summary class="btn btn-sm btn-outline-primary"><i class="fas fa-comment me-1"></i><%= t("journey.research.timeline.comments.add") %></summary>
+                <%= form_with model: ResearchProjectUpdateComment.new, url: research_project_update_comments_path(research_project, update), class: "mt-2" do |form| %>
+                  <%= form.text_area :body, class: "form-control form-control-sm mb-2", rows: 2, required: true, placeholder: t("journey.research.timeline.comments.placeholder"), id: "research_project_update_comment_new_#{update.id}_body" %>
+                  <%= render "shared/attachment_dropzone", form: form, field: :attachments, hint: t("journey.research.timeline.comments.attachments_hint") %>
+                  <div class="text-end"><%= form.submit t("journey.research.timeline.comments.add"), class: "btn btn-sm btn-primary" %></div>
+                <% end %>
+              </details>
+            <% end %>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <% if research_project_owner || update.user_id == current_user.id %>
+    <div class="modal fade" id="edit-update-modal-<%= update.id %>" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title"><%= t("app.common.edit") %></h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="<%= t('app.common.close') %>"></button>
+          </div>
+          <div class="modal-body">
+            <%= form_with model: update, url: research_project_update_path(research_project, update), method: :patch do |form| %>
+              <div class="mb-3"><%= form.text_area :body, class: "form-control", rows: 8, required: true, id: "research_project_update_#{update.id}_body" %></div>
+              <div class="text-end"><%= form.submit t("app.common.save"), class: "btn btn-primary" %></div>
+            <% end %>
+          </div>
+        </div>
+      </div>
+    </div>
+  <% end %>
+</article>

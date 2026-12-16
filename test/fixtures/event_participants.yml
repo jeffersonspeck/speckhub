@@ -1,0 +1,19 @@
+one:
+  event: one
+  user: one
+  name: Proprietário
+  document: "11111111111"
+  document_type: CPF
+  phone: "11999990001"
+  email: owner@example.com
+  approved: false
+
+two:
+  event: two
+  user: two
+  name: Usuário Externo
+  document: "22222222222"
+  document_type: CPF
+  phone: "11999990002"
+  email: outsider@example.com
+  approved: true

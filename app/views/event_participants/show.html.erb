@@ -1,0 +1,127 @@
+<div class="container-fluid py-3">
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+      <h1 class="h3 mb-1"><i class="fa-solid fa-id-card text-primary me-2"></i><%= t("app.participants.record") %></h1>
+      <p class="text-muted mb-0"><%= @event.name %> · <%= @event.company.name %></p>
+    </div>
+    <div class="d-flex gap-2">
+      <% if event_manager? %>
+        <%= button_to toggle_approval_event_event_participant_path(@event, @participant), method: :patch,
+              class: "btn #{@participant.approved? ? 'btn-outline-warning' : 'btn-success'}" do %>
+          <i class="fa-solid <%= @participant.approved? ? 'fa-rotate-left' : 'fa-check' %> me-1"></i>
+          <%= @participant.approved? ? t('app.participants.remove_approval') : t('app.participants.approve') %>
+        <% end %>
+      <% end %>
+      <%= link_to event_path(@event), class: "btn btn-outline-secondary" do %>
+        <i class="fa-solid fa-arrow-left me-1"></i> <%= t("app.certificates.event") %>
+      <% end %>
+    </div>
+  </div>
+
+  <div class="alert <%= @participant.approved? ? 'alert-success' : 'alert-warning' %> d-flex align-items-center gap-2">
+    <i class="fa-solid <%= @participant.approved? ? 'fa-circle-check' : 'fa-clock' %>"></i>
+    <strong><%= @participant.approved? ? t('app.participants.approved') : t('app.participants.awaiting_approval') %></strong>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-7">
+      <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body p-4">
+          <h2 class="h5 mb-3"><%= t("app.participants.participant_data") %></h2>
+          <div class="row g-3">
+            <div class="col-md-6"><small class="text-muted d-block"><%= User.human_attribute_name(:name) %></small><strong><%= @participant.name %></strong></div>
+            <div class="col-md-6"><small class="text-muted d-block"><%= t("app.participants.document") %></small><strong><%= @participant.document %></strong></div>
+            <div class="col-md-6"><small class="text-muted d-block"><%= t("app.participants.email") %></small><%= @participant.email %></div>
+            <div class="col-md-6"><small class="text-muted d-block"><%= t("app.participants.phone") %></small><%= @participant.phone %></div>
+          </div>
+        </div>
+      </div>
+
+      <% if @event.need_files? %>
+        <div class="card border-0 shadow-sm">
+          <div class="card-body p-4">
+            <h2 class="h5 mb-2"><i class="fa-solid fa-paperclip text-primary me-2"></i><%= t("app.participants.documents") %></h2>
+            <p class="text-muted"><%= @event.files_text %></p>
+
+            <% if @participant.user == current_user && !@participant.approved? %>
+              <%= form_with model: @participant,
+                    url: upload_attachments_event_event_participant_path(@event, @participant),
+                    method: :patch, local: true, multipart: true, class: "mb-4" do |form| %>
+                <%= render "shared/attachment_dropzone", form: form, field: :attachments,
+                      accept: "image/*,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                      required: true %>
+                <div class="text-end"><%= form.submit t("app.participants.send"), class: "btn btn-primary" %></div>
+              <% end %>
+            <% end %>
+
+            <% if @participant.attachments.any? %>
+              <div class="list-group list-group-flush">
+                <% @participant.attachments.each do |attachment| %>
+                  <div class="list-group-item px-0 d-flex justify-content-between align-items-center">
+                    <%= render "shared/attachment_viewer_link", url: attachment.url, name: attachment.identifier, link_class: "text-decoration-none" %>
+                    <% if @participant.user == current_user && !@participant.approved? %>
+                      <button type="button" class="btn btn-sm btn-outline-danger js-remove-attachment"
+                              data-url="<%= attachment.url %>" data-identifier="<%= attachment.identifier %>"
+                              data-endpoint="<%= remove_attachment_event_event_participant_path(@event, @participant) %>">
+                        <i class="fa-solid fa-trash"></i>
+                      </button>
+                    <% end %>
+                  </div>
+                <% end %>
+              </div>
+            <% else %>
+              <p class="text-muted mb-0"><%= t("app.participants.no_documents") %></p>
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+    </div>
+
+    <div class="col-lg-5">
+      <div class="card border-0 shadow-sm">
+        <div class="card-body p-4">
+          <h2 class="h5 mb-3"><i class="fa-solid fa-certificate text-primary me-2"></i><%= t("app.participants.certificate") %></h2>
+          <% if can?(:generate_certificate, @participant) && @event.finished? && @participant.approved? && @event.certificates.exists? %>
+            <p class="text-muted"><%= t("app.participants.certificate_available") %></p>
+            <%= link_to generate_certificate_event_event_participant_path(@event, @participant, format: :pdf), class: "btn btn-primary w-100" do %>
+              <i class="fa-solid fa-file-pdf me-2"></i><%= t("app.participants.issue_certificate") %>
+            <% end %>
+          <% elsif !@participant.approved? %>
+            <p class="text-muted mb-0"><%= t("app.participants.approval_required") %></p>
+          <% elsif !@event.finished? %>
+            <p class="text-muted mb-0"><%= t("app.participants.event_must_finish") %></p>
+          <% else %>
+            <p class="text-muted mb-0"><%= t("app.participants.certificate_not_configured") %></p>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.addEventListener("turbo:load", () => {
+    document.querySelectorAll(".js-remove-attachment").forEach((button) => {
+      button.addEventListener("click", async () => {
+        if (!confirm("<%= j t("app.participants.remove_file_confirm") %>")) return;
+
+        const response = await fetch(button.dataset.endpoint, {
+          method: "DELETE",
+          headers: {
+            "X-CSRF-Token": document.querySelector('meta[name="csrf-token"]').content,
+            "Content-Type": "application/json",
+            "Accept": "application/json"
+          },
+          body: JSON.stringify({ file_identifier: button.dataset.identifier, file_url: button.dataset.url })
+        });
+
+        const result = await response.json();
+        if (response.ok) {
+          button.closest(".list-group-item").remove();
+        } else {
+          alert(result.message || "<%= j t("app.participants.remove_file_failed") %>");
+        }
+      });
+    });
+  });
+</script>

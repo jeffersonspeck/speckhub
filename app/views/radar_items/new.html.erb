@@ -1,0 +1,14 @@
+<% content_for :title, t("radar.new") %>
+<%= render "shared/flash" %>
+<div class="page-heading"><div class="page-heading-copy"><span class="page-eyebrow"><%= @company ? "#{t("app.navigation.company_radar")} · #{@company.name}" : t("radar.title") %></span><h1><%= @radar_item.parent ? t("radar.calls.new_for", name: @radar_item.parent.name) : t("radar.new") %></h1></div></div>
+<% if @institution_items.present? %>
+  <section class="journey-panel mb-4" id="institution-radar">
+    <div class="journey-panel-header"><div><span><%= t("radar.suggestions.eyebrow") %></span><h2><%= t("radar.suggestions.title") %></h2></div></div>
+    <%= form_with url: radar_subscriptions_path, class: "p-4" do |form| %>
+      <p class="text-muted small"><%= t("radar.suggestions.hint") %></p>
+      <%= render "radar_items/options", items: @institution_items %>
+      <div class="text-end mt-3"><%= form.submit t("radar.suggestions.add"), class: "btn btn-primary btn-sm" %></div>
+    <% end %>
+  </section>
+<% end %>
+<div class="journey-panel"><% if @institution_items.present? %><div class="journey-panel-header"><div><h2><%= t("radar.suggestions.other") %></h2></div></div><% end %><div class="p-4 p-lg-5"><%= render "form", radar_item: @radar_item %></div></div>

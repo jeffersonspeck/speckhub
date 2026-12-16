@@ -1,0 +1,48 @@
+<% content_for :title, @research_portfolio.name %>
+<%= render "shared/flash" %>
+<div class="page-heading">
+  <div class="page-heading-copy">
+    <span class="page-eyebrow"><%= @research_portfolio.research_project_type.name %> &middot; <%= t("journey.research_portfolios.statuses.#{@research_portfolio.status}") %></span>
+    <h1><%= @research_portfolio.name %></h1>
+    <% if @research_portfolio.research_institutions.any? %><div class="journey-meta mb-2"><%= render "shared/institution_badges", institutions: @research_portfolio.research_institutions.ordered %></div><% end %>
+    <div class="journey-prose"><%= rich_text_content(@research_portfolio.description) %></div>
+  </div>
+  <div class="d-flex gap-2">
+    <%= link_to edit_research_portfolio_path(@research_portfolio), class: "btn btn-light border" do %><i class="fas fa-pen me-2"></i><%= t("app.common.edit") %><% end %>
+    <%= button_to @research_portfolio, method: :delete, class: "btn btn-outline-danger", form: { data: { turbo_confirm: t("journey.research_portfolios.confirm_remove") } } do %><i class="fas fa-trash me-2"></i><%= t("app.common.delete") %><% end %>
+  </div>
+</div>
+
+<section class="journey-panel">
+  <div class="journey-panel-header">
+    <div><span><%= t("journey.research_portfolios.contents") %></span><h2><%= t("journey.research_portfolios.linked_research") %></h2></div>
+    <%= link_to new_research_project_path(research_portfolio_id: @research_portfolio.id), class: "btn btn-primary" do %><i class="fas fa-plus me-2"></i><%= t("journey.actions.new_research") %><% end %>
+  </div>
+  <div class="p-4">
+    <%= form_with url: attach_research_research_portfolio_path(@research_portfolio), method: :patch, class: "row g-2 align-items-end border rounded p-3 mb-4" do |form| %>
+      <div class="col-lg-9">
+        <%= render "shared/autocomplete_field",
+                   id: "portfolio_research_project_id",
+                   name: "research_project_id",
+                   label: t("journey.research_portfolios.attach_existing"),
+                   url: autocomplete_path(resource: "research_projects", research_portfolio_id: @research_portfolio.id),
+                   required: true,
+                   placeholder: t("journey.research_portfolios.search_research") %>
+      </div>
+      <div class="col-lg-3"><%= form.submit t("journey.research_portfolios.attach"), class: "btn btn-outline-primary w-100" %></div>
+    <% end %>
+
+    <% @research_projects.each do |research| %>
+      <div class="d-flex justify-content-between align-items-center border-bottom py-3 gap-3">
+        <div><%= link_to research.title, research, class: "fw-bold text-dark text-decoration-none" %><div class="text-muted"><%= t("journey.research.statuses.#{research.status}") %></div><% if research.research_institutions.any? %><div class="journey-meta mt-1"><%= render "shared/institution_badges", institutions: research.research_institutions.sort_by(&:position) %></div><% end %></div>
+        <div class="d-flex gap-2">
+          <%= link_to t("app.common.edit"), edit_research_project_path(research), class: "btn btn-sm btn-outline-primary" %>
+          <%= button_to t("journey.research_portfolios.detach"), detach_research_research_portfolio_path(@research_portfolio, research_project_id: research.id), method: :delete, class: "btn btn-sm btn-outline-danger", form: { data: { turbo_confirm: t("journey.research_portfolios.detach_confirm") } } %>
+        </div>
+      </div>
+    <% end %>
+    <% if @research_projects.empty? %><p class="text-muted mb-0"><%= t("journey.research_portfolios.no_research") %></p><% end %>
+  </div>
+</section>
+
+<%= render "shared/research_contributors", contributors: @research_portfolio.research_contributors.ordered %>

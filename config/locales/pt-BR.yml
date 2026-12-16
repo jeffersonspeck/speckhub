@@ -1,0 +1,173 @@
+pt-BR:
+  date:
+    month_names: [~, Janeiro, Fevereiro, Março, Abril, Maio, Junho, Julho, Agosto, Setembro, Outubro, Novembro, Dezembro]
+    day_names: [Domingo, Segunda-feira, Terça-feira, Quarta-feira, Quinta-feira, Sexta-feira, Sábado]
+    abbr_month_names: [~, Jan, Fev, Mar, Abr, Mai, Jun, Jul, Ago, Set, Out, Nov, Dez]
+    abbr_day_names: [Dom, Seg, Ter, Qua, Qui, Sex, Sáb]
+    formats:
+      default: "%d/%m/%Y"
+      long: "%d de %B de %Y"
+      short: "%d/%m"
+      full: "%A, %d de %B de %Y - %H:%M"
+
+  time:
+    formats:
+      default: "%d/%m/%Y %H:%M"
+      long: "%d de %B de %Y às %H:%M" # Exemplo: "6 de fevereiro de 2025 às 14:30"
+      full: "%A, %d de %B de %Y - %H:%M"
+
+  status:
+    active:
+      true: "Sim"
+      false: "Não"
+
+  roles:
+    admin: "Administrador"
+    pay_user: "Usuário premium"
+    user: "Usuário"
+    global_viewer: "Leitor global"
+    master: "Master"
+
+  actions:
+    edit: "Editar"
+    back: "Voltar"
+    show: "Mostrar"
+    new: "Novo %{model}"
+    destroy: "Excluir"
+    confirm_destroy: "Tem certeza de que deseja excluir isso?"
+
+  helpers:
+    submit:
+      create: "Criar %{model}"
+      update: "Atualizar %{model}"
+
+  views:
+    create:
+      creating: "Criando %{model}"
+    edit:
+      editing: "Editando %{model}"
+
+  notices:
+    created: "%{model} foi criado com sucesso."
+    updated: "%{model} foi atualizado com sucesso."
+    destroyed: "%{model} foi excluído com sucesso."
+
+  titles:
+    details: "Detalhes de %{model}"
+
+  errors:
+    template:
+      header:
+        one: "%{count} erro impediu que este %{model} fosse salvo"
+        other: "%{count} erros impediram que este %{model} fosse salvo"
+      body: "Houve problemas com os seguintes campos:"
+
+  activerecord:
+    models:
+      contract_type: Tipo de Contrato
+      term_type: Tipo de Termo
+      term: Termo de Contrato
+      company: Instituições
+      user: Usuário
+      event: Evento
+      event_participant: Participante do Evento
+      certificate: Certificado
+      link: Link
+    attributes:
+      link:
+        original_url: URL Original
+        use_redirect: Redirecionar?
+        short_url: URL Curta
+        access_count: Acessos
+      certificate:
+        name: Nome (texto que aparece no certificado)
+        certificate_subtitle: Sub-título
+        certificate_description: Descrição
+        custom_message: Mensagem pesonalizada
+      event_participant:
+        event: Evento
+        name: Nome Completo
+        document: Documento
+        document_type: Tipo de Documento
+        phone: Telefone
+        email: E-mail
+      user:
+        name: Nome Completo
+        email: E-mail
+        phone: Telefone
+        address: Endereço
+        address_number: Número
+        address_obs: Complemento
+        city: Cidade
+        city_code: Código da Cidade
+        zip_code: CEP
+        province: Estado
+        country: País
+        neighborhood: Bairro
+        photo: Foto do Perfil
+      company:
+        name: Nome da Empresa
+        email: E-mail
+        phone: Telefone
+        address: Endereço
+        city: Cidade
+        city_code: Código da Cidade
+        zip_code: CEP
+        province: Estado
+        country: País
+        website: Website
+        created_by: Criado por
+        address_number: Número
+        address_obs: Complemento
+        neighborhood: Bairro
+        document: Documento
+        document_type: Tipo do Documento
+      event:
+        name: Nome do Evento
+        description: Descrição
+        start_date: Data/Hora de Início
+        speaker: Organizador/Orador/Palestrante/Professor
+        end_date: Data/Hora de Término
+        venue_name: Nome do Local
+        zip_code: CEP
+        address: Endereço
+        address_number: Número
+        address_obs: Complemento
+        neighborhood: Bairro
+        city: Cidade
+        city_code: Código da Cidade
+        province: Estado
+        country: País
+        contact_email: E-mail de Contato
+        contact_phone: Telefone de Contato
+        is_online: Evento Online?
+        online_link: Link do Evento Online
+        created_by: Criado por
+        value: Valor Base do Evento
+        public: Exibe para todos da plataforma
+        done: Evento Finalizado
+        individual_certificate: Apenas um certificado para o Evento
+        child: Evento Filho
+        user_authenticated: Permite apenas inscrição de usuário autenticados
+        multiple: Multiplos eventos
+        total_hours: Horas totais do evento (Total de horas para certificação total)
+      contract_type:
+        name: Nome
+        description: Descrição/Mensagem
+        active: Ativo
+      term_type:
+        name: Nome
+        description: Descrição/Mensagem
+        active: Ativo
+      term:
+        name: Nome
+        description: Explícação
+        full_text: Texto do Termo
+        active: Ativo
+    errors:
+      models:
+        <%= singular_table_name %>:
+          attributes:
+            <%= attribute_name %>:
+              blank: "não pode ficar em branco"
+              invalid: "é inválido"

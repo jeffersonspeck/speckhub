@@ -1,0 +1,10 @@
+pt-BR:
+  research_institutions:
+    title: "Instituições vinculadas"
+    hint: "Adicione uma ou mais instituições envolvidas nesta pesquisa. Se a instituição não estiver cadastrada, digite o nome para criá-la na hora."
+    add: "Adicionar instituição"
+    institution: "Instituição"
+    remove: "Remover"
+  activerecord:
+    models:
+      research_institution: "Instituição vinculada"

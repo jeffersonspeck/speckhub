@@ -1,0 +1,39 @@
+<% content_for :title, t("admin.curriculum_item_types.title") %>
+<div class="container-fluid py-3">
+  <div class="page-heading">
+    <div class="page-heading-copy">
+      <span class="page-eyebrow"><%= t("admin.curriculum_item_types.eyebrow") %></span>
+      <h1><%= t("admin.curriculum_item_types.title") %><%= render "shared/help_icon", key: "curriculum_item_types" %></h1>
+      <p><%= t("admin.curriculum_item_types.description") %></p>
+    </div>
+    <%= link_to new_curriculum_item_type_path, class: "btn btn-primary" do %><i class="fas fa-plus me-2"></i><%= t("admin.curriculum_item_types.new") %><% end %>
+  </div>
+
+  <% flash.each do |type, message| %><div class="alert <%= alert_class_for(type) %> alert-dismissible fade show" role="alert"><%= message %><button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button></div><% end %>
+
+  <div class="card border-0 shadow-sm">
+    <div class="table-responsive">
+      <table class="table align-middle mb-0">
+        <thead><tr><th><%= t("admin.curriculum_item_types.name") %></th><th><%= t("admin.curriculum_item_types.code") %></th><th><%= t("admin.curriculum_item_types.position") %></th><th><%= t("admin.curriculum_item_types.status") %></th><th class="text-end"><%= t("app.common.actions") %></th></tr></thead>
+        <tbody>
+          <% @curriculum_item_types.each_with_index do |item_type, index| %>
+            <tr>
+              <td><strong><%= item_type.name %></strong><% if item_type.system? %><span class="badge text-bg-light ms-2"><%= t("admin.curriculum_item_types.system") %></span><% end %></td>
+              <td><code><%= item_type.code %></code></td>
+              <td><%= item_type.position %></td>
+              <td><span class="badge <%= item_type.active? ? 'text-bg-success' : 'text-bg-secondary' %>"><%= item_type.active? ? t("app.common.active") : t("app.common.inactive") %></span></td>
+              <td class="text-end text-nowrap">
+                <% if index.zero? %><button class="btn btn-sm btn-outline-secondary" type="button" disabled aria-label="<%= t("app.common.move_up") %>"><i class="fas fa-arrow-up"></i></button><% else %><%= button_to move_up_curriculum_item_type_path(item_type), method: :patch, class: "btn btn-sm btn-outline-secondary d-inline-block", form: { class: "d-inline-block" }, title: t("app.common.move_up"), aria: { label: t("app.common.move_up") } do %><i class="fas fa-arrow-up"></i><% end %><% end %>
+                <% if index == @curriculum_item_types.length - 1 %><button class="btn btn-sm btn-outline-secondary" type="button" disabled aria-label="<%= t("app.common.move_down") %>"><i class="fas fa-arrow-down"></i></button><% else %><%= button_to move_down_curriculum_item_type_path(item_type), method: :patch, class: "btn btn-sm btn-outline-secondary d-inline-block", form: { class: "d-inline-block" }, title: t("app.common.move_down"), aria: { label: t("app.common.move_down") } do %><i class="fas fa-arrow-down"></i><% end %><% end %>
+                <%= link_to edit_curriculum_item_type_path(item_type), class: "btn btn-sm btn-outline-primary", title: t("app.common.edit") do %><i class="fas fa-pen"></i><% end %>
+                <%= button_to toggle_curriculum_item_type_path(item_type), method: :patch, class: "btn btn-sm #{item_type.active? ? 'btn-outline-secondary' : 'btn-outline-success'} d-inline-block", title: t("admin.curriculum_item_types.toggle") do %><i class="fas <%= item_type.active? ? 'fa-pause' : 'fa-play' %>"></i><% end %>
+                <%= button_to item_type, method: :delete, class: "btn btn-sm btn-outline-danger d-inline-block", form: { data: { turbo_confirm: t("admin.curriculum_item_types.confirm_destroy") } }, title: t("app.common.delete") do %><i class="fas fa-trash"></i><% end %>
+              </td>
+            </tr>
+          <% end %>
+          <% if @curriculum_item_types.empty? %><tr><td colspan="5" class="text-center text-muted py-5"><%= t("admin.curriculum_item_types.empty") %></td></tr><% end %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

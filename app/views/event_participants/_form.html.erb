@@ -1,0 +1,63 @@
+<div class="container-fluid py-3">
+  <div class="card border-0 shadow-sm mx-auto" style="max-width: 860px;">
+    <div class="card-body p-4 p-lg-5">
+      <div class="text-center mb-4">
+        <span class="rounded-circle bg-primary-subtle text-primary d-inline-flex align-items-center justify-content-center mb-3" style="width: 56px; height: 56px;">
+          <i class="fa-solid fa-user-check fa-xl"></i>
+        </span>
+        <h1 class="h3 mb-1"><%= t("app.participants.confirm") %></h1>
+        <p class="text-muted mb-0"><%= @event.name %> · <%= @event.company.name %></p>
+      </div>
+
+      <% if @participant.errors.any? %>
+        <div class="alert alert-danger">
+          <strong><%= t("app.participants.confirm_failed") %>:</strong>
+          <ul class="mb-0 mt-2">
+            <% @participant.errors.full_messages.each do |message| %>
+              <li><%= message %></li>
+            <% end %>
+          </ul>
+        </div>
+      <% end %>
+
+      <div class="row g-3 bg-light rounded-3 p-3 mb-4">
+        <div class="col-md-6">
+          <small class="text-muted d-block"><%= t("app.certificates.participant") %></small>
+          <strong><%= current_user.name %></strong>
+        </div>
+        <div class="col-md-6">
+          <small class="text-muted d-block"><%= t("app.participants.document") %></small>
+          <strong><%= current_user.document %></strong>
+        </div>
+        <div class="col-md-6">
+          <small class="text-muted d-block"><%= t("app.participants.period") %></small>
+          <span><%= l(@event.start_date, format: :short) %> — <%= l(@event.end_date, format: :short) %></span>
+        </div>
+        <div class="col-md-6">
+          <small class="text-muted d-block"><%= t("app.events.venue") %></small>
+          <span><%= @event.venue_name %></span>
+        </div>
+      </div>
+
+      <%= form_with(model: [@event, @participant]) do |form| %>
+        <div class="row g-3">
+          <div class="col-md-6">
+            <%= form.label :phone, class: "form-label" %>
+            <%= form.telephone_field :phone, class: "form-control", required: true %>
+          </div>
+          <div class="col-md-6">
+            <%= form.label :email, class: "form-label" %>
+            <%= form.email_field :email, class: "form-control", required: true %>
+          </div>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center mt-4">
+          <%= link_to event_path(@event), class: "btn btn-outline-secondary" do %>
+            <i class="fa-solid fa-arrow-left me-1"></i> <%= t("app.common.back") %>
+          <% end %>
+          <%= form.submit t("app.participants.confirm"), class: "btn btn-primary px-4" %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>

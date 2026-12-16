@@ -1,0 +1,207 @@
+<% content_for :title, t("app.auth.create_account") %>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.8/css/intlTelInput.min.css">
+<div class="auth-page auth-page-signup">
+  <%= render "devise/shared/auth_brand" %>
+
+  <section class="auth-panel">
+    <div class="auth-card auth-card-wide">
+      <%= link_to hub_home_path, class: "auth-mobile-logo" do %><img src="/img/speckhub_icon.svg" alt=""><span>Speck Hub</span><% end %>
+      <h1><%= t("app.auth.sign_up_title") %></h1>
+      <p class="auth-subtitle"><%= t("app.auth.sign_up_subtitle") %></p>
+
+      <%= form_for(resource, as: resource_name, url: registration_path(resource_name), html: { class: "auth-form" }) do |f| %>
+        <% if resource.errors.any? %>
+          <div class="alert alert-danger" role="alert">
+            <strong><%= t("app.auth.fix_errors") %></strong>
+            <ul class="mb-0 mt-1">
+              <% resource.errors.full_messages.each do |message| %><li><%= message %></li><% end %>
+            </ul>
+          </div>
+        <% end %>
+
+        <fieldset class="auth-section">
+          <legend><span>1</span><%= t("app.auth.sections.identity") %></legend>
+          <div class="auth-grid">
+            <div class="auth-field auth-col-full">
+              <%= f.label :name, t("app.auth.labels.name"), class: "form-label" %>
+              <div class="auth-input"><i class="fas fa-user" aria-hidden="true"></i><%= f.text_field :name, autofocus: true, class: "form-control", placeholder: t("app.auth.name_placeholder"), autocomplete: "name", required: true %></div>
+            </div>
+            <div class="auth-field">
+              <%= f.label :document_type, t("app.auth.labels.document_type"), class: "form-label" %>
+              <%= f.select :document_type, User.document_types.map { |key, value| [value, key] }, { prompt: t("app.auth.select_document") }, class: "form-select", required: true %>
+            </div>
+            <div class="auth-field">
+              <%= f.label :document, t("app.auth.labels.document"), class: "form-label" %>
+              <div class="auth-input"><i class="fas fa-id-card" aria-hidden="true"></i><%= f.text_field :document, class: "form-control", placeholder: t("app.auth.document_placeholder"), autocomplete: "off", required: true %></div>
+            </div>
+            <div class="auth-field auth-col-full">
+              <%= f.label :email, t("app.auth.email_label"), class: "form-label" %>
+              <div class="auth-input"><i class="fas fa-envelope" aria-hidden="true"></i><%= f.email_field :email, class: "form-control", placeholder: t("app.auth.email_placeholder"), autocomplete: "email", required: true %></div>
+            </div>
+            <div class="auth-field auth-col-full">
+              <%= f.label :phone, t("app.auth.labels.phone"), class: "form-label" %>
+              <%= f.telephone_field :phone, class: "form-control", placeholder: t("app.auth.phone_placeholder"), autocomplete: "tel", id: "phone", required: true %>
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset class="auth-section">
+          <legend><span>2</span><%= t("app.auth.sections.address") %></legend>
+          <div class="auth-grid">
+            <div class="auth-field">
+              <%= f.label :zip_code, t("app.auth.labels.zip_code"), class: "form-label" %>
+              <div class="auth-input"><i class="fas fa-location-dot" aria-hidden="true"></i><%= f.text_field :zip_code, class: "form-control", placeholder: t("app.auth.zip_placeholder"), id: "zip_code", inputmode: "numeric", autocomplete: "postal-code", required: true %></div>
+              <div class="form-text" id="zip_code_status" aria-live="polite"><%= t("app.auth.zip_hint") %></div>
+            </div>
+            <div class="auth-field">
+              <%= f.label :neighborhood, t("app.auth.labels.neighborhood"), class: "form-label" %>
+              <%= f.text_field :neighborhood, class: "form-control", id: "neighborhood", required: true %>
+            </div>
+            <div class="auth-field auth-col-full">
+              <%= f.label :address, t("app.auth.labels.address"), class: "form-label" %>
+              <%= f.text_field :address, class: "form-control", placeholder: t("app.auth.street_placeholder"), id: "address", autocomplete: "address-line1", required: true %>
+            </div>
+            <div class="auth-field">
+              <%= f.label :address_number, t("app.auth.labels.address_number"), class: "form-label" %>
+              <%= f.text_field :address_number, class: "form-control", placeholder: t("app.auth.number_placeholder"), id: "address_number", required: true %>
+            </div>
+            <div class="auth-field">
+              <%= f.label :address_obs, t("app.auth.labels.address_obs"), class: "form-label" %>
+              <%= f.text_field :address_obs, class: "form-control", placeholder: t("app.auth.complement_placeholder"), id: "address_obs", autocomplete: "address-line2" %>
+            </div>
+            <div class="auth-field">
+              <%= f.label :city, t("app.auth.labels.city"), class: "form-label" %>
+              <%= f.text_field :city, class: "form-control", id: "city", readonly: true, required: true, placeholder: t("app.auth.filled_by_zip") %>
+            </div>
+            <div class="auth-field auth-field-split">
+              <div>
+                <%= f.label :province, t("app.auth.labels.province"), class: "form-label" %>
+                <%= f.text_field :province, class: "form-control", id: "province", readonly: true, required: true, placeholder: "UF" %>
+              </div>
+              <div>
+                <%= f.label :country, t("app.auth.labels.country"), class: "form-label" %>
+                <%= f.text_field :country, class: "form-control", value: t("app.auth.default_country"), readonly: true, required: true %>
+              </div>
+            </div>
+            <%= f.hidden_field :city_code, id: "city_code" %>
+          </div>
+        </fieldset>
+
+        <fieldset class="auth-section">
+          <legend><span>3</span><%= t("app.auth.sections.access") %></legend>
+          <div class="auth-grid">
+            <% [[:password, t("app.auth.password_label"), t("app.auth.password_placeholder")], [:password_confirmation, t("app.auth.labels.password_confirmation"), t("app.auth.password_confirmation_placeholder")]].each do |field, label, placeholder| %>
+              <div class="auth-field" data-controller="password-visibility">
+                <%= f.label field, label, class: "form-label" %>
+                <div class="auth-input">
+                  <i class="fas fa-lock" aria-hidden="true"></i>
+                  <%= f.password_field field, autocomplete: "new-password", class: "form-control", placeholder: placeholder, required: true, minlength: Devise.password_length.min, data: { password_visibility_target: "input" } %>
+                  <button type="button" class="auth-input-toggle" data-action="password-visibility#toggle" data-password-visibility-target="button" aria-label="<%= t("app.auth.show_password") %>" data-show-label="<%= t("app.auth.show_password") %>" data-hide-label="<%= t("app.auth.hide_password") %>" aria-pressed="false"><i class="fas fa-eye" aria-hidden="true"></i></button>
+                </div>
+              </div>
+            <% end %>
+            <div class="form-text auth-col-full mt-n2"><%= t("app.auth.password_hint", count: Devise.password_length.min) %></div>
+          </div>
+        </fieldset>
+
+        <div class="auth-consents">
+          <div class="form-check">
+            <%# The column defaults to true; consent must be an active choice, so start unchecked. %>
+            <%= f.check_box :accepted_terms, class: "form-check-input", required: true, checked: params.dig(:user, :accepted_terms) == "1" %>
+            <%= f.label :accepted_terms, class: "form-check-label" do %>
+              <%= t("app.auth.accept_terms_html",
+                    terms_link: link_to(t("app.auth.terms"), "#", data: { bs_toggle: "modal", bs_target: "#termsModal" }),
+                    privacy_link: link_to(t("app.auth.privacy"), "#", data: { bs_toggle: "modal", bs_target: "#privacyModal" })) %>
+            <% end %>
+          </div>
+          <div class="form-check">
+            <%= f.check_box :receive_news, class: "form-check-input" %>
+            <%= f.label :receive_news, t("app.auth.receive_news"), class: "form-check-label" %>
+          </div>
+          <div class="form-check">
+            <%= f.check_box :receive_course_alerts, class: "form-check-input" %>
+            <%= f.label :receive_course_alerts, t("app.auth.receive_course_alerts"), class: "form-check-label" %>
+          </div>
+        </div>
+
+        <%= invisible_recaptcha_tags text: t("app.auth.sign_up_submit"), class: "auth-submit" %>
+        <%= render "devise/shared/recaptcha_notice" %>
+      <% end %>
+
+      <div class="auth-divider"><span><%= t("app.auth.already_account") %></span></div>
+      <%= link_to new_session_path(resource_name), class: "auth-secondary" do %><i class="fas fa-right-to-bracket" aria-hidden="true"></i><%= t("app.auth.sign_in") %><% end %>
+    </div>
+  </section>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.8/js/intlTelInput.min.js"></script>
+<script>
+  (function() {
+    var phoneInput = document.querySelector("#phone");
+    if (phoneInput && window.intlTelInput && !phoneInput.dataset.itiReady) {
+      phoneInput.dataset.itiReady = "1";
+      window.intlTelInput(phoneInput, {
+        initialCountry: "auto",
+        separateDialCode: false,
+        geoIpLookup: function(callback) {
+          fetch("https://ipinfo.io?token=<%= ENV["IPINFO_TOKEN"] %>")
+            .then(function(response) { return response.json(); })
+            .then(function(data) { callback(data.country); })
+            .catch(function() { callback("br"); });
+        },
+        utilsScript: "https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.8/js/utils.js"
+      });
+    }
+
+    var zip = document.getElementById("zip_code");
+    var status = document.getElementById("zip_code_status");
+    if (!zip) return;
+    // Without a match the person types city and state by hand.
+    function setManual(manual) {
+      ["city", "province"].forEach(function(id) { document.getElementById(id).readOnly = !manual; });
+    }
+    // City code (IBGE) for a city typed by hand, looked up from the state's list of cities.
+    function plain(text) { return (text || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase(); }
+    function lookupCityCode() {
+      var city = document.getElementById("city"), uf = document.getElementById("province");
+      if (city.readOnly) return;
+      uf.value = uf.value.trim().toUpperCase().slice(0, 2);
+      if (!/^[A-Z]{2}$/.test(uf.value) || !city.value.trim()) return;
+      fetch("https://servicodados.ibge.gov.br/api/v1/localidades/estados/" + uf.value + "/municipios")
+        .then(function(response) { return response.json(); })
+        .then(function(cities) {
+          var match = cities.find(function(item) { return plain(item.nome) === plain(city.value); });
+          document.getElementById("city_code").value = match ? match.id : "";
+          if (match) city.value = match.nome;
+          status.textContent = match ? <%= raw t("app.auth.city_found").to_json %> : <%= raw t("app.auth.city_not_found").to_json %>;
+        })
+        .catch(function() {});
+    }
+    ["city", "province"].forEach(function(id) { document.getElementById(id).addEventListener("change", lookupCityCode); });
+
+    function notFound() {
+      status.textContent = <%= raw t("app.auth.zip_not_found").to_json %>;
+      document.getElementById("city_code").value = "";
+      setManual(true);
+      document.getElementById("city").focus();
+    }
+    zip.addEventListener("blur", function() {
+      var cep = this.value.replace(/\D/g, "");
+      if (cep.length !== 8) return;
+      status.textContent = <%= raw t("app.auth.zip_searching").to_json %>;
+      fetch("https://viacep.com.br/ws/" + cep + "/json/")
+        .then(function(response) { return response.json(); })
+        .then(function(data) {
+          if (data.erro) { notFound(); return; }
+          setManual(false);
+          document.getElementById("address").value = data.logradouro;
+          document.getElementById("city").value = data.localidade;
+          document.getElementById("province").value = data.uf;
+          document.getElementById("city_code").value = data.ibge;
+          document.getElementById("neighborhood").value = data.bairro;
+          status.textContent = <%= raw t("app.auth.zip_found").to_json %>;
+          document.getElementById("address_number").focus();
+        })
+        .catch(notFound);
+    });
+  })();
+</script>

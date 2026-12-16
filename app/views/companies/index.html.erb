@@ -1,0 +1,107 @@
+<div class="container">
+  <div class="row justify-content-center">
+    <div class="mt-3 d-flex align-items-center gap-2">
+      <%= render "shared/help_icon", key: "companies" %>
+      <% if can?(:create, Company) %>
+      <%= link_to new_company_path, class: "btn btn-primary" do %>
+        <i class="fas fa-plus"></i> <%= t("app.companies.new") %>
+      <% end %>
+      <% end %>
+    </div>
+    <div class="shadow-sm p-3 mb-4 bg-white rounded">
+      <% if flash.any? %>
+        <% flash.each do |type, message| %>
+          <div class="alert <%= alert_class_for(type) %> alert-dismissible fade show" role="alert">
+            <%= message %>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+          </div>
+        <% end %>
+      <% end %>
+      <div class="mt-3">
+        <%= form_with(url: companies_path, method: :get, class: "form-inline", local: true) do |form| %>
+          <div class="row">
+            <div class="col-md-9 mb-3">
+              <%= form.text_field :search, placeholder: t("app.companies.search_placeholder"), class: "form-control", value: params[:search] %>
+            </div>
+            <div class="col-md-3 mb-3">
+              <%= form.submit t("app.common.search"), class: "btn btn-primary" %>
+            </div>
+          </div>
+        <% end %>
+      </div>
+
+      <div class="table-responsive">
+        <table class="table">
+          <thead>
+            <tr>
+              <th><%= t("app.companies.name") %></th>
+              <th><%= t("app.companies.city") %></th>
+              <th><%= t("app.companies.phone") %></th>
+              <th><%= t("app.companies.administrator") %></th>
+              <th><%= t("app.companies.status") %></th>
+              <th><%= t("app.company_users.membership") %></th>
+              <th class="col-1"></th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @companies.each do |company| %>
+            <% membership = @memberships_by_company_id[company.id] %>
+            <tr>
+              <td><%= company.name %></td>
+              <td><%= company.city %></td>
+              <td><%= company.phone if can?(:read, company) %></td>
+              <td><%= company.creator.try(:name) if can?(:read, company) %></td>
+              <td><span class="badge <%= company.active? ? 'text-bg-success' : 'text-bg-secondary' %>"><%= company.active? ? t('app.companies.active') : t('app.companies.inactive') %></span></td>
+              <td>
+                <% if current_user.global_read_access? || company.created_by == current_user.id || membership&.accepted? %>
+                  <span class="badge text-bg-success"><%= t("app.company_users.linked") %></span>
+                  <% if membership %><small class="d-block text-muted mt-1"><%= membership.role %></small><% end %>
+                <% elsif membership&.awaiting_institution? %>
+                  <span class="badge text-bg-warning"><%= t("app.company_users.awaiting_institution") %></span>
+                  <small class="d-block text-muted mt-1"><%= membership.role %></small>
+                  <%= button_to t("app.company_users.cancel"), company_user_path(membership), method: :delete, class: "btn btn-sm btn-outline-danger mt-2" %>
+                <% elsif membership&.awaiting_user? %>
+                  <span class="badge text-bg-info"><%= t("app.company_users.invitation_pending") %></span>
+                  <small class="d-block text-muted mt-1"><%= membership.role %></small>
+                  <div class="mt-2"><%= button_to t("app.company_users.accept"), accept_company_user_path(membership), method: :patch, class: "btn btn-sm btn-success d-inline-block", form: { class: "d-inline-block" } %> <%= button_to t("app.company_users.decline"), decline_company_user_path(membership), method: :patch, class: "btn btn-sm btn-outline-danger d-inline-block", form: { class: "d-inline-block" } %></div>
+                <% else %>
+                  <%= link_to t("app.company_users.request_short"), new_membership_company_path(company), class: "btn btn-sm btn-outline-primary" %>
+                <% end %>
+              </td>
+              <td class="col-1">
+                <div class="table-actions">
+                  <%= link_to company, title: t('actions.show'), class: "btn btn-sm btn-primary", data: { bs_toggle: "tooltip", bs_placement: "top" } do %>
+                    <i class="fas fa-eye"></i>
+                  <% end if can?(:read, company) %>
+                  <%= link_to public_company_profile_path(company.slug), title: t('app.companies.public_profile'), class: "btn btn-sm btn-outline-primary", target: "_blank", rel: "noopener noreferrer", data: { bs_toggle: "tooltip", bs_placement: "top" } do %>
+                    <i class="fas fa-arrow-up-right-from-square"></i>
+                  <% end if company.slug.present? %>
+                  <%= link_to edit_company_path(company), title: t('actions.edit'), class: "btn btn-sm btn-warning", data: { bs_toggle: "tooltip", bs_placement: "top" } do %>
+                    <i class="fas fa-pen"></i>
+                  <% end if can?(:update, company) %>
+                  <% if can?(:toggle_active, company) %>
+                    <%= button_to toggle_active_company_path(company), method: :patch,
+                          class: "btn btn-sm #{company.active? ? 'btn-outline-danger' : 'btn-outline-success'}",
+                          form: { class: "d-inline-block" },
+                          data: { turbo_confirm: company.active? ? t("app.companies.deactivate_confirm") : t("app.companies.reactivate_confirm"), bs_toggle: "tooltip", bs_placement: "top" },
+                          title: company.active? ? t("app.companies.deactivate") : t("app.companies.activate") do %>
+                      <i class="fas <%= company.active? ? 'fa-building-circle-xmark' : 'fa-building-circle-check' %>"></i>
+                    <% end %>
+                  <% end %>
+                  <%= render "shared/report_button", reportable: company, class_name: "btn btn-sm btn-outline-danger", label: "" %>
+                  <%= link_to company_path(company), class: 'btn btn-sm btn-danger',
+                    data: { turbo_method: :delete, turbo_confirm: t('actions.confirm_destroy'), bs_toggle: "tooltip", bs_placement: "top" }, title: t('actions.destroy'),
+                    id: "destroy_#{company.id}" do %>
+                    <i class="fas fa-trash-alt"></i>
+                  <% end if can?(:destroy, company) %>
+                </div>
+              </td>
+            </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+
+    </div>
+  </div>
+</div>

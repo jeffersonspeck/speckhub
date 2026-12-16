@@ -1,0 +1,9 @@
+pt-BR:
+  app:
+    company_users:
+      membership: "Meu vínculo"
+      linked: "Vinculado"
+      invitation_pending: "Convite para aceitar"
+  journey:
+    research_portfolios:
+      select_type: "Selecione um tipo de projeto"

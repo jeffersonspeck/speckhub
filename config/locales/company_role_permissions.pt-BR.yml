@@ -1,0 +1,22 @@
+pt-BR:
+  app:
+    company_role_permissions:
+      title: "Permissões do cargo"
+      routine: "Rotina"
+      can_view: "Ver"
+      can_list: "Listar"
+      can_edit: "Alterar"
+      can_delete: "Excluir"
+      save: "Salvar permissões"
+      updated: "Permissões atualizadas."
+      manage_for_role: "Gerenciar permissões deste cargo"
+      routines:
+        company_settings: "Configurações da instituição"
+        company_roles: "Cargos institucionais"
+        company_users: "Membros da instituição"
+        company_relationships: "Estrutura institucional"
+        events: "Eventos"
+        event_participants: "Inscrições"
+        certificates: "Certificados"
+        certificate_templates: "Modelos de certificado"
+        links: "Links"

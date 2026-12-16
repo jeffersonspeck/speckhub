@@ -1,0 +1,15 @@
+<div class="container">
+  <div class="shadow-sm p-3 mb-4 bg-white rounded">
+    <%= render 'shared/head', form_name: 'Alterando Inscrição em Evento' if current_user.present? %>
+    <br >
+    <%= render 'form', event_participant: @event_participant %>
+    <div class="mt-3">
+      <%= link_to @event_participant, class: "btn btn-primary" do %>
+        <i class="fas fa-eye"></i> <%= t('actions.show') %>
+      <% end %>
+      <%= link_to request.referer || painel_path, class: "btn btn-secondary" do %>
+        <i class="fas fa-arrow-left"></i> <%= t('actions.back') %>
+      <% end %>
+    </div>
+  </div>    
+</div>

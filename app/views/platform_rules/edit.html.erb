@@ -1,0 +1,40 @@
+<div class="container-fluid py-3">
+  <div class="row justify-content-center">
+    <div class="col-xl-7 col-lg-9">
+      <div class="mb-4">
+        <span class="page-eyebrow"><%= t("app.platform_rules.eyebrow") %></span>
+        <h1 class="h3 mb-1"><%= @platform_rule.localized_name %></h1>
+        <p class="text-muted mb-0"><%= @platform_rule.localized_description %></p>
+      </div>
+
+      <div class="card border-0 shadow-sm">
+        <div class="card-body p-4">
+          <%= form_with model: @platform_rule, local: true do |form| %>
+            <% if @platform_rule.errors.any? %>
+              <div class="alert alert-danger"><%= @platform_rule.errors.full_messages.to_sentence %></div>
+            <% end %>
+
+            <div class="mb-4">
+              <%= form.label :value, t("app.platform_rules.value"), class: "form-label" %>
+              <% if @platform_rule.boolean? %>
+                <%= form.select :value, [[t("app.common.enabled"), "true"], [t("app.common.disabled"), "false"]], {}, class: "form-select" %>
+              <% else %>
+                <%= form.number_field :value, min: 0, step: 1, class: "form-control", required: true %>
+              <% end %>
+            </div>
+
+            <div class="form-check form-switch mb-4">
+              <%= form.check_box :active, class: "form-check-input" %>
+              <%= form.label :active, t("app.platform_rules.apply"), class: "form-check-label" %>
+            </div>
+
+            <div class="d-flex gap-2">
+              <%= form.submit t("app.common.save_apply"), class: "btn btn-primary" %>
+              <%= link_to t("app.common.cancel"), platform_rules_path, class: "btn btn-outline-secondary" %>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

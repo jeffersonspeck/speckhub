@@ -1,0 +1,6 @@
+<div class="container-fluid">
+  <div class="shadow-sm p-3 mb-4 bg-white rounded">
+    <h1 class="d-flex align-items-center"><%= t('views.edit.editing', model: User) %><%= render "shared/help_icon", key: "users" %></h1>
+    <%= render 'form', user: @user %>
+  </div>    
+</div>

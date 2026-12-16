@@ -1,0 +1,119 @@
+<% content_for :title, t("journey.curriculum.title") %>
+
+<div class="page-heading">
+  <div class="page-heading-copy">
+    <span class="page-eyebrow"><%= t("journey.curriculum.eyebrow") %></span>
+    <h1><%= t("journey.curriculum.title") %><%= render "shared/help_icon", key: "curriculum" %></h1>
+    <p><%= t("journey.curriculum.subtitle") %></p>
+  </div>
+  <%= link_to new_curriculum_item_path, class: "btn btn-primary" do %>
+    <i class="fas fa-plus me-2"></i><%= t("journey.actions.new_curriculum_item") %>
+  <% end %>
+</div>
+
+<%= form_with url: curriculum_items_path, method: :get, local: true, class: "journey-panel p-3 p-lg-4 mb-4" do %>
+  <div class="row g-3 align-items-end">
+    <div class="col-md-4"><label class="form-label"><%= t("journey.curriculum.filters.q") %></label><%= text_field_tag :q, params[:q], class: "form-control", placeholder: t("journey.curriculum.filters.q_placeholder") %></div>
+    <div class="col-md-3"><label class="form-label"><%= t("journey.curriculum.filters.type") %></label><%= select_tag :curriculum_item_type_id, options_from_collection_for_select(@curriculum_item_types, :id, :name, params[:curriculum_item_type_id]), include_blank: t("journey.curriculum.filters.any_type"), class: "form-select" %></div>
+    <div class="col-md-3"><label class="form-label"><%= t("journey.curriculum.filters.category") %></label><%= select_tag :journey_category_id, options_from_collection_for_select(@journey_categories, :id, :name, params[:journey_category_id]), include_blank: t("journey.curriculum.filters.any_category"), class: "form-select" %></div>
+    <div class="col-md-2 d-flex gap-2"><%= hidden_field_tag :visibility, params[:visibility] %><button type="submit" class="btn btn-primary flex-grow-1"><i class="fas fa-search"></i></button></div>
+    <div class="col-md-3"><label class="form-label"><%= t("journey.curriculum.filters.date_from") %></label><%= date_field_tag :date_from, params[:date_from], class: "form-control" %></div>
+    <div class="col-md-3"><label class="form-label"><%= t("journey.curriculum.filters.date_to") %></label><%= date_field_tag :date_to, params[:date_to], class: "form-control" %></div>
+  </div>
+  <% if params[:q].present? || params[:curriculum_item_type_id].present? || params[:journey_category_id].present? || params[:date_from].present? || params[:date_to].present? %>
+    <div class="mt-3"><%= link_to t("journey.curriculum.filters.clear"), curriculum_items_path(visibility: params[:visibility]), class: "btn btn-sm btn-light border" %></div>
+  <% end %>
+<% end %>
+
+<div class="d-flex gap-2 flex-wrap mb-4">
+  <% base_params = params.permit(:q, :curriculum_item_type_id, :journey_category_id, :date_from, :date_to).to_h %>
+  <%= link_to t("journey.curriculum.all"), curriculum_items_path(base_params), class: ["btn btn-sm", params[:visibility].blank? ? "btn-primary" : "btn-light border"] %>
+  <% CurriculumItem.visibilities.each_key do |visibility| %>
+    <%= link_to t("journey.visibility.#{visibility}"), curriculum_items_path(base_params.merge(visibility: visibility)), class: ["btn btn-sm", params[:visibility] == visibility ? "btn-primary" : "btn-light border"] %>
+  <% end %>
+</div>
+
+<% if @eligible_participants.any? %>
+  <section class="journey-panel mb-4">
+    <div class="journey-panel-header">
+      <div>
+        <span><%= t("journey.curriculum.system") %></span>
+        <h2><%= t("journey.curriculum.available_system_records") %></h2>
+      </div>
+    </div>
+    <div class="journey-list">
+      <% @eligible_participants.each do |participant| %>
+        <div class="journey-list-item">
+          <span class="journey-stat-icon bg-success-subtle text-success"><i class="fas fa-award"></i></span>
+          <span class="flex-grow-1">
+            <strong><%= participant.event.name %></strong>
+            <small><%= participant.event.company.name %><% if participant.event.end_date %> &middot; <%= l(participant.event.end_date.to_date) %><% end %></small>
+          </span>
+          <%= button_to create_from_participant_curriculum_items_path(participant_id: participant.id), class: "btn btn-sm btn-outline-primary" do %>
+            <i class="fas fa-plus me-1"></i><%= t("journey.actions.add") %>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+  </section>
+<% end %>
+
+<% if @curriculum_items.any? %>
+  <section class="journey-panel curriculum-list-panel">
+    <ul class="curriculum-list">
+      <% @curriculum_items.each do |item| %>
+        <% position = @curriculum_item_positions[item.id].to_i %>
+        <% period = public_profile_period(item) %>
+        <% institution = item.company&.name || item.issuer.presence %>
+        <li class="curriculum-row" id="<%= dom_id(item) %>">
+          <div class="curriculum-row-order">
+            <% if position.zero? %>
+              <button class="curriculum-icon-btn" type="button" disabled aria-label="<%= t("app.common.move_up") %>"><i class="fas fa-arrow-up" aria-hidden="true"></i></button>
+            <% else %>
+              <%= button_to move_up_curriculum_item_path(item), method: :patch, class: "curriculum-icon-btn", form: { class: "d-inline-flex" }, title: t("app.common.move_up"), aria: { label: t("app.common.move_up") } do %><i class="fas fa-arrow-up" aria-hidden="true"></i><% end %>
+            <% end %>
+            <% if position == @curriculum_item_positions.size - 1 %>
+              <button class="curriculum-icon-btn" type="button" disabled aria-label="<%= t("app.common.move_down") %>"><i class="fas fa-arrow-down" aria-hidden="true"></i></button>
+            <% else %>
+              <%= button_to move_down_curriculum_item_path(item), method: :patch, class: "curriculum-icon-btn", form: { class: "d-inline-flex" }, title: t("app.common.move_down"), aria: { label: t("app.common.move_down") } do %><i class="fas fa-arrow-down" aria-hidden="true"></i><% end %>
+            <% end %>
+          </div>
+
+          <div class="curriculum-row-body">
+            <div class="public-profile-tags">
+              <span class="public-profile-tag <%= "is-published" if item.system_certificate? %>"><% if item.system_certificate? %><i class="fas fa-award me-1" aria-hidden="true"></i><% end %><%= item.curriculum_item_type.name %></span>
+              <% if period %><span class="public-profile-tag"><%= period %></span><% end %>
+              <% if item.journey_category %><span class="public-profile-tag-text"><span class="journey-color-dot" style="background:<%= item.journey_category.color %>" aria-hidden="true"></span> <%= item.journey_category.name %></span><% end %>
+              <% if institution %><span class="public-profile-tag-text"><%= institution %></span><% end %>
+            </div>
+            <h2 class="curriculum-row-title"><%= link_to item.title, curriculum_item_path(item) %></h2>
+          </div>
+
+          <div class="curriculum-row-actions">
+            <%= form_with model: item, url: update_visibility_curriculum_item_path(item), method: :patch, class: "curriculum-visibility-form" do |form| %>
+              <%= form.select :visibility,
+                    options_for_select(CurriculumItem.visibilities.keys.map { |visibility| [t("journey.visibility.#{visibility}"), visibility] }, item.visibility),
+                    {},
+                    class: "form-select form-select-sm",
+                    aria: { label: t("journey.fields.visibility") },
+                    onchange: "this.form.requestSubmit()" %>
+            <% end %>
+            <% if item.credential_url.present? %>
+              <%= link_to item.credential_url, target: "_blank", rel: "noopener noreferrer", class: "curriculum-icon-btn", title: t("journey.curriculum.open_credential"), aria: { label: t("journey.curriculum.open_credential") } do %><i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i><% end %>
+            <% else %>
+              <span class="curriculum-icon-slot" aria-hidden="true"></span>
+            <% end %>
+            <%= link_to edit_curriculum_item_path(item), class: "curriculum-icon-btn", title: t("app.common.edit"), aria: { label: t("app.common.edit") } do %><i class="fas fa-pen" aria-hidden="true"></i><% end %>
+            <%= button_to item, method: :delete, class: "curriculum-icon-btn is-danger", title: t("app.common.delete"), aria: { label: t("app.common.delete") }, form: { class: "d-inline-flex", data: { turbo_confirm: t("journey.curriculum.confirm_remove") } } do %><i class="fas fa-trash" aria-hidden="true"></i><% end %>
+          </div>
+        </li>
+      <% end %>
+    </ul>
+  </section>
+<% else %>
+  <div class="journey-panel journey-empty">
+    <i class="fas fa-id-card"></i>
+    <p><%= t("journey.curriculum.empty") %></p>
+    <%= link_to t("journey.actions.new_curriculum_item"), new_curriculum_item_path, class: "btn btn-primary" %>
+  </div>
+<% end %>

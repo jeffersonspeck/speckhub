@@ -1,0 +1,205 @@
+<% content_for :title, t("journey.discover.title") %>
+
+<div class="page-heading">
+  <div class="page-heading-copy">
+    <span class="page-eyebrow"><%= t("journey.discover.eyebrow") %></span>
+    <h1><%= t("journey.discover.title") %><%= render "shared/help_icon", key: "discover" %></h1>
+    <p><%= t("journey.discover.subtitle") %></p>
+  </div>
+</div>
+
+<% if @invitations.any? %>
+  <section class="journey-panel discover-membership-section mb-4">
+    <div class="journey-panel-header">
+      <div>
+        <span><%= t("membership_workspace.action_required") %></span>
+        <h2><%= t("membership_workspace.invitations") %></h2>
+      </div>
+    </div>
+
+    <div class="journey-list">
+      <% @invitations.each do |membership| %>
+        <div class="journey-list-item discover-institution-row">
+          <span class="journey-stat-icon bg-warning-subtle text-warning">
+            <i class="fas fa-envelope-open-text"></i>
+          </span>
+          <span class="flex-grow-1">
+            <%= link_to membership.company.name, membership.company, class: "fw-bold text-dark text-decoration-none" %>
+            <small><%= membership.role %> · <%= t("app.company_users.invitation_pending") %></small>
+          </span>
+          <div class="d-flex flex-wrap gap-2">
+            <%= button_to accept_company_user_path(membership, return_to: discover_path), method: :patch, class: "btn btn-sm btn-success" do %>
+              <i class="fas fa-check me-1"></i><%= t("app.company_users.accept") %>
+            <% end %>
+            <%= button_to decline_company_user_path(membership, return_to: discover_path), method: :patch, class: "btn btn-sm btn-outline-danger" do %>
+              <i class="fas fa-xmark me-1"></i><%= t("app.company_users.decline") %>
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  </section>
+<% end %>
+
+<section class="journey-panel discover-membership-section mb-4">
+  <div class="journey-panel-header">
+    <div>
+      <span><%= t("membership_workspace.current") %></span>
+      <h2><%= t("membership_workspace.accepted") %></h2>
+    </div>
+  </div>
+
+  <div class="journey-list">
+    <% @accepted_memberships.each do |membership| %>
+      <% owns_company = membership.company.created_by == current_user.id %>
+      <div class="journey-list-item discover-institution-row">
+        <span class="journey-stat-icon bg-success-subtle text-success"><i class="fas fa-building-circle-check"></i></span>
+        <span class="flex-grow-1">
+          <%= link_to membership.company.name, membership.company, class: "fw-bold text-dark text-decoration-none" %>
+          <small><%= membership.role %></small>
+        </span>
+        <% if owns_company %>
+          <span class="badge text-bg-primary"><%= t("journey.discover.owned_institution") %></span>
+        <% else %>
+          <%= button_to company_user_path(membership, return_to: discover_path),
+                method: :delete,
+                class: "btn btn-sm btn-outline-danger",
+                form: { data: { turbo_confirm: t("journey.discover.leave_confirm") } } do %>
+            <i class="fas fa-right-from-bracket me-1"></i><%= t("journey.discover.leave_institution") %>
+          <% end %>
+        <% end %>
+      </div>
+    <% end %>
+
+    <% @owned_companies.each do |company| %>
+      <div class="journey-list-item discover-institution-row">
+        <span class="journey-stat-icon bg-primary-subtle text-primary"><i class="fas fa-building-shield"></i></span>
+        <span class="flex-grow-1">
+          <%= link_to company.name, company, class: "fw-bold text-dark text-decoration-none" %>
+          <small><%= company.city %><%= ", #{company.province}" if company.province.present? %></small>
+        </span>
+        <span class="badge text-bg-primary"><%= t("journey.discover.owned_institution") %></span>
+      </div>
+    <% end %>
+
+    <% if @accepted_memberships.empty? && @owned_companies.empty? %>
+      <div class="journey-empty"><p><%= t("membership_workspace.no_accepted") %></p></div>
+    <% end %>
+  </div>
+</section>
+
+<%= form_with url: discover_path, method: :get, class: "journey-search mb-4" do |form| %>
+  <i class="fas fa-search"></i>
+  <%= form.search_field :q, value: params[:q], placeholder: t("journey.discover.search"), class: "form-control" %>
+  <%= form.submit t("journey.actions.search"), class: "btn btn-primary" %>
+<% end %>
+
+<div class="row g-4">
+  <div class="col-xl-6">
+    <section class="journey-panel h-100" data-public-people>
+      <div class="journey-panel-header">
+        <div>
+          <span><%= t("journey.discover.network") %></span>
+          <h2><%= t("journey.discover.people") %></h2>
+        </div>
+      </div>
+
+      <div class="journey-list">
+        <% @profiles.each do |profile| %>
+          <div class="journey-list-item">
+            <span class="user-avatar user-avatar-small">
+              <%= profile.user.name.to_s.split.first(2).filter_map { |part| part.first }.join.upcase.presence || "U" %>
+            </span>
+            <span class="flex-grow-1">
+              <%= link_to profile.user.name.presence || profile.user.anonymized_email, public_profile_path(profile.slug), class: "fw-bold text-dark text-decoration-none" %>
+              <small><%= profile.headline %></small>
+            </span>
+
+            <% follow = @follows_by_key[["User", profile.user_id]] %>
+            <% if follow %>
+              <%= button_to follow_path(follow), method: :delete, class: "btn btn-sm btn-light border" do %>
+                <i class="fas fa-user-check me-1"></i><%= t("journey.actions.following") %>
+              <% end %>
+            <% else %>
+              <%= button_to follows_path(followable_type: "User", followable_id: profile.user_id), class: "btn btn-sm btn-outline-primary" do %>
+                <i class="fas fa-user-plus me-1"></i><%= t("journey.actions.follow") %>
+              <% end %>
+            <% end %>
+          </div>
+        <% end %>
+
+        <% if @profiles.empty? %>
+          <div class="journey-empty"><p><%= t("journey.discover.no_people") %></p></div>
+        <% end %>
+      </div>
+    </section>
+  </div>
+
+  <div class="col-xl-6">
+    <section class="journey-panel h-100">
+      <div class="journey-panel-header">
+        <div>
+          <span><%= t("journey.discover.network") %></span>
+          <h2><%= t("journey.discover.institutions") %></h2>
+        </div>
+      </div>
+
+      <div class="journey-list">
+        <% @companies.each do |company| %>
+          <% membership = @memberships_by_company_id[company.id] %>
+          <% owns_company = @owned_company_ids.include?(company.id) %>
+
+          <div class="journey-list-item discover-institution-row">
+            <span class="journey-stat-icon bg-primary-subtle text-primary"><i class="fas fa-building"></i></span>
+            <span class="flex-grow-1">
+              <%= link_to company.name, company, class: "fw-bold text-dark text-decoration-none" %>
+              <small><%= company.city %><%= ", #{company.province}" if company.province.present? %></small>
+            </span>
+
+            <div class="discover-institution-actions">
+              <% if owns_company %>
+                <span class="badge text-bg-primary"><%= t("journey.discover.owned_institution") %></span>
+              <% elsif membership&.accepted? %>
+                <span class="badge text-bg-success"><%= t("app.company_users.linked") %></span>
+              <% elsif membership&.awaiting_user? %>
+                <%= button_to accept_company_user_path(membership, return_to: discover_path), method: :patch, class: "btn btn-sm btn-success" do %>
+                  <i class="fas fa-check me-1"></i><%= t("app.company_users.accept") %>
+                <% end %>
+                <%= button_to decline_company_user_path(membership, return_to: discover_path), method: :patch, class: "btn btn-sm btn-outline-danger" do %>
+                  <i class="fas fa-xmark"></i><span class="visually-hidden"><%= t("app.company_users.decline") %></span>
+                <% end %>
+              <% elsif membership&.awaiting_institution? %>
+                <span class="badge text-bg-warning"><%= t("app.company_users.awaiting_institution") %></span>
+                <%= button_to company_user_path(membership, return_to: discover_path),
+                      method: :delete,
+                      class: "btn btn-sm btn-outline-secondary",
+                      form: { data: { turbo_confirm: t("membership_workspace.cancel_confirm") } } do %>
+                  <%= t("app.company_users.cancel") %>
+                <% end %>
+              <% else %>
+                <%= link_to t("app.company_users.request_short"), new_membership_company_path(company, return_to: discover_path), class: "btn btn-sm btn-outline-success" %>
+              <% end %>
+
+              <% follow = @follows_by_key[["Company", company.id]] %>
+              <% if follow %>
+                <%= button_to follow_path(follow), method: :delete, class: "btn btn-sm btn-light border" do %>
+                  <i class="fas fa-check me-1"></i><%= t("journey.actions.following") %>
+                <% end %>
+              <% else %>
+                <%= button_to follows_path(followable_type: "Company", followable_id: company.id), class: "btn btn-sm btn-outline-primary" do %>
+                  <i class="fas fa-plus me-1"></i><%= t("journey.actions.follow") %>
+                <% end %>
+              <% end %>
+            </div>
+          </div>
+        <% end %>
+
+        <% if @companies.empty? %>
+          <div class="journey-empty"><p><%= t("journey.discover.no_institutions") %></p></div>
+        <% end %>
+      </div>
+    </section>
+  </div>
+</div>
+
+<%= render "public_events_and_participants" %>

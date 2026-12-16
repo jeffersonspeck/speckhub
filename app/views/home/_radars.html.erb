@@ -1,0 +1,30 @@
+<%# locals: pins: the radars the user wants on the dashboard %>
+<% if pins.any? %>
+  <section class="radar-minis">
+    <% pins.each do |pin| %>
+      <% company = pin.company %>
+      <article class="dashboard-panel radar-mini" id="<%= dom_id(pin) %>">
+        <header class="dashboard-panel-header">
+          <div><h2><%= t(company ? "app.navigation.company_radar" : "radar.pin.mine") %></h2><p><%= company ? company.name : t("radar.upcoming") %></p></div>
+          <div class="d-flex align-items-center gap-2">
+            <% if company.nil? || @selected_company.nil? || @selected_company == company || current_user.global_read_access? %>
+              <%= link_to t("radar.pin.open"), (company ? company_radar_items_path(company) : radar_items_path), class: "panel-text-link" %>
+            <% else %>
+              <%# Its area only opens for the institution one is working in. %>
+              <%= button_to t("radar.pin.open"), select_company_path, params: { company_id: company.id, return_to: company_radar_items_path(company) }, class: "btn btn-link p-0 panel-text-link" %>
+            <% end %>
+            <%= button_to radar_pin_path, method: :delete, params: { company_id: company&.id }.compact, class: "btn btn-sm btn-light border", title: t("radar.pin.remove"), aria: { label: t("radar.pin.remove") } do %><i class="fas fa-xmark"></i><% end %>
+          </div>
+        </header>
+        <% if pin.radar.upcoming.any? %>
+          <div class="radar-mini-body">
+            <%= render "radar_items/radar", radar: pin.radar, legend: false %>
+            <div class="radar-rows"><% pin.radar.upcoming.first(3).each do |item, milestone| %><%= render "radar_items/row", item: item, milestone: milestone %><% end %></div>
+          </div>
+        <% else %>
+          <p class="text-muted px-4 py-3 mb-0"><%= t("radar.pin.empty") %></p>
+        <% end %>
+      </article>
+    <% end %>
+  </section>
+<% end %>

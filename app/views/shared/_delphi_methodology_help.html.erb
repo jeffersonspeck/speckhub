@@ -1,0 +1,59 @@
+<div class="journey-panel mt-4" id="fundamentacao">
+  <div class="journey-panel-header statement-toggle" role="button" tabindex="0" data-bs-toggle="collapse" data-bs-target="#delphi-methodology-body" aria-expanded="false" aria-controls="delphi-methodology-body">
+    <div><span><%= t("journey.research.delphi.methodology.eyebrow") %></span><h2><%= t("journey.research.delphi.methodology.title") %></h2></div>
+    <i class="fas fa-chevron-down statement-toggle-chevron"></i>
+  </div>
+  <div class="collapse" id="delphi-methodology-body">
+    <div class="p-4">
+      <p class="text-muted"><%= t("journey.research.delphi.methodology.intro_html") %></p>
+      <h3 class="h6 mt-4"><%= t("journey.research.delphi.methodology.principles_title") %></h3>
+      <div class="d-flex flex-wrap gap-2 mb-4">
+        <% %w[anonymity iterativeness controlled_feedback aggregation].each do |key| %>
+          <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-toggle="modal" data-bs-target="#delphi-help-<%= key %>"><i class="fas fa-circle-info me-1"></i><%= t("journey.research.delphi.methodology.principles.#{key}.label") %></button>
+        <% end %>
+      </div>
+      <h3 class="h6"><%= t("journey.research.delphi.methodology.variants_title") %></h3>
+      <div class="d-flex flex-wrap gap-2 mb-4">
+        <% DelphiStudy.variants.keys.each do |key| %>
+          <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-toggle="modal" data-bs-target="#delphi-help-variant-<%= key %>"><i class="fas fa-circle-info me-1"></i><%= t("journey.research.delphi.variants.#{key}") %></button>
+        <% end %>
+      </div>
+      <button type="button" class="btn btn-link btn-sm p-0" data-bs-toggle="collapse" data-bs-target="#delphi-references"><%= t("journey.research.delphi.methodology.references_title") %></button>
+      <div class="collapse mt-2" id="delphi-references">
+        <ul class="small text-muted ps-3 mb-0">
+          <% t("journey.research.delphi.methodology.references").each do |reference| %>
+            <li class="mb-2"><%= raw reference %></li>
+          <% end %>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<% %w[anonymity iterativeness controlled_feedback aggregation].each do |key| %>
+  <div class="modal fade" id="delphi-help-<%= key %>" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title"><%= t("journey.research.delphi.methodology.principles.#{key}.label") %></h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="<%= t('app.common.close') %>"></button>
+        </div>
+        <div class="modal-body"><p><%= t("journey.research.delphi.methodology.principles.#{key}.body_html") %></p></div>
+      </div>
+    </div>
+  </div>
+<% end %>
+
+<% DelphiStudy.variants.keys.each do |key| %>
+  <div class="modal fade" id="delphi-help-variant-<%= key %>" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title"><%= t("journey.research.delphi.variants.#{key}") %></h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="<%= t('app.common.close') %>"></button>
+        </div>
+        <div class="modal-body"><p><%= t("journey.research.delphi.methodology.variant_descriptions.#{key}_html") %></p></div>
+      </div>
+    </div>
+  </div>
+<% end %>

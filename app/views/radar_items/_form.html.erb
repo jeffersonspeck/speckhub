@@ -1,0 +1,74 @@
+<%# Turbo drops the #radar anchor of the redirect back to the research page. %>
+<% form_url = radar_item.persisted? ? radar_entry_path(radar_item) : radar_list_path %>
+<%= form_with model: radar_item, url: form_url, data: { turbo: (@origin_research_project ? false : nil) } do |form| %>
+  <% if radar_item.errors.any? %><div class="alert alert-danger"><%= radar_item.errors.full_messages.to_sentence %></div><% end %>
+  <% if @origin_research_project %><%= hidden_field_tag :from_research_project_id, @origin_research_project.id %><% end %>
+
+  <div class="row g-4">
+    <% if @parent_allowed %>
+      <div class="col-12">
+        <%= render "shared/autocomplete_field", id: "radar_item_parent_id", name: "radar_item[parent_id]", label: RadarItem.human_attribute_name(:parent_id),
+                   url: autocomplete_path(resource: "radar_events", company_id: @company&.id, except: radar_item.id), browse: true, strict: true,
+                   selected_id: radar_item.parent_id, selected_text: radar_item.parent&.name, placeholder: t("radar.form.parent_placeholder") %>
+        <div class="form-text"><%= t("radar.form.parent_hint") %></div>
+      </div>
+    <% end %>
+    <div class="col-md-3"><%= form.label :kind, class: "form-label" %><%= form.select :kind, RadarItem.kinds.keys.map { |kind| [t("radar.kinds.#{kind}"), kind] }, {}, class: "form-select" %></div>
+    <div class="col-md-9"><%= form.label :name, class: "form-label" %><%= form.text_field :name, class: "form-control", required: true, maxlength: 160 %></div>
+    <div class="col-md-4"><%= form.label :acronym, class: "form-label" %><%= form.text_field :acronym, class: "form-control", maxlength: 40, placeholder: t("radar.form.acronym_placeholder") %></div>
+    <div class="col-md-4"><%= form.label :year, class: "form-label" %><%= form.number_field :year, class: "form-control", min: 1900, max: 2100, placeholder: Date.current.year %></div>
+    <div class="col-md-4"><%= form.label :impact, class: "form-label" %><%= form.text_field :impact, class: "form-control", maxlength: 80, placeholder: t("radar.form.impact_placeholder") %></div>
+
+    <div class="col-12">
+      <h2 class="h6 mb-1"><%= t("radar.form.dates") %></h2>
+      <p class="text-muted small mb-0"><%= t("radar.form.dates_hint") %></p>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+      <%= form.label :starts_on, class: "form-label" do %><span class="radar-only-event"><%= t("radar.form.event_starts_on") %></span><span class="radar-only-journal"><%= t("radar.form.journal_starts_on") %></span><% end %>
+      <%= form.date_field :starts_on, class: "form-control" %>
+    </div>
+    <div class="col-sm-6 col-xl-3 radar-only-event"><%= form.label :ends_on, class: "form-label" %><%= form.date_field :ends_on, class: "form-control" %></div>
+    <% %i[submission_on notification_on camera_ready_on].each do |field| %><div class="col-sm-6 col-xl-3"><%= form.label field, class: "form-label" %><%= form.date_field field, class: "form-control" %></div><% end %>
+
+    <div class="col-12"><h2 class="h6 mb-0"><%= t("radar.form.links") %></h2></div>
+    <% RadarItem::URL_FIELDS.each do |field| %><div class="col-md-4"><%= form.label field, class: "form-label" %><%= form.url_field field, class: "form-control", placeholder: "https://" %></div><% end %>
+
+    <div class="col-md-6">
+      <%= form.label :image, class: "form-label" %>
+      <div class="d-flex align-items-center gap-3">
+        <%= render "radar_items/avatar", item: radar_item %>
+        <div class="flex-grow-1"><%= form.file_field :image, class: "form-control", accept: RadarItem::IMAGE_TYPES.join(",") %><div class="form-text"><%= t("radar.form.image_hint") %></div></div>
+      </div>
+      <% if radar_image?(radar_item) %><label class="mt-2 small"><%= check_box_tag "radar_item[remove_image]", "1", false, class: "form-check-input me-2" %><%= t("radar.form.remove_image") %></label><% end %>
+    </div>
+    <div class="col-md-6">
+      <%= render "shared/attachment_dropzone", form: form, field: :templates, label: RadarItem.human_attribute_name(:templates), field_hint: t("radar.form.templates_hint") %>
+      <%= render "shared/attachment_removal", form: form, field: :templates %>
+    </div>
+
+    <div class="col-12">
+      <div class="form-check form-switch">
+        <%= form.check_box :shared_publicly, class: "form-check-input", role: "switch" %>
+        <%= form.label :shared_publicly, class: "form-check-label fw-bold" %>
+        <div class="form-text"><%= t("radar.form.public_hint") %></div>
+      </div>
+    </div>
+
+    <div class="col-12"><%= form.label :notes, class: "form-label" %><%= form.text_area :notes, class: "form-control", rows: 4 %></div>
+  </div>
+
+  <% unless @company %>
+  <section class="research-link-picker mt-4">
+    <div class="mb-3"><h2 class="h6 mb-1"><%= t("radar.form.research") %></h2><p class="text-muted small mb-0"><%= t("radar.form.research_hint") %></p></div>
+    <div data-controller="picked-list" data-action="change->picked-list#add">
+      <%= render "shared/autocomplete_field", id: "radar_item_research_search", name: nil, label: t("radar.form.add_research"),
+                 url: autocomplete_path(resource: "research_projects", context: "radar"), browse: true, strict: true, placeholder: t("radar.form.research_placeholder") %>
+      <ul class="picked-list" data-picked-list-target="list"><% @selected_research_projects.each do |research| %><%= render "radar_items/research_option", research: research %><% end %></ul>
+      <template data-picked-list-target="template"><%= render "radar_items/research_option", research: nil %></template>
+    </div>
+  </section>
+  <% end %>
+
+  <% cancel_path = radar_item.persisted? ? radar_entry_path(radar_item) : (@origin_research_project ? research_project_path(@origin_research_project, anchor: "radar") : (radar_item.parent ? radar_entry_path(radar_item.parent) : radar_list_path)) %>
+  <div class="d-flex justify-content-end gap-2 mt-4"><%= link_to t("app.common.cancel"), cancel_path, class: "btn btn-light border" %><%= form.submit t("app.common.save"), class: "btn btn-primary" %></div>
+<% end %>

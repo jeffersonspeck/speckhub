@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="<%= I18n.locale %>">
+  <head>
+    <title><%= @meta_title || content_for(:title) || @page_title || t("app.name") %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="mobile-web-app-capable" content="yes">
+    <% if @meta_description.present? %><meta name="description" content="<%= @meta_description %>"><% end %>
+    <% if @meta_keywords.present? %><meta name="keywords" content="<%= @meta_keywords %>"><% end %>
+    <% if @robots_content.present? %><meta name="robots" content="<%= @robots_content %>"><% end %>
+    <% if @canonical_url.present? %><link rel="canonical" href="<%= @canonical_url %>"><% end %>
+    <% if @meta_title.present? %><meta property="og:title" content="<%= @meta_title %>"><% end %>
+    <% if @meta_description.present? %><meta property="og:description" content="<%= @meta_description %>"><% end %>
+    <% if @canonical_url.present? %><meta property="og:url" content="<%= @canonical_url %>"><% end %>
+    <% if @meta_image.present? %><meta property="og:image" content="<%= @meta_image %>"><% end %>
+    <% if @meta_title.present? %><meta property="og:type" content="profile"><% end %>
+    <% if @profile_seo_setting&.google_site_verification.present? %><meta name="google-site-verification" content="<%= @profile_seo_setting.google_site_verification %>"><% end %>
+    <meta charset="UTF-8">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
+    <%= stylesheet_link_tag "application", media: "all", "data-turbo-track": "reload" %>
+    <%= stylesheet_link_tag "actiontext", media: "all", "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+    <link href="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.snow.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.js"></script>
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+    <%= yield :head %>
+    <link rel="manifest" href="/manifest.json">
+    <% icon_url = content_for(:favicon).presence || "/img/speckhub_icon.svg" %>
+    <link rel="icon" href="<%= icon_url %>" type="image/svg+xml">
+    <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  </head>
+  <body class="<%= user_signed_in? ? "panel-body" : "public-body" %> <%= "global-readonly" if current_user&.global_viewer? %>" data-controller="message-composer">
+    <% if user_signed_in? %>
+      <% institution_section_active = educational_management_screen? %>
+      <% information_section_active = %w[certificates journeys journey_profiles journey_categories curriculum_items public_profiles].include?(controller_name) %>
+      <% research_section_active = %w[research_projects research_portfolios radar_items delphi_studies].include?(controller_name) %>
+      <% community_section_active = %w[timeline discover discussions discussion_comments].include?(controller_name) || (controller_name == "events" && action_name == "events_public") %>
+      <% events_section_active = %w[event_participants certificate_templates certificate_elements links].include?(controller_name) || (controller_name == "events" && action_name != "events_public") %>
+      <% selected_company = accessible_companies.find_by(id: cookies[:selected_company_id]) %>
+      <% educational_dashboard = controller_name == "home" && params[:tab] == "educational" %>
+      <% workspace_company = selected_company if institution_section_active || educational_dashboard %>
+      <% admin_section_active = %w[users platform_rules curriculum_item_types research_project_types profile_link_types profile_seo_settings content_reports help_contents supporters about_contents].include?(controller_name) %>
+
+      <div class="panel-shell" data-panel-shell>
+        <aside class="panel-sidebar" id="panelSidebar" aria-label="<%= t("app.navigation.navigation") %>">
+          <div class="sidebar-brand">
+            <%= link_to painel_path, class: "brand-link", aria: { label: "#{t('app.name')} - #{t('app.navigation.dashboard')}" } do %>
+              <span class="brand-mark"><img src="<%= Rails.application.config.base_url %>/img/speckhub_icon.svg" alt=""></span>
+              <span class="brand-copy"><strong><%= t("app.navigation.brand_name") %></strong><small><%= t("app.tagline") %></small></span>
+            <% end %>
+            <button class="sidebar-close" type="button" data-sidebar-close aria-label="<%= t("app.common.close_menu") %>"><i class="fas fa-xmark"></i></button>
+          </div>
+
+          <nav class="sidebar-navigation">
+            <span class="nav-eyebrow"><%= t("app.navigation.overview") %></span>
+            <%= link_to painel_path, class: ["sidebar-link", ("is-active" if controller_name == "home")] do %>
+              <span class="sidebar-link-icon"><i class="fas fa-chart-pie"></i></span><span><%= t("app.navigation.dashboard") %></span>
+            <% end %>
+            <% if current_user.master? %>
+              <%= render "layouts/master_navigation", selected_company: selected_company, institution_section_active: institution_section_active %>
+            <% else %>
+
+            <span class="nav-eyebrow"><%= t("app.navigation.navigation") %></span>
+            <div class="sidebar-group <%= "is-open" if information_section_active %>">
+              <button class="sidebar-group-toggle <%= "is-current" if information_section_active %>" type="button" data-panel-nav-toggle aria-expanded="<%= information_section_active %>">
+                <span class="sidebar-link-icon"><i class="fas fa-user"></i></span><span><%= t("platform_organization.navigation.my_information") %></span><i class="fas fa-chevron-down sidebar-chevron"></i>
+              </button>
+              <div class="sidebar-submenu">
+                <%= render "shared/favoritable_nav_link", key: "journey", icon: "fa-route", label: t("app.navigation.journey_center"), path: journey_path, active: controller_name == "journeys" %>
+                <%= render "shared/favoritable_nav_link", key: "my_profile", icon: "fa-address-card", label: t("app.navigation.my_profile"), path: my_profile_path, active: controller_name == "public_profiles" && action_name == "mine" %>
+                <%= render "shared/favoritable_nav_link", key: "curriculum", icon: "fa-id-card", label: t("app.navigation.curriculum"), path: curriculum_items_path, active: controller_name == "curriculum_items" %>
+                <%= render "shared/favoritable_nav_link", key: "journey_categories", icon: "fa-tags", label: t("platform_organization.navigation.journey_categories"), path: journey_categories_path, active: controller_name == "journey_categories" %>
+                <% if can?(:validate, Certificate) %>
+                  <%= render "shared/favoritable_nav_link", key: "my_certificates", icon: "fa-award", label: t("app.navigation.my_certificates"), path: my_certificates_path, active: controller_name == "certificates" && action_name == "mine" %>
+                <% end %>
+              </div>
+            </div>
+
+            <%= render "layouts/journey_research_navigation", research_section_active: research_section_active, community_section_active: community_section_active %>
+
+            <div class="sidebar-group <%= "is-open" if institution_section_active %>">
+              <button class="sidebar-group-toggle <%= "is-current" if institution_section_active %>" type="button" data-panel-nav-toggle aria-expanded="<%= institution_section_active %>">
+                <span class="sidebar-link-icon"><i class="fas fa-building"></i></span><span><%= t("app.navigation.educational_management") %></span><i class="fas fa-chevron-down sidebar-chevron"></i>
+              </button>
+              <div class="sidebar-submenu">
+                <%= render "shared/favoritable_nav_link", key: "membership_mine", icon: "fa-user-check", label: t("membership_workspace.navigation"), path: mine_company_users_path, active: controller_name == "company_users" && action_name == "mine" %>
+                <% if can?(:read, Company) %>
+                  <%= render "shared/favoritable_nav_link", key: "companies", icon: "fa-building-circle-check", label: t("app.navigation.institutions"), path: companies_path, active: controller_name == "companies" %>
+                <% end %>
+                <% if selected_company && can?(:list, CompanyUser) %>
+                  <%= render "shared/favoritable_nav_link", key: "company_users", icon: "fa-user-group", label: t("app.navigation.institutional_links"), path: company_users_path, active: controller_name == "company_users" && action_name != "mine" %>
+                <% end %>
+                <% if selected_company && can?(:list, CompanyRole) %>
+                  <%= render "shared/favoritable_nav_link", key: "company_roles", icon: "fa-id-badge", label: t("app.navigation.institution_roles"), path: company_roles_path, active: controller_name == "company_roles" %>
+                <% end %>
+                <% if selected_company && can?(:list, CompanyRelationship) %>
+                  <%= render "shared/favoritable_nav_link", key: "company_relationships", icon: "fa-sitemap", label: t("app.navigation.institution_structure"), path: company_relationships_path, active: controller_name == "company_relationships" %>
+                <% end %>
+
+                <% if selected_company && can?(:list, RadarItem.new(company: selected_company)) %>
+                  <%= render "shared/favoritable_nav_link", key: "company_radar", icon: "fa-satellite-dish", label: t("app.navigation.company_radar"), path: company_radar_items_path(selected_company), active: controller_name == "company_radar_items" %>
+                <% end %>
+
+                <% if selected_company && (can?(:list, Event) || can?(:read, EventParticipant) || can?(:list, CertificateTemplate) || can?(:read, CertificateElement) || can?(:list, Link)) %>
+                  <div class="sidebar-group sidebar-subgroup <%= "is-open" if events_section_active %>">
+                    <button class="sidebar-subgroup-toggle <%= "is-current" if events_section_active %>" type="button" data-panel-nav-toggle aria-expanded="<%= events_section_active %>">
+                      <i class="fas fa-calendar-check"></i><span><%= t("app.navigation.events") %></span><i class="fas fa-chevron-down sidebar-subchevron"></i>
+                    </button>
+                    <div class="sidebar-subsubmenu">
+                      <% if can?(:list, Event) %>
+                        <%= render "shared/favoritable_nav_link", key: "company_events", icon: "fa-calendar-check", label: t("app.navigation.events"), path: company_events_path(selected_company), active: controller_name == "events" && action_name != "events_public" %>
+                      <% end %>
+                      <% if can?(:read, EventParticipant) %>
+                        <%= render "shared/favoritable_nav_link", key: "event_participants", icon: "fa-users", label: t("app.navigation.registrations"), path: event_participants_path, active: controller_name == "event_participants" %>
+                      <% end %>
+                      <% if can?(:list, CertificateTemplate) %>
+                        <%= render "shared/favoritable_nav_link", key: "certificate_templates", icon: "fa-file-signature", label: t("app.navigation.certificate_templates"), path: certificate_templates_path, active: controller_name == "certificate_templates" %>
+                      <% end %>
+                      <% if can?(:read, CertificateElement) %>
+                        <%= render "shared/favoritable_nav_link", key: "certificate_elements", icon: "fa-shapes", label: t("app.navigation.elements"), path: certificate_elements_path, active: controller_name == "certificate_elements" %>
+                      <% end %>
+                      <% if can?(:list, Link) %>
+                        <%= render "shared/favoritable_nav_link", key: "company_links", icon: "fa-link", label: t("app.navigation.links_qr"), path: company_links_path(selected_company), active: controller_name == "links" %>
+                      <% end %>
+                    </div>
+                  </div>
+                <% end %>
+              </div>
+            </div>
+
+            <% if current_user.admin? %>
+              <div class="sidebar-group <%= "is-open" if admin_section_active %>">
+                <button class="sidebar-group-toggle <%= "is-current" if admin_section_active %>" type="button" data-panel-nav-toggle aria-expanded="<%= admin_section_active %>">
+                  <span class="sidebar-link-icon"><i class="fas fa-user-shield"></i></span><span><%= t("app.navigation.administration") %></span><i class="fas fa-chevron-down sidebar-chevron"></i>
+                </button>
+                <div class="sidebar-submenu">
+                  <%= link_to users_path, class: ["sidebar-sublink", ("is-active" if controller_name == "users")] do %>
+                    <i class="fas fa-users-gear"></i><span><%= t("app.navigation.users") %></span>
+                  <% end %>
+                  <%= link_to platform_rules_path, class: ["sidebar-sublink", ("is-active" if controller_name == "platform_rules")] do %>
+                    <i class="fas fa-shield-halved"></i><span><%= t("app.navigation.platform_rules") %></span>
+                  <% end %>
+                  <%= link_to curriculum_item_types_path, class: ["sidebar-sublink", ("is-active" if controller_name == "curriculum_item_types")] do %>
+                    <i class="fas fa-list-check"></i><span><%= t("app.navigation.curriculum_item_types") %></span>
+                  <% end %>
+                  <%= link_to research_project_types_path, class: ["sidebar-sublink", ("is-active" if controller_name == "research_project_types")] do %>
+                    <i class="fas fa-diagram-project"></i><span><%= t("app.navigation.research_project_types") %></span>
+                  <% end %>
+                  <%= link_to contributor_roles_path, class: ["sidebar-sublink", ("is-active" if controller_name == "contributor_roles")] do %>
+                    <i class="fas fa-user-tag"></i><span><%= t("app.navigation.contributor_roles") %></span>
+                  <% end %>
+                  <%= link_to profile_link_types_path, class: ["sidebar-sublink", ("is-active" if controller_name == "profile_link_types")] do %>
+                    <i class="fas fa-address-card"></i><span><%= t("app.navigation.profile_link_types") %></span>
+                  <% end %>
+                  <%= link_to content_reports_path, class: ["sidebar-sublink", ("is-active" if controller_name == "content_reports")] do %>
+                    <i class="fas fa-shield-halved"></i><span><%= t("app.navigation.content_reports") %></span>
+                  <% end %>
+                  <%= link_to edit_profile_seo_setting_path, class: ["sidebar-sublink", ("is-active" if controller_name == "profile_seo_settings")] do %>
+                    <i class="fab fa-google"></i><span><%= t("app.navigation.profile_seo") %></span>
+                  <% end %>
+                  <%= link_to supporters_path, class: ["sidebar-sublink", ("is-active" if controller_name == "supporters")] do %>
+                    <i class="fas fa-handshake"></i><span><%= t("app.navigation.supporters") %></span>
+                  <% end %>
+                  <%= link_to edit_about_content_path, class: ["sidebar-sublink", ("is-active" if controller_name == "about_contents")] do %>
+                    <i class="fas fa-circle-info"></i><span><%= t("app.navigation.about_content") %></span>
+                  <% end %>
+                  <%= link_to help_contents_path, class: ["sidebar-sublink", ("is-active" if controller_name == "help_contents")] do %>
+                    <i class="fas fa-circle-question"></i><span><%= t("app.navigation.help_manual") %></span>
+                  <% end %>
+                </div>
+              </div>
+            <% end %>
+            <% end %>
+          </nav>
+
+          <div class="sidebar-footer">
+            <%= link_to edit_user_registration_path, class: "sidebar-link" do %>
+              <span class="sidebar-link-icon"><i class="fas fa-gear"></i></span><span><%= t("app.navigation.settings") %></span>
+            <% end %>
+            <div class="sidebar-user">
+              <span class="user-avatar">
+                <% if current_user.photo? %><img src="<%= current_user.photo %>" alt="Foto de <%= current_user.name %>"><% else %><%= current_user.name.to_s.split.first(2).filter_map { |part| part.first }.join.upcase.presence || "U" %><% end %>
+              </span>
+              <span class="sidebar-user-copy"><strong><%= current_user.name.presence || current_user.email %></strong><small><%= t("roles.#{current_user.role}", default: current_user.role.to_s.humanize) %></small></span>
+              <%= link_to destroy_user_session_path, class: "sidebar-signout", data: { turbo_method: :delete }, title: t("app.navigation.sign_out"), aria: { label: t("app.navigation.sign_out") } do %><i class="fas fa-arrow-right-from-bracket"></i><% end %>
+            </div>
+          </div>
+        </aside>
+
+        <button class="sidebar-backdrop" type="button" data-sidebar-close aria-label="<%= t("app.common.close_menu") %>"></button>
+        <div class="panel-workspace">
+          <header class="panel-topbar">
+            <div class="topbar-leading">
+              <button class="topbar-icon-button" type="button" data-sidebar-toggle aria-label="<%= t("app.common.toggle_menu") %>" aria-controls="panelSidebar"><i class="fas fa-bars"></i></button>
+              <div class="topbar-context"><span><%= workspace_company ? t("platform_organization.context.institution") : t("app.navigation.workspace") %></span><strong><%= workspace_company&.name || (current_user.master? ? t("platform_organization.master.site_management") : t("app.navigation.personal_panel")) %></strong></div>
+            </div>
+            <div class="topbar-actions">
+              <% if current_user.global_viewer? %>
+                <span class="badge rounded-pill text-bg-light border px-3 py-2"><i class="fas fa-eye me-1"></i> <%= t("app.navigation.global_read") %></span>
+              <% end %>
+              <% if current_user.master? %>
+                <span class="badge rounded-pill text-bg-primary px-3 py-2"><i class="fas fa-user-shield me-1"></i> <%= t("app.navigation.master") %></span>
+              <% end %>
+              <%= render "shared/font_size_control" %>
+              <%= render "shared/locale_switcher" %>
+              <%= link_to messages_path, class: "topbar-icon-button", aria: { label: t("app.navigation.messages") } do %>
+                <i class="fas fa-envelope"></i><% if @unread_messages_count.to_i.positive? %><span class="notification-badge"><%= @unread_messages_count %></span><% end %>
+              <% end %>
+              <div class="dropdown">
+                <button class="topbar-icon-button notification-button" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="<%= t('app.navigation.notifications') %>">
+                  <i class="fas fa-bell"></i><% if @unread_notifications_count.to_i.positive? %><span class="notification-badge"><%= @unread_notifications_count %></span><% end %>
+                </button>
+                <div class="dropdown-menu dropdown-menu-end notification-menu">
+                  <div class="notification-header">
+                    <div><span><%= t("app.navigation.notification_center") %></span><strong><%= t("app.navigation.notifications") %></strong></div>
+                    <% if @unread_notifications_count.to_i.positive? %>
+                      <%= button_to t("app.navigation.mark_all_read"), mark_all_as_read_notifications_path, method: :patch, class: "btn btn-sm btn-link notification-mark-all p-0", form: { class: "d-inline" } %>
+                    <% end %>
+                  </div>
+                  <% if @recent_notifications.present? %>
+                    <% @recent_notifications.each do |notification| %>
+                      <%= link_to notification_path(notification), class: ["notification-item", ("is-unread" unless notification.read?)] do %>
+                        <span class="notification-icon <%= notification.read? ? "is-muted" : "is-success" %>"><i class="fas <%= notification_icon(notification.kind) %>"></i></span>
+                        <div><strong><%= notification.title %></strong><p><%= notification.body_excerpt.presence || notification.actor&.name %></p></div>
+                      <% end %>
+                    <% end %>
+                  <% else %>
+                    <div class="notification-empty"><i class="far fa-bell"></i><strong><%= t("app.navigation.up_to_date") %></strong><p><%= t("app.navigation.no_notifications") %></p></div>
+                  <% end %>
+                </div>
+              </div>
+              <div class="dropdown">
+                <button class="topbar-profile" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                  <span class="user-avatar user-avatar-small"><% if current_user.photo? %><img src="<%= current_user.photo %>" alt=""><% else %><%= current_user.name.to_s.split.first(2).filter_map { |part| part.first }.join.upcase.presence || "U" %><% end %></span>
+                  <span class="topbar-profile-copy"><strong><%= current_user.name.presence || t("app.navigation.my_account") %></strong><small><%= current_user.email %></small></span><i class="fas fa-chevron-down"></i>
+                </button>
+                <div class="dropdown-menu dropdown-menu-end profile-menu">
+                  <%= link_to edit_user_registration_path, class: "dropdown-item" do %><i class="fas fa-user-pen"></i> <%= t("app.navigation.edit_profile") %><% end %>
+                  <div class="dropdown-divider"></div>
+                  <%= link_to destroy_user_session_path, class: "dropdown-item text-danger", data: { turbo_method: :delete } do %><i class="fas fa-arrow-right-from-bracket"></i> <%= t("app.navigation.sign_out") %><% end %>
+                </div>
+              </div>
+            </div>
+          </header>
+          <main class="panel-main" id="mainContent">
+            <% if educational_management_screen? %>
+              <%= render "shared/company_selector", form_name: educational_management_title, return_to: company_selector_return_path %>
+            <% end %>
+            <%= yield %>
+          </main>
+          <%= render "shared/site_footer" %>
+        </div>
+      </div>
+    <% else %>
+      <div class="public-locale-switcher"><%= render "shared/font_size_control" %><%= render "shared/locale_switcher" %></div>
+      <main class="public-content" id="mainContent"><%= yield %></main>
+      <%= render "shared/site_footer" %>
+      <%= render "shared/signup_bubble" if signup_bubble? %>
+    <% end %>
+
+    <%# Page modals live at body level so no panel stacking context hides them under the backdrop. %>
+    <%= yield :modals %>
+
+    <div class="modal fade" id="attachment-viewer-modal" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="attachment-viewer-title"></h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="<%= t('app.common.close') %>"></button>
+          </div>
+          <div class="modal-body text-center" id="attachment-viewer-body"></div>
+        </div>
+      </div>
+    </div>
+
+    <%= render "shared/message_composer_modal" if user_signed_in? %>
+
+    <div class="modal fade" id="help-modal" tabindex="-1" aria-hidden="true" aria-labelledby="help-modal-title">
+      <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="help-modal-title"></h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="<%= t('app.common.close') %>"></button>
+          </div>
+          <div class="modal-body" id="help-modal-body"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal fade" id="termsModal" tabindex="-1" aria-hidden="true" aria-labelledby="termsModalLabel">
+      <div class="modal-dialog modal-dialog-scrollable modal-lg">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="termsModalLabel"><%= t("app.auth.terms") %></h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="<%= t('app.common.close') %>"></button>
+          </div>
+          <div class="modal-body"><%= render "static_pages/termosdeuso_content" %></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal fade" id="privacyModal" tabindex="-1" aria-hidden="true" aria-labelledby="privacyModalLabel">
+      <div class="modal-dialog modal-dialog-scrollable modal-lg">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="privacyModalLabel"><%= t("app.auth.privacy") %></h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="<%= t('app.common.close') %>"></button>
+          </div>
+          <div class="modal-body"><%= render "static_pages/politicadeprivacidade_content" %></div>
+        </div>
+      </div>
+    </div>
+
+    <%= render "shared/cookie_consent_banner" %>
+  </body>
+</html>

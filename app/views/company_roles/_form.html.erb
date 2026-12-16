@@ -1,0 +1,7 @@
+<%= form_with model: company_role do |form| %>
+  <% if company_role.errors.any? %><div class="alert alert-danger"><%= company_role.errors.full_messages.to_sentence %></div><% end %>
+  <div class="mb-3"><%= form.label :name, class: "form-label" %><%= form.text_field :name, class: "form-control", required: true, maxlength: 80 %></div>
+  <div class="mb-3"><%= form.label :position, class: "form-label" %><%= form.number_field :position, class: "form-control", min: 0, required: true %></div>
+  <div class="form-check mb-3"><%= form.check_box :active, class: "form-check-input" %><%= form.label :active, class: "form-check-label" %></div>
+  <%= form.submit class: "btn btn-primary" %> <%= link_to t("app.common.cancel"), company_roles_path, class: "btn btn-outline-secondary" %>
+<% end %>

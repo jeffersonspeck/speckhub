@@ -1,0 +1,40 @@
+<div class="container-fluid">
+  <div class="shadow-sm p-4 mb-4 bg-white rounded">
+    <%= form_with(model: @user, html: { class: 'form-horizontal' }) do |form| %>
+      <% if @user.errors.any? %>
+        <div id="error_explanation" class="alert alert-danger">
+          <h2><%= t('errors.template.header', count: @user.errors.count, model: @user.class.model_name) %></h2>
+          <p><%= t('errors.template.body') %></p>
+          <ul>
+            <% @user.errors.full_messages.each do |message| %>
+              <li><%= message %></li>
+            <% end %>
+          </ul>
+        </div>
+      <% end %>
+
+      <div class="form-group mb-3">
+        <%= form.label :name, class: "form-label" %>
+        <%= form.text_field :name, class: "form-control" %>
+      </div>
+
+      <div class="form-group mb-3">
+        <%= form.label :role, class: "form-label" %>
+        <%= form.select :role,
+                        User.roles.keys.map { |r| [t("roles.#{r}", default: r), r] },
+                        {},
+                        class: "form-control" %>
+      </div>
+
+      <div class="form-group mb-3">
+        <%= form.label :email, class: "form-label" %>
+        <%= form.email_field :email, class: "form-control" %>
+      </div>
+
+      <div class="form-group mb-3">
+        <%= form.submit class: 'btn btn-primary' %>
+        <%= link_to t('helpers.links.cancel'), users_path, class: 'btn btn-secondary ms-2' %>
+      </div>
+    <% end %>
+  </div>
+</div>

@@ -1,0 +1,78 @@
+<% content_for :title, @radar_item.name %>
+<% institution = @radar_item.company %>
+<% editable = institution ? can?(:update, @radar_item) : @radar_item.user_id == current_user.id %>
+<% removable = institution ? can?(:destroy, @radar_item) : editable %>
+<% edit_path = institution ? edit_company_radar_item_path(institution, @radar_item) : edit_radar_item_path(@radar_item) %>
+<% remove_path = institution ? company_radar_item_path(institution, @radar_item) : radar_item_path(@radar_item) %>
+<% milestone = @radar_item.next_milestone %>
+<% parent = @radar_item.parent %>
+<%= render "shared/flash" %>
+<div class="page-heading">
+  <div class="d-flex align-items-center gap-3">
+    <div class="radar-avatar-large"><%= render "radar_items/avatar", item: @radar_item %></div>
+    <div class="page-heading-copy">
+      <span class="page-eyebrow"><%= t("radar.kinds.#{@radar_item.kind}") %></span>
+      <h1><%= @radar_item.name %></h1>
+      <% if editable && @radar_item.shared_publicly? %><span class="badge text-bg-light border"><i class="fas fa-earth-americas me-1"></i><%= t("radar.public.badge") %></span><% end %>
+      <% if parent %><p><%= t("radar.calls.part_of") %> <% if @parent_visible %><%= link_to parent.name, radar_entry_path(parent) %><% else %><%= parent.name %><% end %></p><% end %>
+      <% if milestone %><p><%= radar_date_lines(@radar_item).first %> <span class="radar-countdown <%= radar_urgency(milestone) %>"><%= radar_countdown(milestone) %></span></p><% end %>
+      <% if institution %><p><%= t("radar.of_institution", name: institution.name) %></p><% elsif !editable %><p><%= t("radar.added_by", name: @radar_item.user.name) %></p><% end %>
+    </div>
+  </div>
+  <div class="d-flex gap-2 flex-wrap">
+    <%= link_to t("radar.back"), radar_list_path, class: "btn btn-light border" %>
+    <% if @company.nil? && institution %>
+      <% if @subscribed %>
+        <%= button_to t("radar.suggestions.remove"), radar_subscription_path(@radar_item), method: :delete, class: "btn btn-light border" %>
+      <% elsif institution.id.in?(current_user.radar_company_ids) %>
+        <%= button_to t("radar.suggestions.add"), radar_subscriptions_path, params: { "radar_item_ids[]": @radar_item.id }, class: "btn btn-primary" %>
+      <% end %>
+    <% end %>
+    <% if editable %>
+      <%= link_to edit_path, class: "btn btn-light border" do %><i class="fas fa-pen me-2"></i><%= t("app.common.edit") %><% end %>
+    <% end %>
+    <% if removable %>
+      <%= button_to remove_path, method: :delete, class: "btn btn-outline-danger", form: { data: { turbo_confirm: t(@calls.any? ? "radar.calls.confirm_remove_main" : "radar.confirm_remove") } } do %><i class="fas fa-trash me-2"></i><%= t("app.common.delete") %><% end %>
+    <% end %>
+  </div>
+</div>
+
+<div class="journey-panel p-4 p-lg-5">
+  <dl class="row mb-0">
+    <% period = radar_event_period(@radar_item) %>
+    <% if period %><dt class="col-sm-3"><%= t("radar.period.title") %></dt><dd class="col-sm-9"><%= period.upcase_first %></dd><% end %>
+    <% (%i[acronym year impact] + RadarItem::DATE_FIELDS - (period ? %i[starts_on ends_on] : [])).each do |field| %>
+      <% value = @radar_item[field] %>
+      <% if value %><dt class="col-sm-3"><%= field == :starts_on ? t("radar.form.journal_starts_on") : RadarItem.human_attribute_name(field) %></dt><dd class="col-sm-9"><%= value.is_a?(Date) ? l(value) : value %></dd><% end %>
+    <% end %>
+  </dl>
+  <div class="d-flex gap-2 flex-wrap mt-2">
+    <% RadarItem::URL_FIELDS.each do |field| %><% if @radar_item[field] %><%= link_to @radar_item[field], target: "_blank", rel: "noopener", class: "btn btn-outline-primary btn-sm" do %><i class="fas fa-arrow-up-right-from-square me-2"></i><%= RadarItem.human_attribute_name(field) %><% end %><% end %><% end %>
+    <% @radar_item.templates.each do |file| %><%= render "shared/attachment_viewer_link", url: rails_blob_path(file, disposition: "inline"), download_url: rails_blob_path(file, disposition: "attachment"), name: file.filename.to_s, content_type: file.content_type %><% end %>
+  </div>
+  <% if @radar_item.notes.present? %><hr><div class="journey-prose"><%= rich_text_content(@radar_item.notes) %></div><% end %>
+</div>
+
+<% if parent.nil? && (editable || @calls.any?) %>
+  <% new_call_path = institution ? new_company_radar_item_path(institution, parent_id: @radar_item.id) : new_radar_item_path(parent_id: @radar_item.id) %>
+  <section class="journey-panel mt-4" id="calls">
+    <div class="journey-panel-header">
+      <div><h2><%= t("radar.calls.title") %></h2></div>
+      <% if editable %><%= link_to new_call_path, class: "btn btn-sm btn-primary" do %><i class="fas fa-plus me-1"></i><%= t("radar.calls.new") %><% end %><% end %>
+    </div>
+    <div class="radar-rows">
+      <% @calls.each do |call| %><%= render "radar_items/row", item: call, milestone: call.next_milestone %><% end %>
+      <% if @calls.empty? %><p class="text-muted p-4 mb-0"><%= t("radar.calls.empty_#{@radar_item.kind}") %></p><% end %>
+    </div>
+  </section>
+<% end %>
+
+<% unless @company %>
+<section class="journey-panel mt-4">
+  <div class="journey-panel-header"><div><h2><%= t("radar.linked_research") %></h2></div></div>
+  <div class="p-4">
+    <% @linked_research_projects.each do |research| %><div class="py-2"><%= link_to research.title, research_project_path(research, anchor: "radar"), class: "fw-bold text-dark text-decoration-none" %> <span class="badge text-bg-light border"><%= t("journey.research.statuses.#{research.status}") %></span></div><% end %>
+    <% if @linked_research_projects.empty? %><p class="text-muted mb-0"><%= t("radar.no_linked_research") %></p><% end %>
+  </div>
+</section>
+<% end %>

@@ -1,0 +1,31 @@
+<div class="row g-4 mt-1">
+  <div class="col-12">
+    <section class="journey-panel" data-public-events>
+      <div class="journey-panel-header">
+        <div>
+          <span><%= t("public_search.global") %></span>
+          <h2><%= t("public_search.events") %></h2>
+        </div>
+      </div>
+
+      <div class="journey-list">
+        <% @public_events.each do |event| %>
+          <div class="journey-list-item">
+            <span class="journey-stat-icon bg-primary-subtle text-primary"><i class="fas fa-calendar-days"></i></span>
+            <span class="flex-grow-1">
+              <%= link_to event.name, event_details_path(event), class: "fw-bold text-dark text-decoration-none" %>
+              <small><%= event.company.name %> · <%= l(event.start_date.to_date) %><%= " · #{event.city}" if event.city.present? %></small>
+            </span>
+            <span class="badge <%= event.finished? ? "text-bg-light" : "text-bg-success" %>">
+              <%= event.finished? ? t("public_search.finished") : t("public_search.available") %>
+            </span>
+          </div>
+        <% end %>
+
+        <% if @public_events.empty? %>
+          <div class="journey-empty"><p><%= t("public_search.no_events") %></p></div>
+        <% end %>
+      </div>
+    </section>
+  </div>
+</div>

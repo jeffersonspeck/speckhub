@@ -1,0 +1,11 @@
+<% kind = attachment_viewer_kind(local_assigns[:content_type], name) %>
+<% css_class = local_assigns[:link_class] || "btn btn-sm btn-light border" %>
+<% if kind %>
+  <%= link_to url, class: css_class, data: { controller: "attachment-viewer", attachment_viewer_url_value: url, attachment_viewer_kind_value: kind, attachment_viewer_name_value: name, action: "click->attachment-viewer#open" } do %>
+    <i class="fas <%= kind == "pdf" ? "fa-file-pdf" : "fa-image" %> me-2"></i><%= name %>
+  <% end %>
+<% else %>
+  <%= link_to (local_assigns[:download_url] || url), class: css_class do %>
+    <i class="fas fa-paperclip me-2"></i><%= name %>
+  <% end %>
+<% end %>

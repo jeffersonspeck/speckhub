@@ -1,0 +1,11 @@
+<%= t("journey.research.delphi.mailer.invitation.heading") %>
+
+<%= t("journey.research.delphi.mailer.invitation.greeting", name: @participant.name) %>
+
+<%= t("journey.research.delphi.mailer.invitation.body", owner: @owner&.name.presence || @owner&.email, title: @delphi_study.title) %>
+
+<%= t("journey.research.delphi.mailer.invitation.anonymity_note") %>
+
+<%= t("journey.research.delphi.mailer.invitation.button") %>: <%= delphi_participant_portal_url(@participant.token) %>
+
+<%= t("journey.research.delphi.mailer.invitation.footer", app_name: t("app.name")) %>

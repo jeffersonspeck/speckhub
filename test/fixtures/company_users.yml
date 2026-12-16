@@ -1,0 +1,20 @@
+one:
+  user: one
+  company: one
+  company_role: one_admin
+  status: accepted
+  initiated_by: institution
+
+two:
+  user: two
+  company: two
+  company_role: two_admin
+  status: accepted
+  initiated_by: institution
+
+member:
+  user: member
+  company: one
+  company_role: one_organizer
+  status: accepted
+  initiated_by: institution

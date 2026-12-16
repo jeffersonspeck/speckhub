@@ -1,0 +1,83 @@
+pt-BR:
+  app:
+    navigation:
+      profile_link_types: "Tipos de link do perfil"
+  journey:
+    profile:
+      show_links: "Exibir meus links"
+      show_links_hint: "Mostra os links acadêmicos e profissionais cadastrados abaixo."
+      links:
+        title: "Links acadêmicos e profissionais"
+        hint: "Adicione Lattes, ORCID, redes acadêmicas, portfólios e outros endereços relevantes."
+        add: "Adicionar link"
+        remove: "Remover link"
+        type: "Tipo"
+        choose_type: "Selecione o tipo"
+        label: "Nome personalizado"
+        label_placeholder: "Opcional"
+        url: "Endereço do link"
+        position: "Ordem"
+    public_profile:
+      journey_eyebrow: "Minha jornada"
+      journey_categories: "Áreas da jornada"
+      choose_category: "Escolha uma categoria para explorar"
+      uncategorized: "Outros"
+      no_journey_content: "Nenhum conteúdo público da jornada foi adicionado."
+      view_work: "Acessar trabalho"
+      external_work: "Abrir publicação externa"
+      back_to_profile: "Voltar ao perfil"
+      public_work: "Trabalho público"
+      items_count:
+        one: "1 item"
+        other: "%{count} itens"
+      available_links: "Links disponíveis para adicionar"
+      available_links_hint: "Complete seu perfil com identificadores acadêmicos e redes profissionais."
+      add_links: "Adicionar ao perfil"
+      all_links_added: "Todos os tipos de link disponíveis já foram adicionados."
+  admin:
+    profile_link_types:
+      eyebrow: "Configuração da plataforma"
+      title: "Tipos de link do perfil"
+      description: "Defina os serviços acadêmicos e profissionais disponíveis nos perfis dos usuários."
+      new: "Novo tipo de link"
+      edit: "Editar tipo de link"
+      name: "Nome"
+      code: "Código"
+      icon_class: "Ícone"
+      icon_hint: "Classe de ícone Font Awesome, por exemplo: fab fa-orcid."
+      example: "Exemplo de endereço"
+      position: "Ordem"
+      status: "Status"
+      system: "Padrão"
+      active_hint: "Disponibilizar este tipo para novos links de perfil"
+      toggle: "Ativar ou desativar"
+      confirm_destroy: "Excluir este tipo de link?"
+      empty: "Nenhum tipo de link cadastrado."
+      created: "Tipo de link criado."
+      updated: "Tipo de link atualizado."
+      destroyed: "Tipo de link excluído."
+      in_use: "Este tipo é padrão ou está em uso e não pode ser excluído."
+  activerecord:
+    models:
+      profile_link_type: "Tipo de link do perfil"
+      journey_profile_link: "Link do perfil"
+    attributes:
+      profile_link_type:
+        name: "Nome"
+        code: "Código"
+        icon_class: "Ícone"
+        placeholder: "Exemplo de endereço"
+        position: "Ordem"
+        active: "Ativo"
+      journey_profile_link:
+        profile_link_type: "Tipo"
+        profile_link_type_id: "Tipo"
+        label: "Nome personalizado"
+        url: "Endereço"
+        position: "Ordem"
+    errors:
+      models:
+        journey_profile_link:
+          attributes:
+            profile_link_type:
+              inactive: "não está disponível para novos links"

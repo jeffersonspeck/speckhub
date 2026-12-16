@@ -1,0 +1,6 @@
+<% content_for :title, t("journey.research.delphi.portal.wrong_account_title") %>
+<div class="container py-5 text-center" style="max-width: 600px;">
+  <h1 class="h4"><%= t("journey.research.delphi.portal.wrong_account_title") %></h1>
+  <p class="text-muted"><%= t("journey.research.delphi.portal.wrong_account_body", email: @delphi_participant.email) %></p>
+  <%= link_to t("journey.research.delphi.portal.wrong_account_sign_out"), destroy_user_session_path, class: "btn btn-outline-primary", data: { turbo_method: :delete } %>
+</div>

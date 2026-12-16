@@ -1,0 +1,35 @@
+author:
+  name: Autor
+  code: author
+  position: 0
+  active: true
+
+coauthor:
+  name: Coautor
+  code: coauthor
+  position: 1
+  active: true
+
+advisor:
+  name: Orientador
+  code: advisor
+  position: 2
+  active: true
+
+co_advisor:
+  name: Coorientador
+  code: co_advisor
+  position: 3
+  active: true
+
+participant:
+  name: Participante
+  code: participant
+  position: 4
+  active: true
+
+collaborator:
+  name: Colaborador
+  code: collaborator
+  position: 5
+  active: true

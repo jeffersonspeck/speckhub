@@ -1,0 +1,65 @@
+<% content_for :title, t("journey.categories.title") %>
+
+<div class="page-heading">
+  <div class="page-heading-copy">
+    <span class="page-eyebrow"><%= t("journey.categories.eyebrow") %></span>
+    <h1><%= t("journey.categories.title") %><%= render "shared/help_icon", key: "journey_categories" %></h1>
+    <p><%= t("journey.categories.subtitle") %></p>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-5">
+    <section class="journey-panel">
+      <div class="p-4">
+        <h2 class="h5 mb-3"><%= t("journey.categories.new") %></h2>
+        <%= render "form", category: @category %>
+      </div>
+    </section>
+  </div>
+
+  <div class="col-lg-7">
+    <section class="journey-panel">
+      <div class="journey-list">
+        <% @categories.each_with_index do |category, index| %>
+          <div class="journey-list-item" data-journey-category-id="<%= category.id %>">
+            <span class="journey-color-dot journey-color-dot-lg" style="background:<%= category.color %>"></span>
+            <span class="flex-grow-1"><strong><%= category.name %></strong></span>
+
+            <div class="journey-category-order" aria-label="<%= t("journey.categories.reorder") %>">
+              <% if index.zero? %>
+                <button class="btn btn-sm btn-light border" type="button" disabled aria-label="<%= t("journey.categories.move_up") %>"><i class="fas fa-arrow-up"></i></button>
+              <% else %>
+                <%= button_to move_up_journey_category_path(category), method: :patch, class: "btn btn-sm btn-light border", form: { class: "d-inline-flex" }, title: t("journey.categories.move_up"), aria: { label: t("journey.categories.move_up") } do %>
+                  <i class="fas fa-arrow-up"></i>
+                <% end %>
+              <% end %>
+
+              <% if index == @categories.length - 1 %>
+                <button class="btn btn-sm btn-light border" type="button" disabled aria-label="<%= t("journey.categories.move_down") %>"><i class="fas fa-arrow-down"></i></button>
+              <% else %>
+                <%= button_to move_down_journey_category_path(category), method: :patch, class: "btn btn-sm btn-light border", form: { class: "d-inline-flex" }, title: t("journey.categories.move_down"), aria: { label: t("journey.categories.move_down") } do %>
+                  <i class="fas fa-arrow-down"></i>
+                <% end %>
+              <% end %>
+            </div>
+
+            <%= link_to edit_journey_category_path(category), class: "btn btn-sm btn-light border", title: t("app.common.edit"), aria: { label: t("app.common.edit") } do %>
+              <i class="fas fa-pen"></i>
+            <% end %>
+            <%= button_to journey_category_path(category), method: :delete, class: "btn btn-sm btn-light border text-danger", form: { class: "d-inline-flex", data: { turbo_confirm: t("journey.categories.confirm_remove") } }, title: t("app.common.delete"), aria: { label: t("app.common.delete") } do %>
+              <i class="fas fa-trash"></i>
+            <% end %>
+          </div>
+        <% end %>
+
+        <% if @categories.empty? %>
+          <div class="journey-empty">
+            <i class="fas fa-tags"></i>
+            <p><%= t("journey.categories.empty") %></p>
+          </div>
+        <% end %>
+      </div>
+    </section>
+  </div>
+</div>

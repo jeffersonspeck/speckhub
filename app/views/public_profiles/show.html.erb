@@ -1,0 +1,27 @@
+<% content_for :title, @user.name %>
+<div class="public-profile-shell" data-controller="public-profile">
+  <% if @profile_preview %>
+    <div class="alert alert-info d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+      <span><i class="fas fa-eye me-2"></i><%= @profile.persisted? ? t("journey.public_profile.preview_notice") : t("journey.public_profile.configure_notice") %></span>
+      <%= link_to t("journey.public_profile.configure"), edit_journey_profile_path, class: "btn btn-sm btn-primary" %>
+    </div>
+  <% end %>
+
+  <%= render "hero" %>
+  <%= render "highlights" %>
+  <%= render "institutions" %>
+  <%= render "journey_category_tabs" %>
+
+  <% if @profile.bio.present? %>
+    <section class="public-profile-section public-profile-about" id="sobre" aria-labelledby="public-profile-about-title">
+      <h2 id="public-profile-about-title"><%= t("journey.public_profile.about") %></h2>
+      <div class="public-profile-about-text"><%= public_profile_bio(@profile.bio) %></div>
+    </section>
+  <% end %>
+
+  <% if public_profile_reportable? %>
+    <footer class="public-profile-footer">
+      <%= link_to t("journey.public_profile.report_profile"), public_profile_report_path, class: "public-profile-footer-link" %>
+    </footer>
+  <% end %>
+</div>

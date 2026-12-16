@@ -1,0 +1,56 @@
+<div class="container-fluid py-3">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h1 class="h3 mb-1"><i class="fa-solid fa-certificate text-primary me-2"></i><%= t("app.certificates.title") %><%= render "shared/help_icon", key: "certificates" %></h1>
+      <p class="text-muted mb-0"><%= @company.name %></p>
+    </div>
+    <div class="d-flex gap-2">
+      <%= render "shared/export_pdf_button" %>
+      <%= link_to company_events_path(@company), class: "btn btn-outline-primary" do %>
+        <i class="fa-solid fa-calendar-days me-1"></i> <%= t("app.certificates.choose_event") %>
+      <% end %>
+    </div>
+  </div>
+
+  <div class="card border-0 shadow-sm">
+    <div class="card-body p-4">
+      <% if @certificates.any? %>
+        <div class="table-responsive">
+          <table class="table align-middle">
+            <thead>
+              <tr>
+                <th><%= t("app.certificates.event") %></th>
+                <th><%= t("app.certificates.template") %></th>
+                <th><%= t("app.certificates.configured_at") %></th>
+                <th class="text-end"><%= t("app.common.actions") %></th>
+              </tr>
+            </thead>
+            <tbody>
+              <% @certificates.each do |certificate| %>
+                <tr>
+                  <td><strong><%= certificate.event.name %></strong></td>
+                  <td><%= certificate.certificate_template.name %></td>
+                  <td><%= l(certificate.issued_at, format: :short) if certificate.issued_at %></td>
+                  <td class="text-end">
+                    <%= link_to certificate_path(certificate), class: "btn btn-sm btn-outline-primary", title: t("app.common.show") do %>
+                      <i class="fa-solid fa-eye"></i>
+                    <% end %>
+                    <%= link_to edit_certificate_path(certificate), class: "btn btn-sm btn-outline-secondary", title: t("app.common.edit") do %>
+                      <i class="fa-solid fa-pen"></i>
+                    <% end %>
+                  </td>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
+        </div>
+        <%= paginate @certificates %>
+      <% else %>
+        <div class="text-center py-5 text-muted">
+          <i class="fa-solid fa-certificate fa-2x mb-3"></i>
+          <p class="mb-0"><%= t("app.certificates.none") %></p>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>

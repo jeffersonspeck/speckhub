@@ -1,0 +1,13 @@
+one:
+  original_url: https://example.com/one
+  use_redirect: false
+  token: token-one
+  company: one
+  created_by: <%= ActiveRecord::FixtureSet.identify(:one) %>
+
+two:
+  original_url: https://example.com/two
+  use_redirect: false
+  token: token-two
+  company: two
+  created_by: <%= ActiveRecord::FixtureSet.identify(:two) %>

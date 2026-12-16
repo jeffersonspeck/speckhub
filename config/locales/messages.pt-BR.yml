@@ -1,0 +1,14 @@
+pt-BR:
+  messages:
+    index:
+      eyebrow: "Mensagens"
+      title: "Caixa de entrada"
+      subtitle: "Mensagens enviadas por outros usuários da plataforma."
+      empty: "Você ainda não recebeu nenhuma mensagem."
+    composer:
+      title: "Enviar mensagem para"
+      body_label: "Mensagem"
+      send: "Enviar"
+      send_message: "Enviar mensagem"
+    flashes:
+      sent: "Mensagem enviada."

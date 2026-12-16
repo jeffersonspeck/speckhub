@@ -1,0 +1,30 @@
+<%# locals: items: public items of other people and institutions, query: %>
+<%= turbo_frame_tag "public-radar" do %>
+  <section class="journey-panel mt-4">
+    <div class="journey-panel-header"><div><span><%= t("radar.public.eyebrow") %></span><h2><%= t("radar.public.title") %></h2></div></div>
+    <div class="p-4">
+      <%= form_with url: radar_items_path, method: :get, class: "row g-2 mb-3" do %>
+        <div class="col"><%= search_field_tag :public_q, query, class: "form-control", placeholder: t("radar.public.search"), aria: { label: t("radar.public.search") } %></div>
+        <div class="col-auto"><button type="submit" class="btn btn-light border" aria-label="<%= t("radar.public.search") %>"><i class="fas fa-search"></i></button></div>
+      <% end %>
+      <div class="radar-public">
+        <% items.first(RadarItemsController::PUBLIC_LIMIT).each do |item| %>
+          <div class="radar-public-item">
+            <%= render "radar_items/avatar", item: item %>
+            <div class="radar-row-body">
+              <strong><%= item.full_name %></strong>
+              <small><%= radar_summary(item) %></small>
+              <% radar_date_lines(item).each do |line| %><small><%= line %></small><% end %>
+              <div class="d-flex flex-wrap align-items-center gap-2 mt-2">
+                <%= button_to radar_imports_path, params: { radar_item_id: item.id }, class: "btn btn-sm btn-primary", form: { data: { turbo_frame: "_top" } } do %><i class="fas fa-plus me-1"></i><%= t("radar.public.import") %><% end %>
+                <% if item.url %><%= link_to RadarItem.human_attribute_name(:url), item.url, target: "_blank", rel: "noopener nofollow", class: "btn btn-sm btn-light border" %><% end %>
+              </div>
+            </div>
+          </div>
+        <% end %>
+      </div>
+      <% if items.empty? %><p class="text-muted mb-0"><%= t(query.present? ? "radar.public.no_results" : "radar.public.empty") %></p><% end %>
+      <% if items.size > RadarItemsController::PUBLIC_LIMIT %><p class="text-muted small mt-3 mb-0"><%= t("radar.public.more", count: items.size - RadarItemsController::PUBLIC_LIMIT) %></p><% end %>
+    </div>
+  </section>
+<% end %>

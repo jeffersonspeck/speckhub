@@ -1,0 +1,5 @@
+<%# Renders a PDF export link for the current index action's grid, e.g. render "shared/export_pdf_button" %>
+<% pdf_export_url = "#{request.path}.pdf#{"?#{request.query_string}" if request.query_string.present?}" %>
+<%= link_to pdf_export_url, class: "btn btn-outline-secondary", target: "_blank", rel: "noopener" do %>
+  <i class="fas fa-file-pdf me-1"></i><%= t("app.common.export_pdf") %>
+<% end %>

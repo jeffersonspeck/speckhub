@@ -1,0 +1,18 @@
+<div class="container">
+  <div class="shadow-sm p-3 mb-4 bg-white rounded">
+    <% if @event.is_subevent %>
+      <%= render 'shared/head', form_name: 'Alterando SubEvento', help_key: "company_events" if current_user.present? %>
+    <% else %>
+      <%= render 'shared/head', form_name: 'Alterando Evento', help_key: "company_events" if current_user.present? %>
+    <% end %>
+    <%= render 'form', event: @event %>
+    <div class="mt-3">
+      <%= link_to @event, class: "btn btn-primary" do %>
+        <i class="fas fa-eye"></i> <%= t('actions.show') %>
+      <% end %>
+      <%= link_to request.referer || painel_path, class: "btn btn-secondary" do %>
+        <i class="fas fa-arrow-left"></i> <%= t('actions.back') %>
+      <% end %>
+    </div>
+  </div>    
+</div>

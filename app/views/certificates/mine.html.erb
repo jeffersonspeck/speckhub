@@ -1,0 +1,9 @@
+<% content_for :title, t("journey.certificates.title") %>
+<div class="page-heading"><div class="page-heading-copy"><span class="page-eyebrow"><%= t("platform_organization.navigation.my_information") %></span><h1><%= t("journey.certificates.title") %><%= render "shared/help_icon", key: "my_certificates" %></h1><p><%= t("journey.certificates.subtitle") %></p></div></div>
+<div class="row g-4">
+  <% @participations.each do |participation| %>
+    <div class="col-lg-6"><article class="journey-card h-100"><div class="d-flex gap-3"><span class="journey-stat-icon bg-primary-subtle text-primary"><i class="fas fa-award"></i></span><div class="flex-grow-1"><h2 class="h5"><%= participation.event.name %></h2><div class="journey-meta"><span><i class="fas fa-building"></i><%= participation.event.company.name %></span><span><i class="far fa-calendar"></i><%= l(participation.event.end_date.to_date) %></span></div><%= link_to generate_certificate_event_event_participant_path(participation.event, participation, format: :pdf), class: "btn btn-primary mt-3", target: "_blank" do %><i class="fas fa-file-pdf me-2"></i><%= t("journey.certificates.open") %><% end %></div></div></article></div>
+  <% end %>
+</div>
+<% if @participations.empty? %><div class="journey-panel journey-empty"><i class="fas fa-award"></i><p><%= t("journey.certificates.empty") %></p></div><% end %>
+<%= paginate @participations %>

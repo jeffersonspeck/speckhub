@@ -1,0 +1,29 @@
+<div class="container-fluid py-3">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <div><h1 class="h3 mb-1"><%= t("app.company_users.members_title") %><%= render "shared/help_icon", key: "company_users" %></h1><p class="text-muted mb-0"><%= @company.name %></p></div>
+    <div class="d-flex gap-2"><%= render "shared/export_pdf_button" %><%= link_to t("app.company_users.invite"), new_company_user_path, class: "btn btn-primary" if can?(:create, CompanyUser.new(company: @company)) %></div>
+  </div>
+  <% if @pending_requests.any? %>
+    <div class="card border-0 shadow-sm mb-4"><div class="card-body">
+      <h2 class="h5"><%= t("app.company_users.institution_requests") %></h2>
+      <% @pending_requests.each do |membership| %>
+        <div class="border rounded p-3 mb-2 d-flex justify-content-between align-items-center gap-3">
+          <div><strong><%= membership.user.name %></strong><div class="text-muted"><%= membership.user.email %> &middot; <%= membership.role %></div></div>
+          <div class="text-nowrap">
+            <%= button_to t("app.company_users.accept"), accept_company_user_path(membership), method: :patch, class: "btn btn-sm btn-success d-inline-block", form: { class: "d-inline-block" } %>
+            <%= button_to t("app.company_users.decline"), decline_company_user_path(membership), method: :patch, class: "btn btn-sm btn-outline-danger d-inline-block", form: { class: "d-inline-block" } %>
+          </div>
+        </div>
+      <% end %>
+    </div></div>
+  <% end %>
+  <div class="card border-0 shadow-sm"><div class="table-responsive"><table class="table mb-0">
+    <thead><tr><th><%= CompanyUser.human_attribute_name(:user) %></th><th><%= CompanyUser.human_attribute_name(:role) %></th><th><%= CompanyUser.human_attribute_name(:status) %></th><th><%= t("app.company_users.origin") %></th><th></th></tr></thead>
+    <tbody><% @company_users.each do |membership| %><tr>
+      <td><%= membership.user.name %><br><small class="text-muted"><%= membership.user.email %></small></td>
+      <td><%= membership.role %></td><td><span class="badge text-bg-<%= membership.accepted? ? 'success' : (membership.pending? ? 'warning' : 'secondary') %>"><%= t("app.company_users.statuses.#{membership.status}") %></span></td>
+      <td><%= t("app.company_users.origins.#{membership.initiated_by}") %></td>
+      <td class="text-end"><%= link_to t("app.common.edit"), edit_company_user_path(membership), class: "btn btn-sm btn-outline-primary" %> <%= button_to t("app.company_users.remove"), company_user_path(membership), method: :delete, class: "btn btn-sm btn-outline-danger d-inline-block", form: { class: "d-inline-block" }, data: { turbo_confirm: t("actions.confirm_destroy") } %></td>
+    </tr><% end %></tbody>
+  </table></div><div class="card-body"><%= paginate @company_users %></div></div>
+</div>

@@ -1,0 +1,14 @@
+<%# locals: items: — radar items to choose from, submitted as radar_item_ids[] %>
+<div data-controller="list-filter">
+<% if items.size > 6 %><%= search_field_tag nil, nil, id: nil, class: "form-control form-control-sm mb-2", placeholder: t("radar.filters.narrow"), aria: { label: t("radar.filters.narrow") }, autocomplete: "off", data: { action: "input->list-filter#filter keydown->list-filter#ignoreEnter" } %><% end %>
+<div class="research-link-options">
+  <% items.each do |item| %>
+    <% milestone = item.next_milestone %>
+    <label class="research-link-option align-items-center" data-list-filter-target="item" for="radar_option_<%= item.id %>">
+      <%= check_box_tag "radar_item_ids[]", item.id, false, id: "radar_option_#{item.id}", class: "form-check-input mt-0" %>
+      <%= render "radar_items/avatar", item: item %>
+      <span><strong><%= item.full_name %></strong><small><%= radar_summary(item) %></small><% radar_date_lines(item).each do |line| %><small><%= line %></small><% end %></span>
+    </label>
+  <% end %>
+</div>
+</div>

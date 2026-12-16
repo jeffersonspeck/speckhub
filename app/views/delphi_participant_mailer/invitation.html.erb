@@ -1,0 +1,6 @@
+<h2 class="title"><%= t("journey.research.delphi.mailer.invitation.heading") %></h2>
+<p class="content"><%= t("journey.research.delphi.mailer.invitation.greeting", name: @participant.name) %></p>
+<p class="content"><%= t("journey.research.delphi.mailer.invitation.body", owner: @owner&.name.presence || @owner&.email, title: @delphi_study.title) %></p>
+<p class="content"><%= t("journey.research.delphi.mailer.invitation.anonymity_note") %></p>
+<p><%= link_to t("journey.research.delphi.mailer.invitation.button"), delphi_participant_portal_url(@participant.token), class: "btn" %></p>
+<p class="footer"><%= t("journey.research.delphi.mailer.invitation.footer", app_name: t("app.name")) %></p>

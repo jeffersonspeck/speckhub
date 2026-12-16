@@ -1,0 +1,78 @@
+<% content_for :title, t("journey.timeline.title") %>
+
+<div class="page-heading">
+  <div class="page-heading-copy">
+    <span class="page-eyebrow"><%= t("journey.timeline.eyebrow") %></span>
+    <h1><%= t("journey.timeline.title") %><%= render "shared/help_icon", key: "timeline" %></h1>
+    <p><%= t("journey.timeline.subtitle") %></p>
+  </div>
+
+  <%= link_to discover_path, class: "btn btn-primary" do %>
+    <i class="fas fa-compass me-2"></i><%= t("journey.actions.discover") %>
+  <% end %>
+</div>
+
+<div class="timeline-feed">
+  <% @entries.each do |entry| %>
+    <% item = entry[:item] %>
+    <% title = entry[:type] == :event ? item.name : (entry[:type] == :research_update ? item.research_project.title : item.title) %>
+    <% icon = { research: "fa-microscope", research_update: "fa-clipboard-list", curriculum: "fa-award", event: "fa-calendar-days", discussion: "fa-comments" }.fetch(entry[:type]) %>
+
+    <article id="timeline-<%= entry[:type] %>-<%= item.id %>" class="timeline-entry">
+      <div class="timeline-entry-icon" aria-hidden="true">
+        <i class="fas <%= icon %>"></i>
+      </div>
+
+      <div class="journey-card timeline-entry-card">
+        <div class="timeline-entry-header">
+          <div>
+            <strong><%= entry[:source].name %></strong>
+            <span class="badge bg-primary-subtle text-primary ms-2">
+              <%= t("journey.timeline.types.#{entry[:type]}") %>
+            </span>
+          </div>
+          <time class="text-muted" datetime="<%= entry[:at].iso8601 %>">
+            <%= l(entry[:at], format: :short) %>
+          </time>
+        </div>
+
+        <h2 class="h5 mt-3 mb-2">
+          <%= link_to title, entry[:url], class: "text-dark text-decoration-none" %>
+        </h2>
+
+        <% if entry[:body].present? %>
+          <div class="journey-prose journey-clamp timeline-entry-excerpt">
+            <%= rich_text_content(entry[:body]) %>
+          </div>
+        <% end %>
+
+        <div class="timeline-entry-actions">
+          <%= link_to entry[:url], class: "btn btn-sm btn-outline-primary" do %>
+            <i class="fas fa-arrow-up-right-from-square me-2"></i><%= t("journey.timeline.open_item") %>
+          <% end %>
+
+          <% if entry[:type] != :research_update %>
+            <%= render "shared/report_button",
+                  reportable: item,
+                  always: true,
+                  reported_url: entry[:url],
+                  class_name: "btn btn-sm btn-outline-danger",
+                  label: t("moderation.reports.report") %>
+          <% end %>
+        </div>
+      </div>
+    </article>
+  <% end %>
+
+  <% if @entries.empty? %>
+    <div class="journey-panel journey-empty">
+      <i class="fas fa-stream"></i>
+      <p><%= t("journey.timeline.empty") %></p>
+      <%= link_to t("journey.actions.discover"), discover_path, class: "btn btn-primary" %>
+    </div>
+  <% end %>
+</div>
+
+<% if @entries.total_pages > 1 %>
+  <div class="mt-4 d-flex justify-content-center"><%= paginate @entries %></div>
+<% end %>

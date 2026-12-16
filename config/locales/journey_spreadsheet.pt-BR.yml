@@ -1,0 +1,80 @@
+pt-BR:
+  app:
+    common:
+      yes: "Sim"
+      no: "Não"
+  journey:
+    research:
+      social_media_published: "Publicado nas redes sociais"
+      spreadsheet_data: "Dados da planilha"
+      submission_event: "Submissão e evento"
+      open_event_site: "Abrir site do evento"
+      fields:
+        research_type: "Tipo"
+        submission_owner: "Responsável pela submissão"
+        coauthors: "Coautores"
+        event_name: "Nome do evento"
+        event_url: "Site do evento"
+        event_on: "Data do evento"
+        citation: "Citação nos anais"
+        citation_hint: "Após a publicação nos anais, informe a citação no formato padrão indicado no site do GTIE."
+        notes: "Observações"
+        published_social_media: "Publicado nas redes sociais"
+        published_social_media_hint: "Marque quando o trabalho já tiver sido divulgado nas redes sociais."
+      import:
+        help:
+          open: "Como deve ser a planilha?"
+          eyebrow: "Importar planilha"
+          title: "Modelo da planilha de pesquisas"
+          intro: "Envie um arquivo .csv ou .xlsx. A primeira linha traz os nomes das colunas e cada linha seguinte vira uma pesquisa. A ordem das colunas não importa, maiúsculas e acentos são ignorados, e colunas desconhecidas são deixadas de lado."
+          columns_caption: "Colunas reconhecidas na importação"
+          column: "Coluna"
+          content: "O que informar"
+          example: "Exemplo"
+          required: "obrigatória"
+          rules_title: "Regras da importação"
+          download: "Baixar modelo CSV"
+          columns:
+            - { name: "Título", content: "Título do trabalho.", example: "Uso de IA generativa no ensino", required: true }
+            - { name: "Status", content: "Ideia, Em pesquisa, Em redação, Submetido, Aprovado (ou Aceito), Publicado, Rejeitado ou Arquivado. Em branco vira Ideia.", example: "Submetido" }
+            - { name: "Tipo", content: "Tipo do trabalho, em texto livre.", example: "Artigo completo" }
+            - { name: "Responsável pela submissão", content: "Quem cuida da submissão.", example: "Ana Souza" }
+            - { name: "Coautor", content: "Coautores separados por ponto e vírgula ou por quebra de linha. Entram como coautores da pesquisa.", example: "Bruno Lima; Carla Dias" }
+            - { name: "Data da submissão", content: "Data no formato dd/mm/aaaa.", example: "15/03/2026" }
+            - { name: "Nome do evento", content: "Evento ou revista para onde foi submetida.", example: "SBIE" }
+            - { name: "Site", content: "Endereço do evento ou da chamada.", example: "https://sbie.example.org" }
+            - { name: "DATA DO EVENTO", content: "Data no formato dd/mm/aaaa.", example: "10/11/2026" }
+            - { name: "Publicado Redes Sociais", content: "Sim, X ou 1 marca como divulgado; qualquer outro valor deixa desmarcado.", example: "Sim" }
+            - { name: "Após ANAIS, informar citação no formato padrão que está no site do GTIE", content: "Citação do trabalho depois de publicado nos anais.", example: "SOUZA, A. Título. In: Anais do WEI, 2025." }
+            - { name: "Observações", content: "Anotações livres.", example: "Aguardando parecer" }
+          rules:
+            - "No CSV, o separador pode ser ponto e vírgula ou vírgula. Se uma célula tiver o próprio separador (como vários coautores), coloque-a entre aspas."
+            - "Também são aceitos os nomes de coluna em inglês: Title, Status, Submission owner, Coauthors, Submission date, Event name, Website, Event date, Published on social media, Proceedings citation e Notes."
+            - "Datas copiadas do Excel como número também são entendidas."
+            - "Uma linha com o mesmo título, evento e data de submissão de uma pesquisa que você já tem é ignorada, para não duplicar."
+            - "As pesquisas entram como privadas. Na tela de importação você pode definir categoria, instituição e visibilidade para todas de uma vez."
+            - "Linhas com erro (sem título, status ou data inválidos) são listadas ao final e as demais são importadas normalmente."
+        action: "Importar planilha"
+        title: "Importar pesquisas e artigos"
+        subtitle: "Importe CSV ou XLSX usando a estrutura da sua planilha de acompanhamento."
+        file: "Arquivo da planilha"
+        file_hint: "Formatos aceitos: .csv e .xlsx. A primeira linha deve conter os cabeçalhos."
+        file_required: "Selecione uma planilha para importar."
+        submit: "Importar registros"
+        privacy_notice: "Os registros são importados como privados por padrão. Você poderá revisar e publicar cada um individualmente."
+        reference: "Mapeamento automático"
+        expected_columns: "Colunas reconhecidas"
+        completed: "%{created} registro(s) importado(s); %{skipped} duplicado(s) ignorado(s)."
+        columns:
+          - "Publicado Redes Sociais"
+          - "Após ANAIS, informar citação no formato padrão que está no site do GTIE"
+          - "Responsável pela submissão"
+          - "Coautor"
+          - "Status"
+          - "Tipo"
+          - "Data da submissão"
+          - "Título"
+          - "Nome do evento"
+          - "Site"
+          - "DATA DO EVENTO"
+          - "Observações"

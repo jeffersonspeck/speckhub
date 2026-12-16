@@ -1,0 +1,22 @@
+en:
+  app:
+    company_role_permissions:
+      title: "Role permissions"
+      routine: "Routine"
+      can_view: "View"
+      can_list: "List"
+      can_edit: "Edit"
+      can_delete: "Delete"
+      save: "Save permissions"
+      updated: "Permissions updated."
+      manage_for_role: "Manage this role's permissions"
+      routines:
+        company_settings: "Institution settings"
+        company_roles: "Institutional roles"
+        company_users: "Institution members"
+        company_relationships: "Institutional structure"
+        events: "Events"
+        event_participants: "Registrations"
+        certificates: "Certificates"
+        certificate_templates: "Certificate templates"
+        links: "Links"

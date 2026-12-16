@@ -1,0 +1,30 @@
+pt-BR:
+  public_home:
+    title: "Ferramentas gratuitas para pesquisa"
+    subtitle: "Para pesquisadores, grupos de pesquisa e instituições públicas ou sem fins lucrativos."
+    access: "Acessar"
+    about: "Sobre nós"
+    read_more: "Leia mais"
+    products_title: "O que tem na plataforma"
+    products:
+      research: { title: "Ferramentas para apoio à pesquisa", description: "Projetos, colaboração e coleta de dados." }
+      publishing: { title: "Oportunidades de publicação", description: "Eventos, revistas e prazos de submissão." }
+      profile: { title: "Perfil acadêmico", description: "Currículo, produção e links em uma página pública." }
+      community: { title: "Comunidade científica", description: "Pesquisadores, discussões e novidades." }
+      institutions: { title: "Grupos e instituições", description: "Equipes, vínculos e permissões." }
+      events: { title: "Eventos acadêmicos", description: "Inscrições, participantes e certificados." }
+    supporters_title: "Apoiadores"
+    events:
+      title: "Agenda de eventos"
+      description: "Eventos abertos ao público."
+      open: "Ver agenda"
+    validation:
+      title: "Validar certificado"
+      key: "Chave do certificado"
+      document: "Documento do participante"
+      document_placeholder: "CPF, CNPJ ou passaporte"
+      submit: "Consultar"
+  app:
+    certificates:
+      lookup_invalid: "Não encontramos um certificado válido para a chave e o documento informados."
+      try_again: "Fazer nova consulta"

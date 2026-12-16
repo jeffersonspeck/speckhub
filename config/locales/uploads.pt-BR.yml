@@ -1,0 +1,9 @@
+pt-BR:
+  errors:
+    messages:
+      file_type_not_allowed: "tem um tipo de arquivo não permitido (%{filename})"
+      file_too_large: "tem um arquivo maior que %{size} MB (%{filename})"
+      extension_allowlist_error: "não aceita arquivos %{extension}. Tipos permitidos: %{allowed_types}"
+      content_type_allowlist_error: "não aceita arquivos do tipo %{content_type}. Tipos permitidos: %{allowed_types}"
+      max_size_error: "deve ter no máximo %{max_size}"
+      min_size_error: "deve ter pelo menos %{min_size}"

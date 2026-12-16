@@ -1,0 +1,154 @@
+<% research_project_owner = @research_project.user_id == current_user.id %>
+<% research_project_published = @research_project.published? %>
+<% content_for :title, @research_project.title %><%= render "shared/flash" %>
+<div class="page-heading"><div class="page-heading-copy"><span class="page-eyebrow"><%= t("journey.research.statuses.#{@research_project.status}") %></span><h1><%= @research_project.title %></h1><p><%= @research_project.journal %></p></div><% if research_project_owner %><div class="d-flex gap-2"><%= link_to edit_research_project_path(@research_project), class: "btn btn-light border" do %><i class="fas fa-pen me-2"></i><%= t("app.common.edit") %><% end %><%= button_to @research_project, method: :delete, class: "btn btn-outline-danger", form: { data: { turbo_confirm: t("journey.research.confirm_remove") } } do %><i class="fas fa-trash me-2"></i><%= t("app.common.delete") %><% end %></div><% end %></div>
+<% if research_project_published %>
+  <% if @research_project.research_portfolio %><div class="alert alert-light border"><i class="fas fa-folder-tree me-2"></i><%= t("journey.research.fields.research_portfolio") %>: <%= link_to @research_project.research_portfolio.name, @research_project.research_portfolio %></div><% end %>
+  <div class="journey-panel"><div class="p-4 p-lg-5"><div class="journey-meta mb-4"><span><i class="fas fa-eye"></i><%= t("journey.visibility.#{@research_project.visibility}") %></span><span><i class="fas fa-arrow-up"></i><%= t("journey.fields.priority") %>: <%= @research_project.priority %></span><%= render "shared/institution_badges", institutions: @research_project.research_institutions.ordered %><% if @research_project.journey_category %><span><i class="fas fa-tag"></i><%= @research_project.journey_category.name %></span><% end %></div><div class="journey-prose"><%= rich_text_content(@research_project.summary) %></div><dl class="row mt-4"><% %i[journal doi started_on submitted_on approved_on published_on].each do |field| %><% if @research_project.public_send(field).present? %><dt class="col-sm-3"><%= t("journey.research.fields.#{field}", default: field.to_s.humanize) %></dt><dd class="col-sm-9"><%= rich_text_content(@research_project.public_send(field)) %></dd><% end %><% end %></dl><% if @research_project.url.present? %><%= link_to @research_project.url, @research_project.url, target: "_blank", rel: "noopener", class: "btn btn-outline-primary" %><% end %><% if @research_project.files.attached? %><hr><h2 class="h5"><%= t("journey.research.fields.files") %></h2><div class="d-flex gap-2 flex-wrap"><% @research_project.files.each do |file| %><%= render "shared/attachment_viewer_link", url: rails_blob_path(file, disposition: "inline"), download_url: rails_blob_path(file, disposition: "attachment"), name: file.filename.to_s, content_type: file.content_type %><% end %></div><% end %></div></div>
+  <%= render "shared/research_contributors", contributors: @research_project.research_contributors.ordered %>
+  <div class="journey-panel mt-4"><div class="journey-panel-header"><div><span><%= t("journey.research.spreadsheet_data") %></span><h2><%= t("journey.research.submission_event") %></h2></div></div><div class="p-4"><dl class="row mb-0"><% %i[research_type submission_owner event_name event_on citation notes].each do |field| %><% if @research_project.public_send(field).present? %><dt class="col-sm-3"><%= t("journey.research.fields.#{field}") %></dt><dd class="col-sm-9"><%= rich_text_content(@research_project.public_send(field)) %></dd><% end %><% end %><dt class="col-sm-3"><%= t("journey.research.fields.published_social_media") %></dt><dd class="col-sm-9"><%= @research_project.published_social_media? ? t("app.common.yes", default: "Sim") : t("app.common.no", default: "Não") %></dd></dl><% if @research_project.event_url.present? %><%= link_to t("journey.research.open_event_site"), @research_project.event_url, target: "_blank", rel: "noopener", class: "btn btn-light border mt-3" %><% end %></div></div>
+<% else %>
+  <% if @research_project.research_portfolio %><div class="alert alert-light border"><i class="fas fa-folder-tree me-2"></i><%= t("journey.research.fields.research_portfolio") %>: <%= link_to @research_project.research_portfolio.name, @research_project.research_portfolio %></div><% end %>
+  <div class="journey-panel">
+    <div class="p-4 p-lg-5">
+      <div class="journey-meta mb-4"><span><i class="fas fa-eye"></i><%= t("journey.visibility.#{@research_project.visibility}") %></span><span><i class="fas fa-arrow-up"></i><%= t("journey.fields.priority") %>: <%= @research_project.priority %></span><%= render "shared/institution_badges", institutions: @research_project.research_institutions.ordered %><% if @research_project.journey_category %><span><i class="fas fa-tag"></i><%= @research_project.journey_category.name %></span><% end %></div>
+
+      <ul class="nav nav-tabs" id="researchProjectShowTabs" role="tablist">
+        <li class="nav-item" role="presentation"><a class="nav-link active" id="research-show-general-tab" data-bs-toggle="tab" href="#research-show-general" role="tab" aria-controls="research-show-general" aria-selected="true"><%= t("journey.research.tabs.general") %></a></li>
+        <li class="nav-item" role="presentation"><a class="nav-link" id="research-show-publication-tab" data-bs-toggle="tab" href="#research-show-publication" role="tab" aria-controls="research-show-publication" aria-selected="false"><%= t("journey.research.tabs.publication_planning") %></a></li>
+      </ul>
+
+      <div class="tab-content mt-3" id="researchProjectShowTabsContent">
+        <div class="tab-pane fade show active" id="research-show-general" role="tabpanel" aria-labelledby="research-show-general-tab">
+          <div class="journey-prose"><%= rich_text_content(@research_project.summary) %></div>
+          <dl class="row mt-4">
+            <% %i[research_type submission_owner started_on notes].each do |field| %>
+              <% if @research_project.public_send(field).present? %><dt class="col-sm-3"><%= t("journey.research.fields.#{field}") %></dt><dd class="col-sm-9"><%= rich_text_content(@research_project.public_send(field)) %></dd><% end %>
+            <% end %>
+          </dl>
+          <% if @research_project.files.attached? %><hr><h2 class="h5"><%= t("journey.research.fields.files") %></h2><div class="d-flex gap-2 flex-wrap"><% @research_project.files.each do |file| %><%= render "shared/attachment_viewer_link", url: rails_blob_path(file, disposition: "inline"), download_url: rails_blob_path(file, disposition: "attachment"), name: file.filename.to_s, content_type: file.content_type %><% end %></div><% end %>
+        </div>
+
+        <div class="tab-pane fade" id="research-show-publication" role="tabpanel" aria-labelledby="research-show-publication-tab">
+          <dl class="row mb-0">
+            <% %i[journal doi event_name event_on submitted_on approved_on camera_ready_on presentation_on published_on citation].each do |field| %>
+              <% if @research_project.public_send(field).present? %><dt class="col-sm-3"><%= t("journey.research.fields.#{field}", default: field.to_s.humanize) %></dt><dd class="col-sm-9"><%= rich_text_content(@research_project.public_send(field)) %></dd><% end %>
+            <% end %>
+            <dt class="col-sm-3"><%= t("journey.research.fields.published_social_media") %></dt><dd class="col-sm-9"><%= @research_project.published_social_media? ? t("app.common.yes", default: "Sim") : t("app.common.no", default: "Não") %></dd>
+          </dl>
+          <div class="d-flex gap-2 flex-wrap mt-2">
+            <% if @research_project.url.present? %><%= link_to @research_project.url, @research_project.url, target: "_blank", rel: "noopener", class: "btn btn-outline-primary" %><% end %>
+            <% if @research_project.event_url.present? %><%= link_to t("journey.research.open_event_site"), @research_project.event_url, target: "_blank", rel: "noopener", class: "btn btn-light border" %><% end %>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <%= render "shared/research_contributors", contributors: @research_project.research_contributors.ordered %>
+<% end %>
+
+<% if @research_project_participant %>
+  <%= render "research_projects/radar", research_project: @research_project, radar: @radar, available_items: @available_radar_items, institution_items: @institution_radar_items, removable_ids: @removable_radar_item_ids %>
+<% end %>
+
+<section class="journey-panel mt-4" id="timeline" data-turbo="false" data-controller="research-timeline">
+  <div class="journey-panel-header">
+    <div><span><%= t("journey.research.timeline.eyebrow") %></span><h2><%= t("journey.research.timeline.title") %></h2></div>
+    <% if @research_project_participant %>
+      <%= form_with url: notification_preference_research_project_path(@research_project), method: :patch, class: "d-flex align-items-center gap-2" do |form| %>
+        <%= hidden_field_tag :notify_by_email, "0" %>
+        <div class="form-check form-switch mb-0">
+          <%= check_box_tag :notify_by_email, "1", @notify_by_email, class: "form-check-input", id: "notify_by_email_toggle" %>
+          <%= label_tag :notify_by_email_toggle, t("journey.research.timeline.notification_preference"), class: "form-check-label" %>
+        </div>
+        <%= form.submit t("app.common.save"), class: "btn btn-sm btn-outline-primary" %>
+      <% end %>
+    <% end %>
+  </div>
+  <div class="p-4">
+    <% if @research_project_participant %><p class="text-muted small"><%= t("journey.research.timeline.notification_preference_hint") %></p><% end %>
+
+    <div class="card border-0 shadow-sm mb-4">
+      <div class="card-body d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <div class="btn-group" role="group" aria-label="<%= t("journey.research.timeline.filter_label") %>">
+          <%= link_to t("journey.research.timeline.filter_all"), research_project_path(@research_project, anchor: "timeline"), class: "btn btn-sm #{@update_status_filter.nil? ? 'btn-primary' : 'btn-outline-secondary'}" %>
+          <%= link_to t("journey.research.timeline.filter_pending"), research_project_path(@research_project, update_status: "pending", anchor: "timeline"), class: "btn btn-sm #{@update_status_filter == 'pending' ? 'btn-primary' : 'btn-outline-secondary'}" %>
+          <%= link_to t("journey.research.timeline.filter_addressed"), research_project_path(@research_project, update_status: "addressed", anchor: "timeline"), class: "btn btn-sm #{@update_status_filter == 'addressed' ? 'btn-primary' : 'btn-outline-secondary'}" %>
+        </div>
+        <% if @research_project_participant %>
+          <button type="button" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#new-update-modal">
+            <i class="fas fa-plus me-1"></i><%= t("journey.research.timeline.new_update") %>
+          </button>
+        <% end %>
+      </div>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+      <div class="card-body">
+        <% if @research_project_updates.empty? %>
+          <p class="text-muted mb-0"><%= t("journey.research.timeline.empty") %></p>
+        <% else %>
+          <div class="timeline-item-list">
+            <% @research_project_updates.each do |update| %>
+              <%= render "research_projects/timeline_update", research_project: @research_project, update: update, research_project_owner: research_project_owner, research_project_participant: @research_project_participant, update_positions: @research_project_update_positions %>
+            <% end %>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</section>
+
+<% if @research_project_participant %>
+  <section class="journey-panel mt-4" id="delphi">
+    <div class="journey-panel-header">
+      <div><span><%= t("journey.research.delphi.eyebrow") %></span><h2><%= t("journey.research.delphi.title") %></h2></div>
+      <% if current_user.admin? || current_user.master? %>
+        <%= link_to new_research_project_delphi_study_path(@research_project), class: "btn btn-primary btn-sm" do %><i class="fas fa-plus me-1"></i><%= t("journey.research.delphi.new") %><% end %>
+      <% end %>
+    </div>
+    <div class="p-4">
+      <% if @research_project.delphi_studies.any? %>
+        <div class="row g-3">
+          <% @research_project.delphi_studies.ordered.each do |delphi_study| %>
+            <div class="col-md-6">
+              <%= link_to research_project_delphi_study_path(@research_project, delphi_study), class: "text-decoration-none text-dark" do %>
+                <article class="border rounded p-3 h-100">
+                  <div class="d-flex justify-content-between align-items-start gap-2">
+                    <strong><%= delphi_study.title %></strong>
+                    <span class="badge text-bg-<%= delphi_study.completed? ? "success" : "secondary" %>"><%= t("journey.research.delphi.statuses.#{delphi_study.status}") %></span>
+                  </div>
+                  <div class="text-muted small mt-1"><%= t("journey.research.delphi.variants.#{delphi_study.variant}") %></div>
+                  <div class="text-muted small"><%= t("journey.research.delphi.summary_line", participants: delphi_study.active_participants.count, rounds: delphi_study.delphi_rounds.count) %></div>
+                </article>
+              <% end %>
+            </div>
+          <% end %>
+        </div>
+      <% else %>
+        <p class="text-muted mb-0"><%= t("journey.research.delphi.empty") %></p>
+      <% end %>
+    </div>
+  </section>
+<% end %>
+
+<% if @research_project_participant %>
+  <div class="modal fade" id="new-update-modal" tabindex="-1" aria-hidden="true" aria-labelledby="new-update-modal-title" data-open-on-load="<%= @research_project_update.errors.any? %>" data-turbo="false">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="new-update-modal-title"><%= t("journey.research.timeline.new_update") %></h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="<%= t('app.common.close') %>"></button>
+        </div>
+        <div class="modal-body" id="new-update">
+          <% if @research_project_update.errors.any? %><div class="alert alert-danger"><%= @research_project_update.errors.full_messages.to_sentence %></div><% end %>
+          <%= form_with model: @research_project_update, url: research_project_updates_path(@research_project) do |form| %>
+            <%= form.text_area :body, class: "form-control mb-2", rows: 4, required: true, placeholder: t("journey.research.timeline.new_update_placeholder") %>
+            <%= render "shared/attachment_dropzone", form: form, field: :attachments, hint: t("journey.research.timeline.attachments_hint") %>
+            <div class="text-end"><%= form.submit t("journey.research.timeline.add_update"), class: "btn btn-primary" %></div>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  </div>
+<% end %>

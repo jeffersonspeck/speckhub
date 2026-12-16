@@ -1,0 +1,7 @@
+<% responded, expected = @delphi_round.response_progress(participant_ids: @group_participant_ids) %>
+<div class="journey-panel mb-4" id="delphi-round-progress">
+  <div class="p-4">
+    <div class="d-flex justify-content-between mb-2"><span><%= t("journey.research.delphi.rounds.response_progress") %></span><strong><%= responded %>/<%= expected %></strong></div>
+    <div class="progress"><div class="progress-bar" style="width: <%= expected.zero? ? 0 : (responded.to_f / expected * 100).round %>%"></div></div>
+  </div>
+</div>

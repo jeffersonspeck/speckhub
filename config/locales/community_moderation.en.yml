@@ -1,0 +1,122 @@
+en:
+  autocomplete:
+    required: "Select an option from the results list."
+    create_default_label: "Create"
+    pick_from_list: "Choose an option from the list."
+  app:
+    navigation:
+      discussions: "Discussions"
+      content_reports: "Reports"
+  community:
+    eyebrow: "Community"
+    anonymous: "Anonymous"
+    attachments_hint: "You may attach multiple files up to 15 MB each."
+    identity_visible_to_moderator: "Identity visible to moderators"
+    moderator_author: "Content published anonymously by %{name}."
+    discussions:
+      title: "Discussions"
+      subtitle: "Share questions, ideas, and experiences with the community."
+      new: "New discussion"
+      edit: "Edit discussion"
+      search: "Search discussions"
+      empty: "No discussions found."
+      publish_anonymously: "Publish anonymously to the community"
+      created: "Discussion published."
+      updated: "Discussion updated."
+      destroyed: "Discussion deleted."
+      open: "Open discussion"
+      last_activity: "Updated %{date}"
+      comments_count:
+        one: "1 comment"
+        other: "%{count} comments"
+      results:
+        one: "1 discussion found"
+        other: "%{count} discussions found"
+      filters:
+        eyebrow: "Forum search"
+        title: "Find a discussion"
+        query: "Keywords"
+        scope: "Author"
+        status: "Status"
+        date_from: "Published from"
+        date_to: "Published until"
+        sort: "Sort by"
+        clear: "Clear filters"
+        scopes:
+          all: "All discussions"
+          mine: "My discussions"
+        statuses:
+          all: "All statuses"
+        sorts:
+          recent_activity: "Recent activity"
+          newest: "Newest"
+          oldest: "Oldest"
+          most_commented: "Most commented"
+      statuses: { open: "Open", closed: "Closed", hidden: "Hidden" }
+    comments:
+      eyebrow: "Conversation"
+      title: { one: "1 comment", other: "%{count} comments" }
+      placeholder: "Write a comment"
+      anonymous: "Comment anonymously"
+      reply: "Reply"
+      send: "Post comment"
+      empty: "There are no comments yet."
+      created: "Comment posted."
+      destroyed: "Comment deleted."
+  moderation:
+    eyebrow: "Moderation"
+    reports:
+      title: "Content reports"
+      subtitle: "Review the reporter, author, reason, preserved content, and submitted address."
+      new: "Report content"
+      new_hint: "The report will be sent to the administration team."
+      report: "Report"
+      report_profile_content: "Report content from this profile"
+      send: "Send report"
+      created: "Report submitted for review."
+      updated: "Report review updated."
+      show: "Report #%{id}"
+      all: "All"
+      reporter: "Reporter"
+      author: "Content author"
+      content: "Content"
+      content_type: "Content type"
+      reason: "Reason"
+      status: "Status"
+      date: "Date"
+      link: "Reported link"
+      details: "Details"
+      snapshot: "Content preserved when reported"
+      no_details: "No additional details provided."
+      not_applicable: "Not identified"
+      empty: "No reports found."
+      choose_reason: "Select a reason"
+      save_review: "Save review"
+      reviewed_by: "Reviewed by %{name} on %{date}."
+      statuses: { pending: "Pending", reviewing: "Under review", actioned: "Action taken", dismissed: "Dismissed" }
+      reasons:
+        spam: "Spam"
+        harassment: "Harassment or bullying"
+        hate: "Hate speech"
+        misinformation: "Misleading information"
+        inappropriate: "Inappropriate content"
+        copyright: "Copyright"
+        privacy: "Privacy or personal data"
+        other: "Other"
+  activerecord:
+    models:
+      discussion: "Discussion"
+      discussion_comment: "Comment"
+      content_report: "Report"
+    attributes:
+      discussion: { title: "Title", body: "Text", anonymous: "Anonymous", attachments: "Attachments", status: "Status" }
+      discussion_comment: { body: "Comment", anonymous: "Anonymous", attachments: "Attachments" }
+      content_report: { reason: "Reason", details: "Details", status: "Status", resolution_notes: "Moderation notes" }
+    errors:
+      models:
+        discussion:
+          attributes:
+            attachments: { too_large: "must be no larger than 15 MB each" }
+        discussion_comment:
+          attributes:
+            attachments: { too_large: "must be no larger than 15 MB each" }

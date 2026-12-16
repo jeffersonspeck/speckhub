@@ -1,0 +1,21 @@
+pt-BR:
+  speck_home:
+    description: "Jefferson Rodrigo Speck: pesquisador em inteligência artificial e educação, professor e desenvolvedor de software."
+    role: "Pesquisador, professor e desenvolvedor de software"
+    lead: "Pesquiso inteligência artificial aplicada à educação e desenvolvo ferramentas que chegam ao uso real."
+    hub_profile: "Perfil no Hub"
+    about: "Sobre mim"
+    facts:
+      doctorate: { label: "Doutorado", value: "Informática, UFPR" }
+      teaching: { label: "Docência", value: "Faculdade Donaduzzi" }
+      group: { label: "Grupo de pesquisa", value: "GTIE, Unioeste" }
+    research_title: "Pesquisa"
+    topics:
+      ontologies: "Ontologias e modelagem do conhecimento"
+      nlp: "Processamento de linguagem natural"
+      personalization: "Personalização de sistemas educacionais"
+      education: "Tecnologias digitais no ensino"
+    projects_title: "Projetos"
+    hub_description: "Ferramentas gratuitas para pesquisa"
+    downloads: "Downloads"
+    downloads_description: "Arquivos e materiais"

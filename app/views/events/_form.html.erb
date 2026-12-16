@@ -1,0 +1,853 @@
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.8/css/intlTelInput.min.css">
+<div class="container-fluid">
+  <div class="shadow-sm p-4 mb-4 bg-white rounded">
+    <%= form_with(model: [@company, @event], local: true) do |form| %>
+
+      <% if event.errors.any? %>
+        <div id="error_explanation" class="alert alert-danger">
+          <h2><%= t('errors.template.header', count: event.errors.count, model: @Event) %></h2>
+          <p><%= t('errors.template.body') %></p>
+          <ul>
+            <% event.errors.full_messages.each do |message| %>
+              <li><%= message %></li>
+            <% end %>
+          </ul>
+        </div>
+      <% end %>
+      <% if @event.is_subevent %>
+        <h3><%= @event.parent_events.first.try(:name) %>
+        <%= link_to @event.parent_events.first, title: t('actions.show'), class: "btn btn-primary me-2", target: "_blank" do %>
+          <i class="fas fa-eye"></i>
+        <% end %></h3>
+      <% end %>
+      <div class="row">
+        <div class="col-md-10">
+          <div class="form-group mb-3">
+            <%= form.label :name, class: "form-label" %>
+            <%= form.text_field :name, class: "form-control", id: "name", placeholder: t("app.events.form.name_placeholder"), required: true %>
+          </div>
+        </div>
+        <div class="col-md-2">
+          <div class="form-group mb-3">
+            <label class="form-label">&nbsp;&nbsp;&nbsp;</label><br>
+            <%= form.submit class: 'btn btn-primary' %>
+          </div>
+        </div>
+      </div>
+      <ul class="nav nav-tabs" id="eventTabs" role="tablist">
+        <li class="nav-item" role="presentation">
+          <a class="nav-link active" id="dados-do-evento-tab" data-bs-toggle="tab" href="#dados-do-evento" role="tab" aria-controls="dados-do-evento" aria-selected="true"><%= t("app.events.form.event_data") %></a>
+        </li>
+        <li class="nav-item" role="presentation">
+          <a class="nav-link" id="localizacao-tab" data-bs-toggle="tab" href="#localizacao" role="tab" aria-controls="localizacao" aria-selected="false"><%= t("app.events.form.location") %></a>
+        </li>
+        <% unless @event.is_subevent %>
+          <li class="nav-item" role="presentation">
+            <a class="nav-link" id="configuracoes-tab" data-bs-toggle="tab" href="#configuracoes" role="tab" aria-controls="configuracoes" aria-selected="false"><%= t("app.events.form.settings") %></a>
+          </li>
+        <% end %>
+      </ul>
+
+      <div class="tab-content mt-3" id="eventTabsContent">
+        <div class="tab-pane fade show active" id="dados-do-evento" role="tabpanel" aria-labelledby="dados-do-evento-tab">
+          <div class="form-group mb-3">
+            <%= form.label :description, class: "form-label" %>
+            <%= form.text_area :description, class: "form-control", id: "description", placeholder: t("app.events.form.description_placeholder"), rows: 10 %>
+          </div>
+          <div class="form-group mb-3">
+            <%= form.label :speaker, class: "form-label" %>
+            <%= form.text_field :speaker, class: "form-control", id: "speaker", placeholder: t("app.events.form.speaker_placeholder"), required: true %>
+          </div>
+          <div class="row">
+            <div class="col-md-3">
+              <div class="form-group mb-3">
+                <%= form.label :start_date, class: "form-label" %>
+                <%= form.datetime_field :start_date, id: "start_date", class: "form-control", required: true %>
+              </div>
+            </div>
+            <div class="col-md-3">
+              <div class="form-group mb-3">
+                <%= form.label :end_date, class: "form-label" %>
+                <%= form.datetime_field :end_date, id: "end_date", class: "form-control", required: true %>
+              </div>
+            </div>
+            <div class="col-md-3">
+              <div class="form-group mb-3">
+                <%= form.label :value, class: "form-label" %>
+                <%= form.number_field :value, id: "value", class: "form-control" %>
+              </div>
+            </div>
+            <% if @event.is_subevent %>
+              <div class="col-md-3">
+                <div class="form-group mb-3">
+                  <%= form.label :total_hours, class: "form-label" %>
+                  <%= form.number_field :total_hours, id: "total_hours", class: "form-control" %>
+                </div>
+              </div>
+            <% end %>
+          </div>
+        </div>
+
+        <div class="tab-pane fade" id="localizacao" role="tabpanel" aria-labelledby="localizacao-tab">
+          <div class="form-group mb-3">
+            <%= form.label :venue_name, class: "form-label" %>
+            <%= form.text_field :venue_name, class: "form-control", id: "venue_name", placeholder: t("app.events.form.venue_placeholder"), required: true %>
+          </div>
+          <div class="row">
+            <div class="col-md-2">
+              <div class="form-group mb-3">
+                <%= form.label :zip_code, class: "form-label" %>
+                <%= form.text_field :zip_code, class: "form-control", id: "zip_code", placeholder: t("app.events.form.zip_placeholder"), required: true %>
+              </div>
+            </div>
+            <div class="col-md-8">
+              <div class="form-group mb-3">
+                <%= form.label :address, class: "form-label" %>
+                <%= form.text_field :address, class: "form-control", id: "address", placeholder: t("app.events.form.address_placeholder"), required: true %>
+              </div>
+            </div>
+            <div class="col-md-2">
+              <div class="form-group mb-3">
+                <%= form.label :address_number, class: "form-label" %>
+                <%= form.text_field :address_number, class: "form-control", id: "address_number", placeholder: t("app.events.form.number_placeholder"), required: true %>
+              </div>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-md-8">
+              <div class="form-group mb-3">
+                <%= form.label :address_obs, class: "form-label" %>
+                <%= form.text_field :address_obs, class: "form-control", id: "address_obs", placeholder: t("app.events.form.complement_placeholder") %>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="form-group mb-3">
+                <%= form.label :neighborhood, class: "form-label" %>
+                <%= form.text_field :neighborhood, class: "form-control", id: "neighborhood", placeholder: t("app.events.form.neighborhood_placeholder"), required: true %>
+              </div>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-md-8">
+              <div class="form-group mb-3">
+                <%= form.label :city, class: "form-label" %>
+                <%= form.text_field :city, class: "form-control", id: "city", placeholder: t("app.events.form.city_placeholder"), readonly: true, required: true %>
+              </div>
+            </div>
+            <div class="col-md-2">
+              <div class="form-group mb-3">
+                <%= form.label :province, class: "form-label" %>
+                <%= form.text_field :province, class: "form-control", id: "province", placeholder: t("app.events.form.state_placeholder"), readonly: true, required: true %>
+              </div>
+            </div>
+            <div class="col-md-2">
+              <div class="form-group mb-3">
+                <%= form.label :country, class: "form-label" %>
+                <%= form.text_field :country, class: "form-control", id: "country", value: t("app.auth.default_country"), readonly: true, required: true %>
+              </div>
+            </div>
+          </div>
+          <%= form.hidden_field :latitude, class: "form-control", id: "latitude", readonly: true %>
+          <%= form.hidden_field :longitude, class: "form-control", id: "longitude", readonly: true %>
+          <div id="map" style="height: 300px; width: 100%;"></div>
+        </div>
+        <% unless @event.is_subevent %>
+          <div class="tab-pane fade" id="configuracoes" role="tabpanel" aria-labelledby="configuracoes-tab">
+            <div class="row">
+              <div class="col-md-3">
+                <div class="form-group mb-3">
+                  <%= form.label :contact_phone, class: "form-label" %>
+                  <%= form.telephone_field :contact_phone, class: "form-control", placeholder: t("app.events.form.phone_placeholder"), autocomplete: "off", id: "phone", required: true, value: @company.phone %>
+                </div>
+              </div>
+              <div class="col-md-9">
+                <div class="form-group mb-3">
+                  <%= form.label :contact_email, class: "form-label" %>
+                  <%= form.text_field :contact_email, class: "form-control", id: "contact_email", placeholder: t("app.events.form.email_placeholder"), required: true, value: @company.email %>
+                </div>
+              </div>
+            </div>
+            <div class="row">
+              <div class="col-md-3">
+                <div class="form-check mb-3">
+                  <%= form.check_box :is_online, class: "form-check-input", id: "event_is_online" %>
+                  <%= form.label :is_online, class: "form-check-label" %>
+                </div>
+              </div>
+              <div class="col-md-9">
+                <div class="form-group mb-3" id="online_link_container" style="display: none;">
+                  <%= form.label :online_link, class: "form-label" %>
+                  <%= form.text_field :online_link, class: "form-control", placeholder: t("app.events.form.online_link_placeholder"), id: "event_online_link" %>
+                </div>
+              </div>
+            </div>
+            <div class="row">
+              <div class="col-md-3">
+                <div class="form-check mb-3">
+                  <%= form.check_box :need_files, class: "form-check-input", id: "event_need_files" %>
+                  <%= form.label :need_files, t("app.events.form.need_files"), class: "form-check-label" %>
+                </div>
+              </div>
+              <div class="col-md-9">
+                <div class="form-group mb-3" id="files_text_container" style="display: none;">
+                  <%= form.label :files_text, class: "form-label" %>
+                  <%= form.text_field :files_text, class: "form-control", placeholder: t("app.events.form.files_placeholder"), id: "event_files_text" %>
+                </div>
+              </div>
+            </div>
+            <div class="form-check mb-3">
+              <%= form.check_box :public, class: "form-check-input" %>
+              <%= form.label :public, class: "form-check-label" %>
+            </div>
+            <div class="row">
+              <div class="col-md-3">
+                <div class="form-check mb-3">
+                  <%= form.check_box :multiple, class: "form-check-input", id: "multiple-checkbox" %>
+                  <%= form.label :multiple, class: "form-check-label" %>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div id="certificate-group" style="display: none;">
+                  <div class="form-check mb-12">
+                    <%= form.check_box :individual_certificate, class: "form-check-input", id: "individual-certificate" %>
+                    <%= form.label :individual_certificate, class: "form-check-label" %>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div id="total-hours-container">
+              <div class="form-group mb-3" id="total-hours-group">
+                <%= form.label :total_hours, class: "form-label" %>
+                <%= form.number_field :total_hours, class: "form-control", id: "hours" %>
+              </div>
+            </div>
+
+            <% if @event.subevents.exists? %>
+              <div class="mt-3" id="qr_subevents-container">
+                <h5><%= t("app.events.form.saved_activities") %></h5>
+                <table class="table" id="qr_subevents-table">
+                  <thead>
+                    <tr>
+                      <th><%= Event.human_attribute_name(:name) %></th>
+                      <th><%= t("app.events.start_date") %></th>
+                      <th><%= t("app.events.end_date") %></th>
+                      <th><%= t("app.common.actions") %></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <% @event.subevents.order(:start_date).each do |subevent| %>
+                      <tr id="qr_subevent-row-<%= subevent.id %>">
+                        <td><%= subevent.name %><br><i>Ministrado por: <%= subevent.speaker %></i></td>
+                        <td><%= subevent.start_date.strftime('%d/%m/%Y %H:%M') if subevent.start_date %></td>
+                        <td><%= subevent.end_date.strftime('%d/%m/%Y %H:%M') if subevent.end_date %></td>
+                        <td>
+                          <%= link_to subevent, title: t('actions.show'), class: "btn btn-primary me-2" do %>
+                            <i class="fas fa-eye"></i>
+                          <% end %>
+                          <%= link_to edit_company_event_path(@company, subevent), title: t('actions.edit'), class: "btn btn-warning me-2" do %>
+                            <i class="fas fa-pen"></i>
+                          <% end %>
+                          <input type="button" class="btn btn-danger btn-sm delete-subevent" data-subevent-id="<%= subevent.id %>" value="<%= t("app.common.delete") %>">
+                        </td>
+                      </tr>
+                    <% end %>
+                  </tbody>
+                </table>
+              </div>
+            <% end %>
+
+            <div class="mt-3" id="subevents-container" style="display: none;">
+              <h5><%= t("app.events.form.unsaved_activities") %></h5>
+              <table class="table" id="subevents-table">
+                <thead>
+                  <tr>
+                    <th><%= Event.human_attribute_name(:name) %></th>
+                    <th><%= t("app.events.start_date") %></th>
+                    <th><%= t("app.events.end_date") %></th>
+                    <th><%= t("app.common.actions") %></th>
+                  </tr>
+                </thead>
+                <tbody>
+                </tbody>
+              </table>
+            </div>
+            <%= form.hidden_field :subevents_json, id: "subevents-json" %>
+            <%= form.hidden_field :city_code, id: "city_code" %>
+            <%= form.hidden_field :user_authenticated, value: true %>
+          </div>
+        <% end %>
+      </div>
+
+    <% end %>
+  </div>
+
+  <div class="modal fade" id="subEventModal" tabindex="-1" aria-labelledby="subEventModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="subEventModalLabel"><%= t("app.events.form.new_activity") %></h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <ul class="nav nav-tabs" id="subeventTabs" role="tablist">
+            <li class="nav-item">
+              <a class="nav-link active" id="dados-tab" data-bs-toggle="tab" href="#sub_dados" role="tab"><%= t("app.events.form.event_data") %></a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" id="sub_localizacao-tab" data-bs-toggle="tab" href="#sub_localizacao" role="tab"><%= t("app.events.form.location") %></a>
+            </li>
+          </ul>
+          <div class="tab-content mt-3">
+            <div class="tab-pane fade show active" id="sub_dados" role="tabpanel">
+              <form id="sub-event-form">
+                <div class="form-group mb-3">
+                  <label class="form-label"><%= Event.human_attribute_name(:name) %></label>
+                  <input type="text" class="form-control" id="subevent-name" placeholder="Digite o nome do subevento" required>
+                </div>
+                <div class="form-group mb-3">
+                  <label class="form-label"><%= t("app.events.description") %></label>
+                  <textarea id="subevent-description" class="form-control" rows="6"></textarea>
+                </div>
+                <div class="form-group mb-3">
+                  <label class="form-label">Orador/Palestrante</label>
+                  <input type="text" class="form-control" id="subevent-speaker" placeholder="Nome do responsável" required>
+                </div>
+                <div class="row">
+                  <div class="col-md-3">
+                    <div class="form-group mb-3">
+                      <label class="form-label"><%= t("app.events.start_date") %></label>
+                      <input type="datetime-local" class="form-control" id="subevent-start-date" required>
+                    </div>
+                  </div>
+                  <div class="col-md-3">
+                    <div class="form-group mb-3">
+                      <label class="form-label"><%= t("app.events.end_date") %></label>
+                      <input type="datetime-local" class="form-control" id="subevent-end-date" required>
+                    </div>
+                  </div>
+                  <div class="col-md-3">
+                    <div class="form-group mb-3">
+                      <label class="form-label">Valor</label>
+                      <input type="number" class="form-control" id="subevent-value" required>
+                    </div>
+                  </div>
+                  <div class="col-md-3">
+                    <div class="form-group mb-3">
+                      <label class="form-label">Horas</label>
+                      <input type="number" class="form-control" id="subevent-hours" required>
+                    </div>
+                  </div>
+                </div>
+                <div class="row">
+                  <div class="col-md-3">
+                    <div class="form-check mb-3">
+                      <input type="checkbox" class="form-check-input" id="subevent-is-online">
+                      <label class="form-check-label" for="subevent-is-online"><%= Event.human_attribute_name(:is_online) %></label>
+                    </div>
+                  </div>
+                  <div class="col-md-9">
+                    <div class="form-group mb-3" id="subevent-online-link-container" style="display: none;">
+                      <label class="form-label"><%= Event.human_attribute_name(:online_link) %></label>
+                      <input type="text" class="form-control" id="subevent-online-link">
+                    </div>
+                  </div>
+                </div>
+              </form>
+            </div>
+            <div class="tab-pane fade" id="sub_localizacao" role="tabpanel">
+              <div class="form-group mb-3">
+                <label class="form-label"><%= Event.human_attribute_name(:venue_name) %></label>
+                <input type="text" class="form-control" id="subevent-venue-name" required>
+              </div>
+
+              <div class="row">
+                <div class="col-md-2">
+                  <div class="form-group mb-3">
+                    <label class="form-label">CEP</label>
+                    <input type="text" class="form-control" id="subevent-zip-code" required>
+                  </div>
+                </div>
+                <div class="col-md-8">
+                  <div class="form-group mb-3">
+                    <label class="form-label"><%= Event.human_attribute_name(:address) %></label>
+                    <input type="text" class="form-control" id="subevent-address" required>
+                  </div>
+                </div>
+                <div class="col-md-2">
+                  <div class="form-group mb-3">
+                    <label class="form-label"><%= Event.human_attribute_name(:address_number) %></label>
+                    <input type="text" class="form-control" id="subevent-address-number" required>
+                  </div>
+                </div>
+              </div>
+
+              <div class="row">
+                <div class="col-md-4">
+                  <div class="form-group mb-3">
+                    <label class="form-label">Bairro</label>
+                    <input type="text" class="form-control" id="subevent-neighborhood" required>
+                  </div>
+                </div>
+                <div class="col-md-4">
+                  <div class="form-group mb-3">
+                    <label class="form-label"><%= Event.human_attribute_name(:city) %></label>
+                    <input type="text" class="form-control" id="subevent-city" readonly required>
+                  </div>
+                </div>
+                <div class="col-md-2">
+                  <div class="form-group mb-3">
+                    <label class="form-label"><%= Event.human_attribute_name(:province) %></label>
+                    <input type="text" class="form-control" id="subevent-province" readonly required>
+                  </div>
+                </div>
+                <div class="col-md-2">
+                  <div class="form-group mb-3">
+                    <label class="form-label"><%= Event.human_attribute_name(:country) %></label>
+                    <input type="text" class="form-control" id="subevent-country" readonly value="Brasil" required>
+                  </div>
+                </div>
+              </div>
+              <input type="hidden" class="form-control" id="subevent-city-code">
+
+              <input type="hidden" class="form-control" id="subevent-latitude" %>
+              <input type="hidden" class="form-control" id="subevent-longitude" %>
+              <div id="subevent-map" style="height: 300px; width: 100%;"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <input type="button" class="btn btn-secondary" data-bs-dismiss="modal" value="<%= t("app.common.cancel") %>">
+          <input type="button" class="btn btn-primary" id="save-subevent-btn" value="Adicionar Subevento">
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.8/js/intlTelInput.min.js"></script>
+<script>
+
+  document.addEventListener("turbo:load", function () {
+    let subevents = [];
+
+    const subeventForm = document.getElementById("sub-event-form");
+    const subeventName = document.getElementById("subevent-name");
+    const subeventStartDate = document.getElementById("subevent-start-date");
+    const subeventEndDate = document.getElementById("subevent-end-date");
+    const subeventsTable = document.getElementById("subevents-table").querySelector("tbody");
+    const subeventsJsonField = document.getElementById("subevents-json");
+    const saveSubeventBtn = document.getElementById("save-subevent-btn");
+
+    let modalElement = document.getElementById("subEventModal");
+    modalElement.addEventListener("show.bs.modal", function () {
+      if (subeventForm) {
+        subeventForm.reset();
+      }
+
+      const mainFields = {
+        "subevent-venue-name": "venue_name",
+        "subevent-zip-code": "zip_code",
+        "subevent-address": "address",
+        "subevent-address-number": "address_number",
+        "subevent-neighborhood": "neighborhood",
+        "subevent-city": "city",
+        "subevent-province": "province",
+        "subevent-country": "country",
+        "subevent-latitude": "latitude",
+        "subevent-longitude": "longitude",
+        "subevent-city-code": "city_code",
+        "subevent-start-date": "start_date",
+        "subevent-end-date": "end_date",
+        "subevent-value": "value",
+        "subevent-hours": "hours"
+      };
+
+      Object.keys(mainFields).forEach(subFieldId => {
+        const mainFieldId = mainFields[subFieldId];
+        const mainField = document.getElementById(mainFieldId);
+        const subField = document.getElementById(subFieldId);
+
+        if (mainField && subField) {
+          subField.value = mainField.value;
+        }
+      });
+
+      subeventName.value = "";
+
+      initMap("subevent-map", "subevent-latitude", "subevent-longitude", [
+        "subevent-address", "subevent-address-number", "subevent-city", "subevent-province"
+      ]);
+    });
+
+
+    document.getElementById("save-subevent-btn").addEventListener("click", function (event) {
+      event.preventDefault();
+      event.stopPropagation();
+
+      const requiredFields = [
+        "subevent-name",
+        "subevent-speaker",
+        "subevent-start-date",
+        "subevent-end-date",
+        "subevent-value",
+        "subevent-hours",
+        "subevent-venue-name",
+        "subevent-address",
+        "subevent-zip-code",
+        "subevent-city",
+        "subevent-province"
+      ];
+
+      let isValid = true;
+
+      requiredFields.forEach(fieldId => {
+        const field = document.getElementById(fieldId);
+        if (field && field.value.trim() === "") {
+          field.classList.add("is-invalid");
+          isValid = false;
+        } else {
+          field.classList.remove("is-invalid");
+        }
+      });
+
+      if (!isValid) {
+        // alert("Preencha todos os campos obrigatórios antes de adicionar o subevento.");
+        return;
+      }
+
+      addSubevent();
+
+      let modalInstance = bootstrap.Modal.getInstance(document.getElementById("subEventModal"));
+      if (modalInstance) modalInstance.hide();
+
+      document.getElementById("sub-event-form").reset();
+    });
+
+    function addSubevent() {
+      function getValue(id) {
+        const element = document.getElementById(id);
+        if (!element) {
+          console.error(`Erro: O elemento com ID "${id}" não existe no DOM.`);
+          return "";
+        }
+        return element.value.trim();
+      }
+
+      const subevent = {
+        name: document.getElementById("subevent-name")?.value.trim() || "",
+        description: document.getElementById("subevent-description")?.value.trim() || "",
+        speaker: document.getElementById("subevent-speaker")?.value.trim() || "",
+        start_date: document.getElementById("subevent-start-date")?.value || "",
+        end_date: document.getElementById("subevent-end-date")?.value || "",
+        venue_name: document.getElementById("subevent-venue-name")?.value.trim() || "",
+        zip_code: document.getElementById("subevent-zip-code")?.value.trim() || "",
+        address: document.getElementById("subevent-address")?.value.trim() || "",
+        address_number: document.getElementById("subevent-address-number")?.value.trim() || "",
+        neighborhood: document.getElementById("subevent-neighborhood")?.value.trim() || "",
+        city: document.getElementById("subevent-city")?.value.trim() || "",
+        province: document.getElementById("subevent-province")?.value.trim() || "",
+        country: document.getElementById("subevent-country")?.value.trim() || "",
+        value: document.getElementById("subevent-value")?.value.trim() || "",
+        total_hours: document.getElementById("subevent-hours")?.value.trim() || "",
+        is_online: document.getElementById("subevent-is-online")?.checked || false,
+        online_link: document.getElementById("subevent-online-link")?.value.trim() || "",
+        latitude: document.getElementById("subevent-latitude")?.value.trim() || "",
+        longitude: document.getElementById("subevent-longitude")?.value.trim() || "",
+        city_code: document.getElementById("subevent-city-code")?.value.trim() || ""
+      };
+
+
+      subevents.push(subevent);
+      updateSubeventsTable();
+      updateSubeventsJson();
+
+      // let modalInstance = bootstrap.Modal.getInstance(modalElement);
+      // if (modalInstance) modalInstance.hide();
+      // if (subeventForm) subeventForm.reset();
+    }
+
+    function updateSubeventsTable() {
+      const subeventsContainer = document.getElementById("subevents-container");
+      const subeventsTableBody = document.getElementById("subevents-table").querySelector("tbody");
+
+      subeventsTableBody.innerHTML = "";
+
+      if (subevents.length > 0) {
+        subeventsContainer.style.display = "block";
+
+        subevents.forEach((subevent, index) => {
+          let row = document.createElement("tr");
+          row.innerHTML = `
+            <td>${subevent.name}</td>
+            <td>${new Date(subevent.start_date).toLocaleDateString('pt-BR')} ${new Date(subevent.start_date).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</td>
+            <td>${new Date(subevent.end_date).toLocaleDateString('pt-BR')} ${new Date(subevent.end_date).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</td>
+            <td><input type="button" class="btn btn-danger btn-sm" onclick="removeSubevent(${index})" value="Remover"></td>
+          `;
+          subeventsTableBody.appendChild(row);
+        });
+      } else {
+        subeventsContainer.style.display = "none";
+      }
+    }
+
+    function updateSubeventsJson() {
+      subeventsJsonField.value = JSON.stringify(subevents);
+    }
+
+    window.removeSubevent = function (index) {
+      subevents.splice(index, 1);
+      updateSubeventsTable();
+      updateSubeventsJson();
+    };
+
+    const multipleCheckbox = document.getElementById("multiple-checkbox");
+    const totalHoursContainer = document.getElementById("total-hours-container");
+    const totalHoursGroup = document.getElementById("total-hours-group");
+    const totalHoursField = document.getElementById("hours");
+
+    function toggleTotalHours() {
+      // Remover o botão se ele já existir no DOM
+      let existingButton = document.getElementById("add-event-button");
+      if (existingButton) {
+        existingButton.remove();
+      }
+
+      if (multipleCheckbox.checked) {
+        totalHoursGroup.style.display = "none";
+        totalHoursField.value = "0"; // Zera o valor quando oculto
+
+        // Criar e adicionar o botão novamente
+        let addEventButton = document.createElement("input");
+        addEventButton.type = "button";
+        addEventButton.value = "Adicionar Sub-evento";
+        addEventButton.classList.add("btn", "btn-warning", "mt-2");
+        addEventButton.id = "add-event-button";
+        addEventButton.setAttribute("data-bs-toggle", "modal");
+        addEventButton.setAttribute("data-bs-target", "#subEventModal");
+
+        totalHoursContainer.appendChild(addEventButton);
+      } else {
+        totalHoursGroup.style.display = "block";
+      }
+    }
+
+    // Executa a função ao carregar a página (caso já esteja marcado)
+    toggleTotalHours();
+
+    // Adiciona o evento de mudança ao checkbox
+    multipleCheckbox.addEventListener("change", toggleTotalHours);
+
+    const checkbox = document.getElementById("event_is_online");
+    const onlineLinkContainer = document.getElementById("online_link_container");
+    const onlineLinkInput = document.getElementById("event_online_link");
+
+    function toggleOnlineLink() {
+      if (checkbox.checked) {
+        onlineLinkContainer.style.display = "block";
+      } else {
+        onlineLinkContainer.style.display = "none";
+        onlineLinkInput.value = ""; // Limpa o campo quando desmarcado
+      }
+    }
+
+    // Executa a função no carregamento da página (caso já esteja marcado)
+    toggleOnlineLink();
+
+    const Textcheckbox = document.getElementById("event_need_files");
+    const TextonlineLinkContainer = document.getElementById("files_text_container");
+    const TextonlineLinkInput = document.getElementById("event_files_text");
+
+    function toggleTextOnlineLink() {
+      if (Textcheckbox.checked) {
+        TextonlineLinkContainer.style.display = "block";
+      } else {
+        TextonlineLinkContainer.style.display = "none";
+        TextonlineLinkInput.value = ""; // Limpa o campo quando desmarcado
+      }
+    }
+
+    // Executa a função no carregamento da página (caso já esteja marcado)
+    toggleTextOnlineLink();
+
+    // Adiciona o evento de clique para alternar a exibição do campo
+    checkbox.addEventListener("change", toggleOnlineLink);
+    Textcheckbox.addEventListener("change", toggleTextOnlineLink);
+
+    function initMap(mapId, latFieldId, lngFieldId, addressFields) {
+      const latitudeField = document.getElementById(latFieldId);
+      const longitudeField = document.getElementById(lngFieldId);
+      const mapElement = document.getElementById(mapId);
+
+      if (!latitudeField || !longitudeField || !mapElement) return;
+
+      let lat = parseFloat(latitudeField.value) || -14.2350; // Padrão Brasil
+      let lng = parseFloat(longitudeField.value) || -51.9253;
+
+      let map = new google.maps.Map(mapElement, {
+        center: { lat: lat, lng: lng },
+        zoom: lat === -14.2350 ? 5 : 15
+      });
+
+      let marker = new google.maps.Marker({
+        map: map,
+        draggable: true,
+        position: { lat: lat, lng: lng }
+      });
+
+      function updateLatLngFields(lat, lng) {
+        latitudeField.value = lat;
+        longitudeField.value = lng;
+      }
+
+      marker.addListener("dragend", function(event) {
+        updateLatLngFields(event.latLng.lat(), event.latLng.lng());
+      });
+
+      function geocodeAddress(address) {
+        let geocoder = new google.maps.Geocoder();
+        geocoder.geocode({ address: address }, function(results, status) {
+          if (status === "OK") {
+            let location = results[0].geometry.location;
+            map.setCenter(location);
+            marker.setPosition(location);
+            updateLatLngFields(location.lat(), location.lng());
+          }
+        });
+      }
+
+      // Atualiza o mapa quando os campos de endereço mudam
+      addressFields.forEach(fieldId => {
+        let field = document.getElementById(fieldId);
+        if (field) {
+          field.addEventListener("blur", function () {
+            let address = addressFields.map(f => document.getElementById(f)?.value).filter(Boolean).join(", ");
+            if (address.trim() !== "") {
+              geocodeAddress(address);
+            }
+          });
+        }
+      });
+
+      // Atualiza na inicialização se não houver lat/lng salvas
+      if (!latitudeField.value || !longitudeField.value) {
+        let address = addressFields.map(f => document.getElementById(f)?.value).filter(Boolean).join(", ");
+        if (address.trim() !== "") {
+          geocodeAddress(address);
+        }
+      }
+    }
+
+    // Inicializar mapas para eventos e subeventos
+    initMap("map", "latitude", "longitude", ["address", "address_number", "city", "province"]);
+    initMap("subevent-map", "subevent-latitude", "subevent-longitude", ["subevent-address", "subevent-address-number", "subevent-city", "subevent-province"]);
+
+    function buscarCEP(inputId, fields, mapId, latFieldId, lngFieldId, addressFields) {
+      document.getElementById(inputId).addEventListener("blur", function () {
+        var cep = this.value.replace(/\D/g, '');
+        if (cep.length === 8) {
+          fetch(`https://viacep.com.br/ws/${cep}/json/`)
+            .then(response => response.json())
+            .then(data => {
+              if (!data.erro) {
+                Object.keys(fields).forEach(fieldId => {
+                  let field = document.getElementById(fields[fieldId]);
+                  if (field) {
+                    field.value = data[fieldId] || "";
+                  }
+                });
+
+                // Após preencher os campos, chama initMap() para atualizar o mapa com os novos dados
+                initMap(mapId, latFieldId, lngFieldId, addressFields);
+              }
+            })
+            .catch(error => console.error("Erro ao buscar CEP:", error));
+        }
+      });
+    }
+
+  // Aplicar a função de busca de CEP para eventos e subeventos
+    buscarCEP("zip_code", {
+      logradouro: "address",
+      bairro: "neighborhood",
+      localidade: "city",
+      uf: "province",
+      ibge: "city_code"
+    }, "map", "latitude", "longitude", ["address", "address_number", "city", "province"]);
+
+    buscarCEP("subevent-zip-code", {
+      logradouro: "subevent-address",
+      bairro: "subevent-neighborhood",
+      localidade: "subevent-city",
+      uf: "subevent-province",
+      ibge: "subevent-city-code"
+    }, "subevent-map", "subevent-latitude", "subevent-longitude", ["subevent-address", "subevent-address-number", "subevent-city", "subevent-province"]);
+  });
+
+  document.addEventListener("turbo:load", function() {
+    var phoneInput = document.querySelector("#phone");
+    var iti = window.intlTelInput(phoneInput, {
+      initialCountry: "auto",
+      geoIpLookup: function(callback) {
+        fetch("https://ipinfo.io?token=<%= ENV["IPINFO_TOKEN"] %>")
+          .then(response => response.json())
+          .then(data => callback(data.country))
+          .catch(() => callback("br"));
+      },
+      utilsScript: "https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.8/js/utils.js"
+    });
+
+
+
+    const multipleCheckbox = document.getElementById("multiple-checkbox");
+    const certificateGroup = document.getElementById("certificate-group");
+    const individualCertificate = document.getElementById("individual-certificate");
+
+    function toggleCertificateGroup() {
+      if (multipleCheckbox.checked) {
+        certificateGroup.style.display = "block";
+      } else {
+        certificateGroup.style.display = "none";
+        individualCertificate.checked = false; // Desmarcar se ocultado
+      }
+    }
+
+    multipleCheckbox.addEventListener("change", toggleCertificateGroup);
+    toggleCertificateGroup(); // Executar no carregamento para manter o estado correto
+
+    document.querySelectorAll(".delete-subevent").forEach(button => {
+      button.addEventListener("click", function () {
+        const subeventId = this.getAttribute("data-subevent-id");
+        const formElement = document.querySelector("form");
+        const eventId = formElement.getAttribute("action").split("/").pop();
+        const companyId = formElement.getAttribute("action").split("/")[2];
+
+        if (!confirm("Tem certeza que deseja excluir este subevento?")) return;
+
+        fetch(`/events/${eventId}/subevents/${subeventId}.json`, {
+          method: "DELETE",
+          headers: {
+            "X-CSRF-Token": document.querySelector('meta[name="csrf-token"]').getAttribute("content"),
+            "Content-Type": "application/json"
+          }
+        })
+        .then(response => response.json())
+        .then(data => {
+          if (data.success) {
+            const row = document.querySelector(`#qr_subevent-row-${subeventId}`);
+            if (row) row.remove();
+          } else {
+            alert(data.error || "Erro ao excluir o subevento.");
+          }
+        })
+        .catch(error => console.error("Erro na requisição:", error));
+      });
+    });
+
+
+  });
+</script>
+
+<script sync defer
+  src="https://maps.googleapis.com/maps/api/js?key=<%= ENV["GOOGLE_MAPS_API_KEY"] %>&callback=initMap">
+</script>

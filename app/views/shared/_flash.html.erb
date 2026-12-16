@@ -1,0 +1,2 @@
+<%# Reading the flash here also keeps it from surfacing later, on another page. %>
+<% flash.each do |type, message| %><div class="alert <%= alert_class_for(type) %> alert-dismissible fade show" role="alert"><%= message %><button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="<%= t("app.common.close") %>"></button></div><% end %>

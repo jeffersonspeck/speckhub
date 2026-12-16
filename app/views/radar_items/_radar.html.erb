@@ -1,0 +1,32 @@
+<%# locals: radar: a RadarLayout, legend: true %>
+<div data-controller="radar">
+  <div class="radar" role="group" aria-label="<%= t("radar.title") %>">
+    <div class="radar-sweep" aria-hidden="true"></div>
+    <% RadarLayout::RINGS.each do |days, distance| %>
+      <% size = (distance * RadarLayout::RADIUS * 2).round(2) %>
+      <div class="radar-ring" style="width: <%= size %>%; height: <%= size %>%;" aria-hidden="true"><span><%= t("radar.rings.d#{days}") %></span></div>
+    <% end %>
+    <div class="radar-center" aria-hidden="true"><%= t("radar.today") %></div>
+    <% radar.blips.each do |blip| %>
+      <% type = radar_date_type(blip.item, blip.milestone) %>
+      <% label = "#{blip.item.full_name} — #{radar_date_line(blip.item, blip.milestone)} (#{radar_countdown(blip.milestone)})" %>
+      <%= link_to radar_entry_path(blip.item), class: ["radar-blip", "radar-date-#{type}", radar_urgency(blip.milestone)], style: "left: #{blip.x}%; top: #{blip.y}%;", aria: { label: label }, data: { radar_target: "blip", item: blip.item.id, date: type, side: blip.x < 50 ? "right" : "left" } do %>
+        <% if (image = radar_image(blip.item)) %>
+          <span class="radar-dot"><img src="<%= rails_blob_path(image, disposition: "inline") %>" alt="" loading="lazy"></span><span class="radar-dot-badge"><i class="fas <%= RadarHelper::RADAR_DATE_ICONS[type] %>"></i></span>
+        <% else %>
+          <span class="radar-dot"><i class="fas <%= RadarHelper::RADAR_DATE_ICONS[type] %>"></i></span>
+        <% end %>
+      <% end %>
+    <% end %>
+  </div>
+  <% radar.blips.map(&:item).uniq.each do |item| %>
+    <template data-radar-target="card" data-item="<%= item.id %>"><%= render "radar_items/card", item: item %></template>
+  <% end %>
+</div>
+<% if local_assigns.fetch(:legend, true) %>
+<div class="radar-legend">
+  <strong><%= t("radar.legend") %></strong>
+  <% RadarHelper::RADAR_DATE_ICONS.each do |type, icon| %><span class="radar-date-<%= type %>"><span class="radar-key"><i class="fas <%= icon %>"></i></span><%= t("radar.dates.#{type}") %></span><% end %>
+  <span><span class="radar-key radar-key-urgent"></span><%= t("radar.urgent") %></span>
+</div>
+<% end %>

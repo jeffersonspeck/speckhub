@@ -1,0 +1,18 @@
+<div class="auth-divider"><span><%= t("app.auth.other_options") %></span></div>
+<nav class="auth-help" aria-label="<%= t("app.auth.other_options") %>">
+  <% if controller_name != "sessions" %>
+    <%= link_to new_session_path(resource_name) do %><i class="fas fa-right-to-bracket me-2" aria-hidden="true"></i><%= t("app.auth.back_to_sign_in") %><% end %>
+  <% end %>
+  <% if devise_mapping.registerable? && controller_name != "registrations" %>
+    <%= link_to t("app.auth.create_account"), new_registration_path(resource_name) %>
+  <% end %>
+  <% if devise_mapping.recoverable? && !%w[passwords registrations].include?(controller_name) %>
+    <%= link_to t("app.auth.forgot_password"), new_password_path(resource_name) %>
+  <% end %>
+  <% if devise_mapping.confirmable? && controller_name != "confirmations" %>
+    <%= link_to t("app.auth.confirmation_missing"), new_confirmation_path(resource_name) %>
+  <% end %>
+  <% if devise_mapping.lockable? && resource_class.unlock_strategy_enabled?(:email) && controller_name != "unlocks" %>
+    <%= link_to t("app.auth.unlock_missing"), new_unlock_path(resource_name) %>
+  <% end %>
+</nav>

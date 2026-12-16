@@ -1,0 +1,219 @@
+<div class="container">
+  <div class="row justify-content-center">
+    <div class="mt-3 d-flex align-items-center gap-2">
+      <%= render "shared/help_icon", key: "company_events" %>
+      <%= render "shared/export_pdf_button" %>
+      <% if can?(:create, Event.new(company: @company)) %>
+      <%= link_to new_company_event_path(@company.id), class: "btn btn-primary" do %>
+        <i class="fas fa-plus"></i> <%= t("app.events.new") %>
+      <% end %>
+      <% end %>
+    </div>
+    <div class="shadow-sm p-3 mb-4 bg-white rounded">
+      <% if flash.any? %>
+        <% flash.each do |type, message| %>
+          <div class="alert <%= alert_class_for(type) %> alert-dismissible fade show" role="alert">
+            <%= message %>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+          </div>
+        <% end %>
+      <% end %>
+      <div class="mt-3">
+        <%= form_with(url: company_events_path, method: :get, class: "form-inline", local: true) do |form| %>
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <%= form.label :search, t("app.events.search"), class: 'form-label' %>
+              <%= form.text_field :search, placeholder: t("app.events.search_placeholder"), class: "form-control", value: params[:search] %>
+            </div>
+            <div class="col-md-2 mb-3">
+              <%= form.label :start_date, t("app.events.start_date"), class: 'form-label' %>
+              <%= form.date_field :start_date, class: "form-control", value: params[:start_date] %>
+            </div>
+
+            <div class="col-md-2 mb-3">
+              <%= form.label :end_date, t("app.events.end_date"), class: 'form-label' %>
+              <%= form.date_field :end_date, class: "form-control", value: params[:end_date] %>
+            </div>
+              <div class="col-md-2 mb-3">
+              <br>
+              <%= form.submit t("app.common.search"), class: "btn btn-primary" %>
+            </div>
+          </div>
+        <% end %>
+      </div>
+      <% @events.each do |event| %>
+        <div class="shadow-sm p-3 mb-3 bg-white rounded">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <h4 class="mb-0"><%= event.name %></h4>
+              <p class="text-muted mb-1"><%= t("app.events.venue") %>: <%= event.venue_name %> | <%= t("app.events.date") %>: <%= event.start_date ? l(event.start_date.to_date, format: :default) : nil %> - <%= event.end_date ? l(event.end_date.to_date, format: :default) : nil %></p>
+            </div>
+            <div>
+              <% if can_be_published?(event) %>
+                <button class="btn <%= event.published? ? 'btn-success' : 'btn-danger' %> me-2 toggle-publish-btn"
+                        data-event-id="<%= event.id %>"
+                        data-company-id="<%= event.company_id %>"
+                        data-published="<%= event.published? %>"
+                        data-finished="<%= event.finished? %>">
+                  <i class="fas <%= event.published? ? 'fa-book-open' : 'fa-book' %>"></i>
+                </button>
+              <% end %>
+
+              <% if can_be_finished?(event) || event.finished? %>
+                <button class="btn <%= event.finished? ? 'btn-success' : 'btn-danger' %> me-2 toggle-finished-btn"
+                        data-bs-toggle="tooltip"
+                        data-bs-placement="top"
+                        title="<%= event.finished? ? t("app.events.reopen") : t("app.events.finish") %>"
+                        data-event-id="<%= event.id %>"
+                        data-company-id="<%= event.company_id %>"
+                        data-finished="<%= event.finished? %>"
+                        data-published="<%= event.published? %>">
+                  <i class="fas <%= event.finished? ? 'fa-check' : 'fa-xmark' %>"></i>
+                </button>
+              <% end %>
+
+              <%= link_to event, title: t('actions.show'), class: "btn btn-primary me-2" do %>
+                <i class="fas fa-eye"></i>
+              <% end %>
+              <%= link_to edit_company_event_path(@company, event), title: t('actions.edit'), class: "btn btn-warning me-2" do %>
+                <i class="fas fa-pen"></i>
+              <% end %>
+              <%= link_to company_event_path(@company, event), class: 'btn btn-danger',
+                data: { turbo_method: :delete, turbo_confirm: t('actions.confirm_destroy') }, title: t('actions.destroy'),
+                id: "destroy_#{event.id}" do %>
+                <i class="fas fa-trash-alt"></i>
+              <% end %>
+            </div>
+          </div>
+          <button class="btn btn-info mt-2" type="button" data-bs-toggle="collapse" data-bs-target="#eventDetails_<%= event.id %>" aria-expanded="false" aria-controls="eventDetails_<%= event.id %>">
+            <%= t("app.events.details") %>
+          </button>
+          <div class="collapse mt-2" id="eventDetails_<%= event.id %>">
+            <div class="p-3 border rounded">
+              <p><strong><%= t("app.events.description") %>:</strong> <%= rich_text_content(event.description) %></p>
+              <p><strong><%= t("app.events.address") %>:</strong> <%= event.address %>, <%= event.address_number %> - <%= event.neighborhood %>, <%= event.city %> - <%= event.province %>, <%= event.zip_code %></p>
+              <p><strong><%= t("app.events.contact") %>:</strong> <%= t("app.participants.email") %>: <%= event.contact_email %> | <%= t("app.participants.phone") %>: <%= event.contact_phone %></p>
+              <% if event.is_online %>
+                <p><strong><%= t("app.events.online") %>:</strong> <a href="<%= event.online_link %>" target="_blank"><%= event.online_link %></a></p>
+              <% end %>
+            </div>
+          </div>
+        </div>
+      <% end %>
+
+      <div class="row">
+        <div class="col-md-6"><%= paginate @events %></div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+/* ---------- Funções utilitárias ---------- */
+function csrfToken() {
+  return document.querySelector('meta[name="csrf-token"]').content;
+}
+
+function updateButtonsVisibility(container) {
+  const publishBtn = container.querySelector('.toggle-publish-btn');
+  const finishBtn  = container.querySelector('.toggle-finished-btn');
+
+  if (!publishBtn && !finishBtn) return;
+
+  const isPublished = publishBtn ? (publishBtn.dataset.published === 'true') :
+                     finishBtn  ? (finishBtn.dataset.published === 'true') : false;
+
+  const isFinished  = finishBtn  ? (finishBtn.dataset.finished  === 'true') :
+                     publishBtn ? (publishBtn.dataset.finished === 'true') : false;
+
+  /* Regras:
+     - Publicar visível  → somente se NÃO finalizado
+     - Finalizar visível → somente se JÁ publicado */
+  if (publishBtn) publishBtn.style.display = isFinished  ? 'none' : '';
+  if (finishBtn)  finishBtn.style.display  = isPublished ? ''     : 'none';
+}
+
+/* ---------- Callback para PUBLICAR / DESPUBLICAR ---------- */
+function handleTogglePublish(btn) {
+  const companyId = btn.dataset.companyId;
+  const eventId   = btn.dataset.eventId;
+
+  fetch(`/companies/${companyId}/events/${eventId}/toggle_publish`, {
+    method: 'PATCH',
+    headers: {
+      'X-CSRF-Token': csrfToken(),
+      'Content-Type': 'application/json',
+      'Accept': 'application/json'
+    },
+    body: JSON.stringify({})
+  })
+  .then(r => r.json())
+  .then(data => {
+    if (!data.success) throw new Error();
+
+    // Atualiza datasets e estilo do próprio botão
+    btn.dataset.published = data.published;
+    btn.title             = `Clique para ${data.published ? 'despublicar' : 'publicar'}`;
+    btn.classList.toggle('btn-success', data.published);
+    btn.classList.toggle('btn-danger',  !data.published);
+    btn.querySelector('i').className = `fas ${data.published ? 'fa-book-open' : 'fa-book'}`;
+
+    // Atualiza dataset equivalente no botão de finalizar (mesma linha)
+    const row        = btn.closest('tr') || btn.parentElement;
+    const finishBtn  = row.querySelector('.toggle-finished-btn');
+    if (finishBtn) finishBtn.dataset.published = data.published;
+
+    updateButtonsVisibility(row);
+  })
+  .catch(() => alert("<%= j t("app.events.publish_error") %>"));
+}
+
+/* ---------- Callback para FINALIZAR / REABRIR ---------- */
+function handleToggleFinish(btn) {
+  const companyId = btn.dataset.companyId;
+  const eventId   = btn.dataset.eventId;
+
+  fetch(`/companies/${companyId}/events/${eventId}/toggle_finish`, {
+    method: 'PATCH',
+    headers: {
+      'X-CSRF-Token': csrfToken(),
+      'Content-Type': 'application/json',
+      'Accept': 'application/json'
+    },
+    body: JSON.stringify({})
+  })
+  .then(r => r.json())
+  .then(data => {
+    if (!data.success) throw new Error(data.error);
+
+    // Atualiza datasets e estilo do próprio botão
+    btn.dataset.finished = data.finished;
+    btn.title            = `Clique para ${data.finished ? 'reabrir evento' : 'finalizar evento'}`;
+    btn.classList.toggle('btn-success', data.finished);
+    btn.classList.toggle('btn-danger', !data.finished);
+    btn.querySelector('i').className = `fas ${data.finished ? 'fa-check' : 'fa-xmark'}`;
+
+    // Atualiza dataset equivalente no botão de publicar (mesma linha)
+    const row        = btn.closest('tr') || btn.parentElement;
+    const publishBtn = row.querySelector('.toggle-publish-btn');
+    if (publishBtn) publishBtn.dataset.finished = data.finished;
+
+    updateButtonsVisibility(row);
+  })
+  .catch(() => alert("<%= j t("app.events.finish_error") %>"));
+}
+
+/* ---------- Wiring ao carregar cada página Turbo ---------- */
+document.addEventListener('turbo:load', () => {
+  /* Liga os cliques */
+  document.querySelectorAll('.toggle-publish-btn').forEach(btn => {
+    btn.addEventListener('click', () => handleTogglePublish(btn));
+  });
+
+  document.querySelectorAll('.toggle-finished-btn').forEach(btn => {
+    btn.addEventListener('click', () => handleToggleFinish(btn));
+  });
+
+  /* Ajusta visibilidade inicial para todos os registros */
+  document.querySelectorAll('tr').forEach(updateButtonsVisibility);
+});
+</script>

@@ -1,0 +1,25 @@
+pt-BR:
+  app:
+    navigation:
+      administration: "Administração"
+      curriculum_item_types: "Tipos de item do currículo"
+  admin:
+    curriculum_item_types:
+      eyebrow: "Administração do portal"
+      title: "Tipos de item do currículo"
+      description: "Defina os tipos disponíveis para os usuários organizarem seus currículos. Tipos desativados não aparecem em novos cadastros."
+      new: "Novo tipo"
+      edit: "Editar tipo"
+      name: "Nome"
+      code: "Código interno"
+      position: "Ordem"
+      status: "Situação"
+      active_hint: "Disponível para novos itens de currículo"
+      system: "Padrão do sistema"
+      toggle: "Ativar ou desativar"
+      confirm_destroy: "Excluir este tipo?"
+      empty: "Nenhum tipo cadastrado."
+      created: "Tipo de item criado com sucesso."
+      updated: "Tipo de item atualizado com sucesso."
+      destroyed: "Tipo de item excluído com sucesso."
+      in_use: "Este tipo já está em uso e não pode ser excluído. Desative-o para impedir novos cadastros."

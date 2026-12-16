@@ -1,0 +1,26 @@
+<%# Shell shared by the account screens (sign-in style): brand panel, card with icon, title and subtitle. %>
+<%# locals: title:, subtitle:, icon: %>
+<% content_for :title, title %>
+<div class="auth-page">
+  <%= render "devise/shared/auth_brand" %>
+
+  <section class="auth-panel">
+    <div class="auth-card">
+      <%= link_to hub_home_path, class: "auth-mobile-logo" do %><img src="/img/speckhub_icon.svg" alt=""><span>Speck Hub</span><% end %>
+      <span class="auth-card-icon" aria-hidden="true"><i class="fas <%= icon %>"></i></span>
+      <h1><%= title %></h1>
+      <p class="auth-subtitle"><%= subtitle %></p>
+
+      <% if flash[:alert] %>
+        <div class="alert alert-danger" role="alert"><%= flash[:alert] %></div>
+      <% elsif flash[:notice] %>
+        <div class="alert alert-success" role="status"><%= flash[:notice] %></div>
+      <% end %>
+      <%= render "devise/shared/error_messages", resource: resource %>
+
+      <%= yield %>
+
+      <%= render "devise/shared/links" %>
+    </div>
+  </section>
+</div>

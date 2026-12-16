@@ -1,0 +1,37 @@
+<% require "cloud_storage" %>
+test:
+  service: Disk
+  root: <%= Rails.root.join("tmp/storage") %>
+
+local:
+  service: Disk
+  root: <%= Rails.root.join("storage") %>
+
+# Use bin/rails credentials:edit to set the AWS secrets (as aws:access_key_id|secret_access_key)
+# amazon:
+#   service: S3
+#   access_key_id: <%= Rails.application.credentials.dig(:aws, :access_key_id) %>
+#   secret_access_key: <%= Rails.application.credentials.dig(:aws, :secret_access_key) %>
+#   region: us-east-1
+#   bucket: your_own_bucket-<%= Rails.env %>
+
+# Google Cloud Storage, files under the app's own folder of the bucket.
+# Settings come from lib/cloud_storage.rb (GCS_KEYFILE, GCS_PROJECT, GCS_BUCKET, GCS_PREFIX).
+google:
+  service: PrefixedGCS
+  project: <%= CloudStorage.project || "missing-GCS_PROJECT" %>
+  credentials: <%= CloudStorage.keyfile || "missing-GCS_KEYFILE" %>
+  bucket: <%= CloudStorage.bucket || "missing-GCS_BUCKET" %>
+  prefix: <%= CloudStorage.prefix %>
+
+# Use bin/rails credentials:edit to set the Azure Storage secret (as azure_storage:storage_access_key)
+# microsoft:
+#   service: AzureStorage
+#   storage_account_name: your_account_name
+#   storage_access_key: <%= Rails.application.credentials.dig(:azure_storage, :storage_access_key) %>
+#   container: your_container_name-<%= Rails.env %>
+
+# mirror:
+#   service: Mirror
+#   primary: local
+#   mirrors: [ amazon, google, microsoft ]

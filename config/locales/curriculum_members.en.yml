@@ -1,0 +1,18 @@
+en:
+  activerecord:
+    models:
+      curriculum_item_member:
+        one: "Member"
+        other: "Members"
+    attributes:
+      curriculum_item:
+        curriculum_item_members: "Members"
+        document_note: "Note about the certificate"
+      curriculum_item/curriculum_item_members:
+        name: "Member name"
+        role: "Member role"
+        company: "Member institution"
+      curriculum_item_member:
+        name: "Name"
+        role: "Role"
+        company: "Institution"

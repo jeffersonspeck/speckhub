@@ -1,0 +1,60 @@
+<%# locals: section: %>
+<% visible = 5 %>
+<% mixed_types = section[:curriculum_groups].size + (section[:research].any? ? 1 : 0) > 1 %>
+<% rows = section[:research].map { |project| [:research, project] } + section[:curriculum].map { |item| [:curriculum, item] } %>
+<% publications = section[:research].any? && section[:curriculum].none? %>
+<ul class="public-profile-list">
+  <% rows.each_with_index do |(kind, record), index| %>
+    <li <%= tag.attributes(class: "public-profile-row", hidden: index >= visible, data: { curriculum_item_id: (record.id if kind == :curriculum), research_project_id: (record.id if kind == :research), public_profile_extra: (true if index >= visible) }) %>>
+      <% if kind == :research %>
+        <% project = record %>
+        <% url = @profile.public? ? public_profile_research_path(@profile.slug, project) : research_project_path(project) %>
+        <% venue = project.journal.presence || project.event_name.presence %>
+        <% institution = project.research_institutions.min_by(&:position)&.company&.name %>
+        <% institution = nil if institution && venue && institution.casecmp?(venue) %>
+        <% language = public_profile_language(project.title) %>
+        <div class="public-profile-row-body">
+          <div class="public-profile-tags">
+            <% if project.published? %><span class="public-profile-tag is-published"><%= t("journey.research.statuses.published") %></span><% elsif mixed_types %><span class="public-profile-tag"><%= t("journey.research.statuses.#{project.status}") %></span><% end %>
+            <% if language %><span class="public-profile-tag is-language" title="<%= t("journey.public_profile.language.#{language.downcase}") %>"><%= language %></span><% end %>
+            <% if venue %><span class="public-profile-tag-text" data-research-venue title="<%= t("journey.public_profile.venue") %>"><i class="fas fa-book-open me-1" aria-hidden="true"></i><span class="visually-hidden"><%= t("journey.public_profile.venue") %>: </span><%= venue %></span><% end %>
+            <% if institution %><span class="public-profile-tag-text"><i class="fas fa-building-columns me-1" aria-hidden="true"></i><%= institution %></span><% end %>
+          </div>
+          <h3><%= project.title %></h3>
+          <% authors = public_profile_authors(project, @user) %>
+          <% if authors %><p class="public-profile-row-authors" data-research-authors><span class="visually-hidden"><%= t("journey.public_profile.authors") %>: </span><%= authors %></p><% end %>
+        </div>
+        <div class="public-profile-row-actions">
+          <%= link_to url, class: "public-profile-read" do %><%= t("journey.public_profile.read") %> <i class="fas fa-arrow-up-right-from-square public-profile-ext" aria-hidden="true"></i><% end %>
+          <button type="button" class="public-profile-copy" data-action="public-profile#copyLink" data-url="<%= url %>" aria-label="<%= t("journey.public_profile.copy_link", title: project.title) %>" title="<%= t("journey.public_profile.copy_link_short") %>"><i class="fas fa-link" aria-hidden="true"></i></button>
+        </div>
+      <% else %>
+        <% item = record %>
+        <% proof = public_profile_proof_url(item) %>
+        <% period = public_profile_period(item) %>
+        <% institution = item.company&.name || item.issuer.presence %>
+        <div class="public-profile-row-body">
+          <div class="public-profile-tags">
+            <% if mixed_types %><span class="public-profile-tag"><%= item.curriculum_item_type.name %></span><% end %>
+            <% if period %><span class="public-profile-tag is-language"><%= period %></span><% end %>
+            <% if institution %><span class="public-profile-tag-text"><%= institution %></span><% end %>
+          </div>
+          <h3><%= item.title %></h3>
+          <% if item.curriculum_item_members.any? %>
+            <p class="public-profile-row-note"><%= safe_join(item.curriculum_item_members.sort_by { |member| [member.position, member.id] }.map { |member| [member.name, member.role.presence, member.company&.name].compact.join(" · ") }, "; ") %></p>
+          <% end %>
+          <% if item.hidden_document_note %><p class="public-profile-row-note" data-certificate-note><i class="fas fa-lock me-1" aria-hidden="true"></i><%= item.hidden_document_note %></p><% end %>
+        </div>
+        <% if proof %>
+          <div class="public-profile-row-actions">
+            <%= link_to proof, target: "_blank", rel: "noopener noreferrer", class: "public-profile-read", data: { (item.public_document? ? :public_certificate : :credential) => true } do %><%= t(item.public_document? ? "journey.curriculum.document_privacy.view_certificate" : "journey.curriculum.open_credential") %> <i class="fas fa-arrow-up-right-from-square public-profile-ext" aria-hidden="true"></i><% end %>
+            <button type="button" class="public-profile-copy" data-action="public-profile#copyLink" data-url="<%= proof %>" aria-label="<%= t("journey.public_profile.copy_link", title: item.title) %>" title="<%= t("journey.public_profile.copy_link_short") %>"><i class="fas fa-link" aria-hidden="true"></i></button>
+          </div>
+        <% end %>
+      <% end %>
+    </li>
+  <% end %>
+</ul>
+<% if rows.size > visible %>
+  <button type="button" class="public-profile-show-all" data-action="public-profile#showAll"><%= t(publications ? "journey.public_profile.show_all_publications" : "journey.public_profile.show_all_items", count: rows.size) %></button>
+<% end %>

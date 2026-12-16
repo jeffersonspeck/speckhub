@@ -1,0 +1,88 @@
+<div class="container-fluid">
+
+  <div class="shadow-sm p-3 mb-4 bg-white rounded">
+    <% if flash.any? %>
+      <% flash.each do |type, message| %>
+        <div class="alert <%= alert_class_for(type) %> alert-dismissible fade show" role="alert">
+          <%= message %>
+          <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+      <% end %>
+    <% end %>
+
+    <div class="mt-3 mb-4 d-flex justify-content-between align-items-center flex-wrap gap-2">
+      <%= form_with(url: users_path, method: :get, local: true, class: "d-flex") do |form| %>
+        <%= form.text_field :q, value: params[:q], placeholder: t("app.users.search_placeholder"), class: "form-control me-2", autofocus: true %>
+        <%= form.submit t("app.common.search"), class: "btn btn-outline-primary" %>
+      <% end %>
+      <%= render "shared/help_icon", key: "users" %>
+      <%= render "shared/export_pdf_button" %>
+    </div>
+
+    <div class="row">
+      <% @users.each do |user| %>
+        <div class="col-md-4 mb-4">
+          <div class="card shadow-sm h-100">
+            <div class="card-body">
+              <div class="d-flex justify-content-between align-items-start gap-2">
+                <h5 class="card-title"><%= user.name || user.id %></h5>
+                <span class="badge <%= user.active? ? 'text-bg-success' : 'text-bg-secondary' %>"><%= user.active? ? t("app.users.active") : t("app.users.inactive") %></span>
+              </div>
+
+              <p class="card-text">
+                <strong><%= User.human_attribute_name(:role) %>:</strong> <%= t("roles.#{user.role}") %><br>
+                <strong><%= User.human_attribute_name(:email) %>:</strong> <%= user.email %><br>
+                <strong><%= User.human_attribute_name(:current_sign_in_at) %>:</strong> <%= user.current_sign_in_at ? l(user.current_sign_in_at, format: :default) : "-" %><br>
+                <strong><%= User.human_attribute_name(:last_sign_in_at) %>:</strong> <%= user.last_sign_in_at ? l(user.last_sign_in_at, format: :default) : "-" %><br>
+                <strong><%= User.human_attribute_name(:current_sign_in_ip) %>:</strong> <%= user.current_sign_in_ip || "-" %>
+              </p>
+
+              <div class="card-footer bg-transparent text-end">
+                <%= link_to user, title: t("actions.show"), class: "btn btn-primary btn-sm" do %>
+                  <i class="fas fa-eye"></i>
+                <% end if can?(:read, user) %>
+                <%= link_to edit_user_path(user), title: t("actions.edit"), class: "btn btn-warning btn-sm" do %>
+                  <i class="fas fa-pen"></i>
+                <% end if can?(:update, user) %>
+                <%= link_to user_path(user), class: "btn btn-danger btn-sm",
+                    data: { turbo_method: :delete, turbo_confirm: t("actions.confirm_destroy") }, title: t("actions.destroy"), id: "destroy_#{user.id}" do %>
+                  <i class="fas fa-trash-alt"></i>
+                <% end if can?(:update, user) %>
+
+                <% if can?(:toggle_active, user) %>
+                  <%= button_to toggle_active_user_path(user), method: :patch,
+                      class: "btn btn-sm #{user.active? ? 'btn-outline-danger' : 'btn-outline-success'} d-inline-block",
+                      form: { class: "d-inline-block" },
+                      data: { turbo_confirm: user.active? ? t("app.users.deactivate_confirm") : t("app.users.reactivate_confirm") },
+                      title: user.active? ? t("app.users.deactivate") : t("app.users.activate") do %>
+                    <i class="fas <%= user.active? ? 'fa-user-slash' : 'fa-user-check' %>"></i>
+                  <% end %>
+                <% end %>
+
+                <% if can?(:update, user) && user.locked_at.nil? %>
+                  <%= link_to lock_unlock_user_path(user), class: "btn btn-danger btn-sm",
+                      data: { turbo_method: :put, turbo_confirm: t(:lock_user) },
+                      title: t(:lock_user), id: "lock_user_#{user.id}" do %>
+                    <i class="fas fa-ban"></i>
+                  <% end %>
+                <% end %>
+                <% if can?(:update, user) && !user.locked_at.nil? %>
+                  <%= link_to lock_unlock_user_path(user), class: "btn btn-success btn-sm",
+                      data: { turbo_method: :put, turbo_confirm: t(:unlock_user, locked_at: l(user.locked_at || Date.today)) },
+                      title: t(:unlock_user, locked_at: l(user.locked_at || Date.today)),
+                      id: "unlock_user_#{user.id}" do %>
+                    <i class="fas fa-square-check"></i>
+                  <% end %>
+                <% end %>
+              </div>
+            </div>
+          </div>
+        </div>
+      <% end %>
+    </div>
+
+    <div class="d-flex justify-content-center">
+      <%= paginate @users %>
+    </div>
+  </div>
+</div>

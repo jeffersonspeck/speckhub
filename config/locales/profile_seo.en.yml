@@ -1,0 +1,29 @@
+en:
+  app:
+    navigation:
+      my_profile: "My profile"
+      profile_seo: "Profile SEO"
+  journey:
+    public_profile:
+      preview_notice: "This is your profile preview. Only data marked as public is shown here."
+      configure_notice: "Configure your profile to define its public address and privacy options."
+      configure: "Configure profile"
+  admin:
+    profile_seo:
+      eyebrow: "Portal administration"
+      title: "Profile SEO and indexing"
+      description: "Configure public profile metadata and how profiles appear on Google and social networks."
+      google: "Google Index"
+      site_name: "Portal name"
+      verification: "Google verification code"
+      verification_hint: "Paste only the content attribute value provided by Google Search Console."
+      title_template: "Title template"
+      description_template: "Description template"
+      tokens: "Available fields"
+      keywords: "Default keywords"
+      image_url: "Default social image URL"
+      image_hint: "Absolute image URL used in Open Graph shares."
+      allow_indexing: "Allow indexing of public profiles"
+      allow_indexing_hint: "Includes published profiles in the sitemap and allows /p/ in robots.txt."
+      open_sitemap: "Open sitemap"
+      updated: "SEO settings updated successfully."

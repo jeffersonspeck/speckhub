@@ -1,0 +1,9 @@
+<aside class="signup-bubble" data-controller="signup-bubble" aria-label="<%= t("signup_bubble.title") %>" hidden>
+  <span class="signup-bubble-icon" aria-hidden="true"><i class="fas fa-user-plus"></i></span>
+  <div class="signup-bubble-text">
+    <strong><%= t("signup_bubble.title") %></strong>
+    <span><%= t("signup_bubble.text") %></span>
+  </div>
+  <%= link_to t("signup_bubble.action"), new_user_registration_path, class: "signup-bubble-action" %>
+  <button type="button" class="signup-bubble-close" data-action="signup-bubble#dismiss" aria-label="<%= t("signup_bubble.close") %>"><i class="fas fa-xmark" aria-hidden="true"></i></button>
+</aside>

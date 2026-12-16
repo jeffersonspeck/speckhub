@@ -1,0 +1,29 @@
+<%= form_with model: contributor_role do |form| %>
+  <% if contributor_role.errors.any? %>
+    <div class="alert alert-danger">
+      <ul class="mb-0"><% contributor_role.errors.full_messages.each do |message| %><li><%= message %></li><% end %></ul>
+    </div>
+  <% end %>
+
+  <div class="row g-4">
+    <div class="col-md-8">
+      <%= form.label :name, t("admin.contributor_roles.name"), class: "form-label" %>
+      <%= form.text_field :name, class: "form-control", required: true, autofocus: true %>
+    </div>
+    <div class="col-md-4">
+      <%= form.label :position, t("admin.contributor_roles.position"), class: "form-label" %>
+      <%= form.number_field :position, min: 0, class: "form-control", required: true %>
+    </div>
+    <div class="col-12">
+      <div class="form-check form-switch">
+        <%= form.check_box :active, class: "form-check-input" %>
+        <%= form.label :active, t("admin.contributor_roles.active_hint"), class: "form-check-label" %>
+      </div>
+    </div>
+  </div>
+
+  <div class="d-flex justify-content-end gap-2 mt-4">
+    <%= link_to t("app.common.cancel"), contributor_roles_path, class: "btn btn-light border" %>
+    <%= form.submit t("app.common.save"), class: "btn btn-primary" %>
+  </div>
+<% end %>

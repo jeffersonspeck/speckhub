@@ -1,0 +1,153 @@
+<% content_for :title, t("app.profile.title") %>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.8/css/intlTelInput.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/cropperjs@1.5.12/dist/cropper.min.css">
+
+<div class="page-heading"><div class="page-heading-copy"><span class="page-eyebrow"><%= t("app.profile.eyebrow") %></span><h1><%= t("app.profile.title") %></h1><p><%= t("app.profile.subtitle") %></p></div></div>
+
+<%= form_for(resource, as: resource_name, url: registration_path(resource_name)) do |f| %>
+  <% if resource.errors.any? %>
+    <div class="alert alert-danger"><%= resource.errors.full_messages.to_sentence %></div>
+  <% end %>
+
+  <div class="journey-panel mb-4">
+    <div class="journey-panel-header"><div><span><%= t("app.profile.eyebrow") %></span><h2><%= t("app.profile.sections.photo") %></h2></div></div>
+    <div class="p-4 p-lg-5 d-flex align-items-center gap-4 flex-wrap">
+      <% if f.object.photo? %><img src="<%= f.object.photo %>" id="current-photo-preview" class="rounded-circle" style="width:96px;height:96px;object-fit:cover;"><% end %>
+      <div class="flex-grow-1">
+        <div class="input-group" style="max-width:420px;">
+          <input type="text" class="form-control" id="file-name" placeholder="<%= t("app.profile.no_file") %>" readonly>
+          <label class="btn btn-outline-primary mb-0">
+            <%= t("app.profile.select_file") %>
+            <%= f.file_field :photo, id: "photo_input", accept: "image/*", class: "d-none" %>
+          </label>
+        </div>
+        <div id="cropper-container" class="mt-3" style="display:none;">
+          <img id="image-preview" src="#" style="max-width:280px; display:block;">
+          <button type="button" id="save-cropped-image" class="btn btn-sm btn-primary mt-2"><%= t("app.common.save_apply") %></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="journey-panel mb-4">
+    <div class="journey-panel-header"><div><span><%= t("app.profile.eyebrow") %></span><h2><%= t("app.profile.sections.personal_data") %></h2></div></div>
+    <div class="p-4 p-lg-5 row g-4">
+      <div class="col-md-6"><%= f.label :name, t("app.profile.fields.name"), class: "form-label" %><%= f.text_field :name, autofocus: true, class: "form-control", placeholder: t("app.auth.name_placeholder"), autocomplete: "off", required: true %></div>
+      <div class="col-md-6"><%= f.label :email, t("app.profile.fields.email"), class: "form-label" %><%= f.email_field :email, class: "form-control", placeholder: t("app.auth.email_placeholder"), autocomplete: "off", required: true %></div>
+      <div class="col-md-6"><%= f.label :document, t("app.profile.fields.document"), class: "form-label" %><%= f.text_field :document, class: "form-control", required: true %></div>
+      <div class="col-md-6"><%= f.label :document_type, t("app.profile.fields.document_type"), class: "form-label" %><%= f.select :document_type, User.document_types.keys.map { |d| [d.titleize, d] }, { prompt: t("app.auth.select_document") }, class: "form-select", required: true %></div>
+    </div>
+  </div>
+
+  <div class="journey-panel mb-4">
+    <div class="journey-panel-header"><div><span><%= t("app.profile.eyebrow") %></span><h2><%= t("app.profile.sections.address") %></h2></div></div>
+    <div class="p-4 p-lg-5 row g-4">
+      <div class="col-md-4"><%= f.label :zip_code, t("app.profile.fields.zip_code"), class: "form-label" %><%= f.text_field :zip_code, class: "form-control", placeholder: t("app.auth.zip_placeholder"), id: "zip_code", autocomplete: "off", required: true %></div>
+      <div class="col-md-8"><%= f.label :address, t("app.profile.fields.address"), class: "form-label" %><%= f.text_field :address, class: "form-control", placeholder: t("app.auth.street_placeholder"), id: "address", autocomplete: "off", required: true %></div>
+      <div class="col-md-4"><%= f.label :address_number, t("app.profile.fields.address_number"), class: "form-label" %><%= f.text_field :address_number, class: "form-control", placeholder: t("app.auth.number_placeholder"), id: "address_number", autocomplete: "off", required: true %></div>
+      <div class="col-md-8"><%= f.label :address_obs, t("app.profile.fields.address_obs"), class: "form-label" %><%= f.text_field :address_obs, class: "form-control", placeholder: t("app.auth.complement_placeholder"), id: "address_obs", autocomplete: "off" %></div>
+      <div class="col-md-4"><%= f.label :city, t("app.profile.fields.city"), class: "form-label" %><%= f.text_field :city, class: "form-control", id: "city", autocomplete: "off", readonly: true, required: true %></div>
+      <div class="col-md-4"><%= f.label :neighborhood, t("app.profile.fields.neighborhood"), class: "form-label" %><%= f.text_field :neighborhood, class: "form-control", id: "neighborhood", required: true %></div>
+      <div class="col-md-4"><%= f.label :province, t("app.profile.fields.province"), class: "form-label" %><%= f.text_field :province, class: "form-control", id: "province", autocomplete: "off", readonly: true, required: true %></div>
+      <div class="col-md-6"><%= f.label :country, t("app.profile.fields.country"), class: "form-label" %><%= f.text_field :country, class: "form-control", value: t("app.auth.default_country"), readonly: true, autocomplete: "off", required: true %></div>
+      <div class="col-md-6"><%= f.label :phone, t("app.profile.fields.phone"), class: "form-label" %><%= f.telephone_field :phone, class: "form-control", placeholder: t("app.auth.phone_placeholder"), autocomplete: "off", id: "phone", required: true %></div>
+      <%= f.hidden_field :city_code, id: "city_code" %>
+    </div>
+  </div>
+
+  <div class="journey-panel mb-4">
+    <div class="journey-panel-header"><div><span><%= t("app.profile.eyebrow") %></span><h2><%= t("app.profile.sections.preferences") %></h2></div></div>
+    <div class="p-4 p-lg-5 d-flex flex-column gap-3">
+      <label class="journey-switch"><%= f.check_box :receive_news, class: "form-check-input" %><span><strong><%= t("app.auth.receive_news") %></strong></span></label>
+      <label class="journey-switch"><%= f.check_box :receive_course_alerts, class: "form-check-input" %><span><strong><%= t("app.auth.receive_course_alerts") %></strong></span></label>
+    </div>
+  </div>
+
+  <div class="journey-panel mb-4">
+    <div class="journey-panel-header"><div><span><%= t("app.profile.eyebrow") %></span><h2><%= t("app.profile.sections.security") %></h2></div></div>
+    <div class="p-4 p-lg-5 row g-4">
+      <div class="col-md-6"><%= f.label :password, t("app.profile.new_password_optional"), class: "form-label" %><%= f.password_field :password, autocomplete: "new-password", class: "form-control", placeholder: t("app.profile.new_password_placeholder") %></div>
+      <div class="col-md-6"><%= f.label :password_confirmation, t("app.profile.confirm_password_optional"), class: "form-label" %><%= f.password_field :password_confirmation, autocomplete: "new-password", class: "form-control", placeholder: t("app.auth.password_confirmation_placeholder") %></div>
+      <div class="col-md-6"><%= f.label :current_password, t("app.profile.current_password"), class: "form-label" %><%= f.password_field :current_password, autocomplete: "current-password", class: "form-control", placeholder: t("app.profile.current_password_placeholder"), required: true %><div class="form-text"><%= t("app.profile.current_password_hint") %></div></div>
+    </div>
+  </div>
+
+  <div class="d-flex flex-column align-items-end gap-2"><%= invisible_recaptcha_tags text: t("app.profile.update"), class: "btn btn-primary" %><%= render "devise/shared/recaptcha_notice" %></div>
+<% end %>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.8/js/intlTelInput.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/cropperjs@1.5.12/dist/cropper.min.js"></script>
+<script>
+  document.addEventListener("turbo:load", function() {
+    var phoneInput = document.querySelector("#phone");
+    var iti = window.intlTelInput(phoneInput, {
+      initialCountry: "auto",
+      geoIpLookup: function(callback) {
+        fetch("https://ipinfo.io?token=<%= ENV["IPINFO_TOKEN"] %>")
+          .then(response => response.json())
+          .then(data => callback(data.country))
+          .catch(() => callback("br"));
+      },
+      utilsScript: "https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.8/js/utils.js"
+    });
+  });
+</script>
+<script>
+  document.addEventListener("turbo:load", function() {
+    var zipInput = document.getElementById("zip_code");
+    if (!zipInput) return;
+    zipInput.addEventListener("blur", function() {
+      var cep = this.value.replace(/\D/g, '');
+      if (cep.length == 8) {
+        fetch("https://viacep.com.br/ws/" + cep + "/json/")
+          .then(response => response.json())
+          .then(data => {
+            if (!data.erro) {
+              document.getElementById("address").value = data.logradouro;
+              document.getElementById("city").value = data.localidade;
+              document.getElementById("province").value = data.uf;
+              document.getElementById("city_code").value = data.ibge;
+              document.getElementById("neighborhood").value = data.bairro;
+            }
+          })
+          .catch(error => console.error("Erro ao buscar CEP:", error));
+      }
+    });
+  });
+</script>
+<script>
+  document.addEventListener("turbo:load", function() {
+    const photoInput = document.getElementById("photo_input");
+    const fileName = document.getElementById("file-name");
+    const cropperContainer = document.getElementById("cropper-container");
+    const imagePreview = document.getElementById("image-preview");
+    if (!photoInput) return;
+    let cropper;
+
+    photoInput.addEventListener("change", function(event) {
+      const file = event.target.files[0];
+      if (fileName) fileName.value = file ? file.name : "<%= j t("app.profile.no_file") %>";
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        imagePreview.src = e.target.result;
+        cropperContainer.style.display = "block";
+        if (cropper) cropper.destroy();
+        cropper = new Cropper(imagePreview, { aspectRatio: 1, viewMode: 2, dragMode: "move", minContainerWidth: 200, minContainerHeight: 200 });
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById("save-cropped-image").addEventListener("click", function() {
+      cropper.getCroppedCanvas().toBlob(function(blob) {
+        const croppedFile = new File([blob], "photo.jpg", { type: "image/jpeg" });
+        const dataTransfer = new DataTransfer();
+        dataTransfer.items.add(croppedFile);
+        photoInput.files = dataTransfer.files;
+        if (fileName) fileName.value = croppedFile.name;
+        cropperContainer.style.display = "none";
+      }, "image/jpeg");
+    });
+  });
+</script>

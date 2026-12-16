@@ -1,0 +1,36 @@
+en:
+  app:
+    navigation:
+      research_project_types: "Project types"
+  admin:
+    research_project_types:
+      eyebrow: "Platform settings"
+      title: "Project types"
+      description: "Define the categories available for organizing user projects."
+      new: "New project type"
+      edit: "Edit project type"
+      name: "Name"
+      code: "Code"
+      position: "Order"
+      status: "Status"
+      system: "Default"
+      active_hint: "Make this type available for new projects"
+      toggle: "Activate or deactivate"
+      confirm_destroy: "Delete this project type?"
+      empty: "No project types registered."
+      created: "Project type created."
+      updated: "Project type updated."
+      destroyed: "Project type deleted."
+      in_use: "This type is a default or is in use and cannot be deleted."
+  activerecord:
+    models:
+      research_project_type: "Project type"
+    attributes:
+      research_project_type:
+        name: "Name"
+        code: "Code"
+        position: "Order"
+        active: "Active"
+      research_portfolio:
+        research_project_type: "Project type"
+        research_project_type_id: "Project type"

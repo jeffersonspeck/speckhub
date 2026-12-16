@@ -1,0 +1,16 @@
+<section class="border rounded p-3 mt-4" data-controller="nested-form">
+  <div class="d-flex justify-content-between align-items-start gap-3 mb-3">
+    <div><h2 class="h5 mb-1"><%= t("research_collaboration.title") %></h2><p class="text-muted mb-0"><%= t("research_collaboration.hint") %></p></div>
+    <button type="button" class="btn btn-sm btn-outline-primary" data-action="nested-form#add"><i class="fas fa-user-plus me-1"></i><%= t("research_collaboration.add") %></button>
+  </div>
+  <div data-nested-form-target="container">
+    <%= form.fields_for :research_contributors, form.object.research_contributors.ordered do |contributor_fields| %>
+      <%= render "shared/research_contributor_fields", contributor_fields: contributor_fields %>
+    <% end %>
+  </div>
+  <template data-nested-form-target="template">
+    <%= form.fields_for :research_contributors, ResearchContributor.new, child_index: "NEW_RECORD" do |contributor_fields| %>
+      <%= render "shared/research_contributor_fields", contributor_fields: contributor_fields %>
+    <% end %>
+  </template>
+</section>

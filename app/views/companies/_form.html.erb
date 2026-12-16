@@ -1,0 +1,148 @@
+<div class="container-fluid">
+  <div class="shadow-sm p-4 mb-4 bg-white rounded">
+    <%= form_with(model: company) do |form| %>
+
+      <% if company.errors.any? %>
+        <div id="error_explanation" class="alert alert-danger">
+          <h2><%= t('errors.template.header', count: company.errors.count, model: @Company) %></h2>
+          <p><%= t('errors.template.body') %></p>
+          <ul>
+            <% company.errors.full_messages.each do |message| %>
+              <li><%= message %></li>
+            <% end %>
+          </ul>
+        </div>
+      <% end %>
+
+      <div class="form-group mb-3">
+        <%= form.label :name, class: "form-label" %>
+        <%= form.text_field :name, class: "form-control", required: true, placeholder: t("app.companies.form.name_placeholder") %>
+      </div>
+
+      <div class="form-group mb-3">
+        <%= form.label :document %>
+        <%= form.text_field :document, class: "form-control", required: true, placeholder: t("app.companies.form.document_placeholder") %>
+      </div>
+
+      <div class="form-group mb-3">
+        <%= form.label :document_type %>
+        <%= form.select :document_type, Company.document_types.keys.map { |d| [d.titleize, d] }, { prompt: t("app.auth.select_document") }, class: "form-control", required: true %>
+      </div>
+      <hr>
+      <div class="form-group mb-3">
+        <%= form.label :logo, t("app.companies.form.logo") %>
+        <%= form.file_field :logo %>
+      </div>
+
+      <% if company.logo.present? %>
+        <div class="preview">
+          <p><%= t("app.companies.form.current_logo") %>:</p>
+          <%= image_tag company.logo.url, width: 150 if company.logo? %>
+        </div>
+      <% end %>
+
+      <div class="form-group mb-3">
+        <%= form.label :email, class: "form-label" %>
+        <%= form.email_field :email, class: "form-control", required: true, placeholder: t("app.auth.email_placeholder") %>
+      </div>
+
+      <div class="form-group mb-3">
+        <%= form.label :phone %><br>
+        <%= form.telephone_field :phone, class: "form-control", placeholder: t("app.events.form.phone_placeholder"), autocomplete: "off", id: "phone", required: true %>
+      </div>
+
+      <div class="form-group mb-3">
+        <%= form.label :zip_code, class: "form-label" %>
+        <%= form.text_field :zip_code, class: "form-control", id: "zip_code", required: true, placeholder: t("app.events.form.zip_placeholder") %>
+      </div>
+
+      <div class="form-group mb-3">
+        <%= form.label :address, class: "form-label" %>
+        <%= form.text_field :address, class: "form-control", id: "address", required: true, placeholder: t("app.companies.form.address_placeholder") %>
+      </div>
+
+      <div class="form-group mb-3">
+        <%= form.label :address_number, class: "form-label" %>
+        <%= form.text_field :address_number, class: "form-control", id: "address_number", required: true, placeholder: t("app.companies.form.number_placeholder") %>
+      </div>
+
+      <div class="form-group mb-3">
+        <%= form.label :address_obs, class: "form-label" %>
+        <%= form.text_field :address_obs, class: "form-control", id: "address_obs", placeholder: t("app.events.form.complement_placeholder") %>
+      </div>
+
+      <div class="form-group mb-3">
+        <%= form.label :neighborhood, class: "form-label" %>
+        <%= form.text_field :neighborhood, class: "form-control", id: "neighborhood", required: true, placeholder: t("app.companies.form.neighborhood_placeholder") %>
+      </div>
+
+      <div class="form-group mb-3">
+        <%= form.label :city, class: "form-label" %>
+        <%= form.text_field :city, class: "form-control", id: "city", required: true, readonly: true, placeholder: t("activerecord.attributes.company.city") %>
+      </div>
+
+      <div class="form-group mb-3">
+        <%= form.label :province, class: "form-label" %>
+        <%= form.text_field :province, class: "form-control", id: "province", required: true, readonly: true, placeholder: t("activerecord.attributes.company.province") %>
+      </div>
+
+      <div class="form-group mb-3">
+        <%= form.label :country, class: "form-label" %>
+        <%= form.text_field :country, class: "form-control", value: t("app.auth.default_country"), readonly: true, required: true, placeholder: t("activerecord.attributes.company.country") %>
+      </div>
+
+      <div class="form-group mb-3">
+        <%= form.label :website, class: "form-label" %>
+        <%= form.text_field :website, class: "form-control", placeholder: t("app.companies.form.website_placeholder") %>
+      </div>
+      <%= form.hidden_field :city_code, id: "city_code" %>
+      <%= form.hidden_field :created_by, value: current_user.id %>
+      <div class="form-check form-switch mb-3">
+        <%= form.check_box :show_members, class: "form-check-input" %>
+        <%= form.label :show_members, t("app.companies.form.show_members"), class: "form-check-label" %>
+        <div class="form-text"><%= t("app.companies.form.show_members_hint") %></div>
+      </div>
+
+
+      <div class="form-group mb-3">
+        <%= form.submit class: 'btn btn-primary' %>
+      </div>
+    <% end %>
+  </div>
+</div>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.8/css/intlTelInput.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.8/js/intlTelInput.min.js"></script>
+<script>
+  document.addEventListener("turbo:load", function() {
+    var phoneInput = document.querySelector("#phone");
+    var iti = window.intlTelInput(phoneInput, {
+      initialCountry: "auto",
+      geoIpLookup: function(callback) {
+        fetch("https://ipinfo.io?token=<%= ENV["IPINFO_TOKEN"] %>")
+          .then(response => response.json())
+          .then(data => callback(data.country))
+          .catch(() => callback("br"));
+      },
+      utilsScript: "https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.8/js/utils.js"
+    });
+  });
+</script>
+<script>
+  document.getElementById("zip_code").addEventListener("blur", function() {
+    var cep = this.value.replace(/\D/g, '');
+    if (cep.length == 8) {
+      fetch("https://viacep.com.br/ws/" + cep + "/json/")
+        .then(response => response.json())
+        .then(data => {
+          if (!data.erro) {
+            document.getElementById("address").value = data.logradouro;
+            document.getElementById("city").value = data.localidade;
+            document.getElementById("province").value = data.uf;
+            document.getElementById("city_code").value = data.ibge;
+            document.getElementById("neighborhood").value = data.bairro;
+          }
+        })
+        .catch(error => console.error("Erro ao buscar CEP:", error));
+    }
+  });
+</script>

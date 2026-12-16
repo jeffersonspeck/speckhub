@@ -1,0 +1,10 @@
+<footer class="site-footer">
+  <div class="site-footer-inner">
+    <%= link_to home_path, class: "site-footer-home", title: t("app.footer.home"), aria: { label: t("app.footer.home") } do %>
+      <i class="fas fa-house"></i>
+    <% end %>
+    <p class="site-footer-credit">
+      <%= t("app.footer.credit_html", author: "Jefferson Rodrigo Speck") %>
+    </p>
+  </div>
+</footer>

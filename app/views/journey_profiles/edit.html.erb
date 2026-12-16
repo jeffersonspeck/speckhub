@@ -1,0 +1,19 @@
+<% content_for :title, t("journey.profile.title") %>
+<div class="page-heading"><div class="page-heading-copy"><span class="page-eyebrow"><%= t("journey.profile.eyebrow") %></span><h1><%= t("journey.profile.title") %></h1><p><%= t("journey.profile.subtitle") %></p></div></div>
+
+<div class="journey-panel"><div class="p-4 p-lg-5"><%= form_with model: @profile, url: journey_profile_path, method: :patch do |form| %>
+  <% if @profile.errors.any? %><div class="alert alert-danger"><%= @profile.errors.full_messages.to_sentence %></div><% end %>
+  <div class="row g-4">
+    <div class="col-md-6"><%= form.label :slug, t("journey.profile.slug"), class: "form-label" %><div class="input-group"><span class="input-group-text">/p/</span><%= form.text_field :slug, class: "form-control", required: true %></div><div class="form-text"><%= t("journey.profile.slug_hint") %></div></div>
+    <div class="col-md-6"><%= form.label :headline, t("journey.profile.headline"), class: "form-label" %><%= form.text_field :headline, class: "form-control" %></div>
+    <div class="col-12"><%= form.label :research_areas, t("journey.profile.research_areas"), class: "form-label" %><%= form.text_field :research_areas, class: "form-control", maxlength: 500, placeholder: t("journey.profile.research_areas_placeholder") %><div class="form-text"><%= t("journey.profile.research_areas_hint") %></div></div>
+    <div class="col-12"><%= form.label :bio, t("journey.profile.bio"), class: "form-label" %><%= form.text_area :bio, class: "form-control", rows: 5 %></div>
+  </div>
+  <%= render "profile_links_form", form: form, profile_link_types: @profile_link_types %>
+  <hr class="my-4">
+  <h2 class="h5 mb-3"><%= t("journey.profile.privacy") %></h2>
+  <div class="journey-privacy-grid">
+    <% %i[public show_links show_institutions show_research show_curriculum].each do |field| %><label class="journey-switch"><%= form.check_box field, class: "form-check-input" %><span><strong><%= t("journey.profile.#{field}") %></strong><small><%= t("journey.profile.#{field}_hint") %></small></span></label><% end %>
+  </div>
+  <div class="d-flex justify-content-end gap-2 mt-4"><%= link_to t("app.common.cancel"), journey_path, class: "btn btn-light border" %><%= form.submit t("app.common.save"), class: "btn btn-primary" %></div>
+<% end %></div></div>

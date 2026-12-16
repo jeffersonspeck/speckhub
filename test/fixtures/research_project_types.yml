@@ -1,0 +1,17 @@
+research:
+  name: Pesquisa
+  code: research
+  position: 0
+  active: true
+
+undergraduate:
+  name: Graduação
+  code: undergraduate
+  position: 1
+  active: true
+
+postgraduate:
+  name: Pós-graduação
+  code: postgraduate
+  position: 2
+  active: true

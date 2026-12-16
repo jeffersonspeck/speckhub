@@ -1,0 +1,14 @@
+<%= t("research_collaboration.mailer.added_notification.greeting", name: @contributor.name) %>
+
+<%= t("research_collaboration.mailer.added_notification.added_by", owner: @owner&.name.presence || @owner&.email, title: @title) %>
+<% if @contributor.contributor_role&.name.present? %>
+<%= t("research_collaboration.mailer.added_notification.role", role: @contributor.contributor_role.name) %>
+<% end %>
+<% if @owner&.email.present? %>
+<%= t("research_collaboration.mailer.added_notification.contact", owner: @owner.name.presence || @owner.email, owner_email: @owner.email) %>
+<% end %>
+
+<%= t("research_collaboration.mailer.added_notification.registration_hint") %>
+<%= t("research_collaboration.mailer.added_notification.registration_button") %>: <%= new_user_registration_url(email: @contributor.email) %>
+
+<%= t("research_collaboration.mailer.added_notification.footer", app_name: t("app.name")) %>

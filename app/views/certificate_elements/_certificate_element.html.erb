@@ -1,0 +1,32 @@
+<div id="<%= dom_id certificate_element %>">
+  <p>
+    <strong><%= CertificateElement.human_attribute_name(:code) %>:</strong>
+    <%= certificate_element.code %>
+  </p>
+
+  <p>
+    <strong><%= CertificateElement.human_attribute_name(:name) %>:</strong>
+    <%= certificate_element.name %>
+  </p>
+
+  <p>
+    <strong><%= CertificateElement.human_attribute_name(:description) %>:</strong>
+    <%= rich_text_content(certificate_element.description) %>
+  </p>
+
+  <p>
+    <strong><%= CertificateElement.human_attribute_name(:active) %>:</strong>
+    <%= certificate_element.active %>
+  </p>
+
+  <p>
+    <strong><%= CertificateElement.human_attribute_name(:is_textual) %>:</strong>
+    <%= certificate_element.is_textual %>
+  </p>
+
+  <p>
+    <strong><%= CertificateElement.human_attribute_name(:example_text) %>:</strong>
+    <%= rich_text_content(certificate_element.example_text) %>
+  </p>
+
+</div>

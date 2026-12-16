@@ -1,0 +1,29 @@
+<% content_for :title, t("admin.supporters.title") %>
+<div class="container-fluid py-3">
+  <div class="page-heading">
+    <div class="page-heading-copy"><h1><%= t("admin.supporters.title") %></h1></div>
+    <%= link_to new_supporter_path, class: "btn btn-primary" do %><i class="fas fa-plus me-2"></i><%= t("admin.supporters.new") %><% end %>
+  </div>
+
+  <%= render "shared/flash" %>
+
+  <div class="card border-0 shadow-sm"><div class="table-responsive"><table class="table align-middle mb-0">
+    <thead><tr><th><%= Supporter.human_attribute_name(:logo) %></th><th><%= Supporter.human_attribute_name(:name) %></th><th><%= Supporter.human_attribute_name(:url) %></th><th><%= t("app.common.status") %></th><th class="text-end"><%= t("app.common.actions") %></th></tr></thead>
+    <tbody>
+      <% @supporters.each_with_index do |supporter, index| %><tr>
+        <td><% if supporter.logo? %><img src="<%= rails_blob_path(supporter.logo, disposition: "inline") %>" alt="" style="max-width:110px;max-height:40px"><% end %></td>
+        <td><strong><%= supporter.name %></strong></td>
+        <td><%= link_to supporter.url, supporter.url, target: "_blank", rel: "noopener" if supporter.url? %></td>
+        <td><span class="badge <%= supporter.active? ? 'text-bg-success' : 'text-bg-secondary' %>"><%= supporter.active? ? t("app.common.active") : t("app.common.inactive") %></span></td>
+        <td class="text-end text-nowrap">
+          <%= button_to move_up_supporter_path(supporter), method: :patch, disabled: index.zero?, class: "btn btn-sm btn-outline-secondary", form: { class: "d-inline-block" }, title: t("app.common.move_up"), aria: { label: t("app.common.move_up") } do %><i class="fas fa-arrow-up"></i><% end %>
+          <%= button_to move_down_supporter_path(supporter), method: :patch, disabled: index == @supporters.length - 1, class: "btn btn-sm btn-outline-secondary", form: { class: "d-inline-block" }, title: t("app.common.move_down"), aria: { label: t("app.common.move_down") } do %><i class="fas fa-arrow-down"></i><% end %>
+          <%= link_to edit_supporter_path(supporter), class: "btn btn-sm btn-outline-primary", title: t("app.common.edit"), aria: { label: t("app.common.edit") } do %><i class="fas fa-pen"></i><% end %>
+          <%= button_to toggle_supporter_path(supporter), method: :patch, class: "btn btn-sm #{supporter.active? ? 'btn-outline-secondary' : 'btn-outline-success'}", form: { class: "d-inline-block" }, title: t("admin.supporters.toggle"), aria: { label: t("admin.supporters.toggle") } do %><i class="fas <%= supporter.active? ? 'fa-pause' : 'fa-play' %>"></i><% end %>
+          <%= button_to supporter_path(supporter), method: :delete, class: "btn btn-sm btn-outline-danger", form: { class: "d-inline-block", data: { turbo_confirm: t("admin.supporters.confirm_destroy") } }, title: t("app.common.delete"), aria: { label: t("app.common.delete") } do %><i class="fas fa-trash"></i><% end %>
+        </td>
+      </tr><% end %>
+      <% if @supporters.empty? %><tr><td colspan="5" class="text-center text-muted py-5"><%= t("admin.supporters.empty") %></td></tr><% end %>
+    </tbody>
+  </table></div></div>
+</div>

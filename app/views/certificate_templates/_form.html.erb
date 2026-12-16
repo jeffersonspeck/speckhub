@@ -1,0 +1,580 @@
+<style>
+  #layout_container {
+  display: flex;
+  width: 100%;
+  height: 90vh;
+  gap: 10px;
+  position: relative;
+  align-items: flex-start;
+  }
+  #layout_preview_wrapper {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  position: relative;
+  }
+  #layout_preview {
+  width: 100%;
+  aspect-ratio: 1754 / 1240;
+  max-width: 1754px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background-size: contain;
+  background-position: center;
+  background-repeat: no-repeat;
+  border: 1px solid #ccc;
+  margin-left: 40px;
+  margin-top: 20px;
+  }
+  #layout_editor {
+  width: 20vw;
+  max-width: 400px;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  background: #f8f9fa;
+  border-left: 1px solid #ccc;
+  padding: 10px;
+  align-self: flex-start;
+  }
+  .ruler-horizontal {
+  position: absolute;
+  top: 0;
+  left: 40px;
+  width: calc(100% - 40px);
+  height: 20px;
+  background: #f0f0f0;
+  border-bottom: 1px solid #999;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 5px;
+  font-size: 12px;
+  z-index: 10;
+  }
+  .ruler-vertical {
+  position: absolute;
+  top: 20px;
+  left: 0;
+  width: 40px;
+  height: calc(100% - 20px);
+  background: #f0f0f0;
+  border-right: 1px solid #999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 5px 0;
+  font-size: 12px;
+  z-index: 10;
+  }
+</style>
+<div class="container-fluid">
+  <div class="shadow-sm p-4 mb-4 bg-white rounded">
+    <%= form_with(model: certificate_template) do |form| %>
+    <% if certificate_template.errors.any? %>
+    <div id="error_explanation" class="alert alert-danger">
+      <h2><%= t('errors.template.header', count: certificate_template.errors.count, model: @CertificateTemplate) %></h2>
+      <p><%= t('errors.template.body') %></p>
+      <ul>
+        <% certificate_template.errors.full_messages.each do |message| %>
+        <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+    <% end %>
+    <div class="form-group mb-3">
+      <%= form.label :name, class: "form-label" %>
+      <%= form.text_field :name, class: "form-control" %>
+    </div>
+    <div class="form-group mb-3">
+      <%= form.label :description, class: "form-label" %>
+      <%= form.text_area :description, class: "form-control" %>
+    </div>
+    <div class="form-group mb-3">
+      <%= form.label :background_image, class: "form-label" %>
+      <%= form.file_field :background_image, class: "form-control", id: "background_image_input" %>
+      <% if certificate_template.background_image.present? %>
+      <input type="hidden" id="existing_background_image" value="<%= certificate_template.background_image.url %>">
+      <% end %>
+    </div>
+    <div class="shadow-sm p-4 mb-4 bg-white rounded">
+      <h5><%= t("app.template_editor.title") %></h5>
+      <div class="d-flex gap-3" style="width: 100%; height: 100vh;">
+        <div id="layout_container">
+          <div id="layout_preview_wrapper">
+            <div id="ruler_horizontal" class="ruler-horizontal"></div>
+            <div id="ruler_vertical" class="ruler-vertical"></div>
+            <div id="layout_preview">
+              <p style="position: absolute; top: 10px; left: 50%; transform: translateX(-50%);">
+                <%= t("app.template_editor.preview") %>
+              <div id="preview_elements"></div>
+            </div>
+          </div>
+          <div id="layout_editor" class="p-3 border rounded bg-light" style="flex: 0 0 40%;">
+            <h6><%= t("app.template_editor.choose_element") %></h6>
+            <select id="element_selector" class="form-select">
+              <option value=""><%= t("app.template_editor.select_element") %></option>
+              <% CertificateElement.where(active: true).order(:name).each do |element| %>
+              <option value="<%= element.code %>"><%= element.name %>  - <%= element.code %></option>
+              <% end %>
+            </select>
+            <div id="editor_panel" class="p-3 border rounded bg-light mt-3" style="display: none;">
+              <h6><%= t("app.template_editor.edit_element") %></h6>
+              <input type="hidden" id="element_key">
+              <div class="row mb-2">
+                <label class="col-4 col-form-label text-end">X</label>
+                <div class="col-8 d-flex align-items-center">
+                  <input type="range" class="form-range" id="element_x_range" min="0" max="1754">
+                  <input type="number" class="form-control form-control-sm ms-2" id="element_x" style="width: 70px;">
+                </div>
+              </div>
+              <div class="row mb-2">
+                <label class="col-4 col-form-label text-end">Y</label>
+                <div class="col-8 d-flex align-items-center">
+                  <input type="range" class="form-range" id="element_y_range" min="0" max="1240">
+                  <input type="number" class="form-control form-control-sm ms-2" id="element_y" style="width: 70px;">
+                </div>
+              </div>
+              <div class="row mb-2">
+                <label class="col-4 col-form-label text-end"><%= t("app.template_editor.width") %></label>
+                <div class="col-8 d-flex align-items-center">
+                  <input type="range" class="form-range" id="element_width_range" min="0" max="1754">
+                  <input type="number" class="form-control form-control-sm ms-2" id="element_width" style="width: 70px;">
+                </div>
+              </div>
+              <div class="row mb-2" id="height_group">
+                <label class="col-4 col-form-label text-end"><%= t("app.template_editor.height") %></label>
+                <div class="col-8 d-flex align-items-center">
+                  <input type="range" class="form-range" id="element_height_range" min="0" max="1240">
+                  <input type="number" class="form-control form-control-sm ms-2" id="element_height" style="width: 70px;">
+                </div>
+              </div>
+              <div id="text_options" style="display: none;">
+                <hr>
+                <div class="row mb-2">
+                  <label class="col-4 col-form-label text-end"><%= t("app.template_editor.font") %></label>
+                  <div class="col-8">
+                    <select class="form-select form-select-sm" id="element_font_family">
+                      <option value="Arial">Arial</option>
+                      <option value="Verdana">Verdana</option>
+                      <option value="Times New Roman">Times New Roman</option>
+                      <option value="Courier New">Courier New</option>
+                      <option value="Georgia">Georgia</option>
+                      <option value="Tahoma">Tahoma</option>
+                      <option value="Comic Sans MS">Comic Sans MS</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="row mb-2">
+                  <label class="col-4 col-form-label text-end"><%= t("app.template_editor.size") %></label>
+                  <div class="col-8">
+                    <input type="number" class="form-control form-control-sm" id="element_font_size">
+                  </div>
+                </div>
+                <div class="row mb-2">
+                  <label class="col-4 col-form-label text-end"><%= t("app.template_editor.weight") %></label>
+                  <div class="col-8">
+                    <select class="form-select form-select-sm" id="element_font_weight">
+                      <option value="normal">Normal</option>
+                      <option value="bold"><%= t("app.template_editor.bold") %></option>
+                    </select>
+                  </div>
+                </div>
+                <div class="row mb-2">
+                  <label class="col-4 col-form-label text-end"><%= t("app.template_editor.style") %></label>
+                  <div class="col-8">
+                    <select class="form-select form-select-sm" id="element_font_style">
+                      <option value="normal">Normal</option>
+                      <option value="italic"><%= t("app.template_editor.italic") %></option>
+                    </select>
+                  </div>
+                </div>
+                <div class="row mb-2">
+                  <label class="col-4 col-form-label text-end"><%= t("app.template_editor.alignment") %></label>
+                  <div class="col-8">
+                    <select class="form-select form-select-sm" id="element_text_align">
+                      <option value="left"><%= t("app.template_editor.left") %></option>
+                      <option value="center"><%= t("app.template_editor.center") %></option>
+                      <option value="right"><%= t("app.template_editor.right") %></option>
+                    </select>
+                  </div>
+                </div>
+                <div class="row mb-2">
+                  <label class="col-4 col-form-label text-end"><%= t("app.template_editor.color") %></label>
+                  <div class="col-8">
+                    <input type="color" class="form-control form-control-sm" id="element_color">
+                  </div>
+                </div>
+              </div>
+              <input type="button" class="btn btn-sm btn-danger w-100 mt-2" value="<%= t("app.template_editor.remove") %>" onclick="deleteElement()">
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="form-group mb-3">
+      <div class="form-check mb-3">
+        <%= form.check_box :is_public, class: "form-check-input" %>
+        <%= form.label :is_public, class: "form-check-label" %>
+      </div>
+    </div>
+    <%= form.hidden_field :layout_structure, id: "layout_structure" %>
+    <div class="form-group mb-3">
+      <%= form.submit class: 'btn btn-primary' %>
+    </div>
+    <% end %>
+  </div>
+</div>
+<script>
+  document.addEventListener("turbo:load", function() {
+    var layoutSelect = document.getElementById("layout_select");
+    var previewContainer = document.getElementById("layout_preview");
+    var previewElements = document.getElementById("preview_elements");
+    var backgroundImageInput = document.getElementById("background_image_input");
+    var existingBackgroundImage = document.getElementById("existing_background_image");
+    var layoutControls = document.getElementById("layout_controls");
+    var layoutStructureInput = document.getElementById("layout_structure");
+    var elementSelector = document.getElementById("element_selector");
+    var editorPanel = document.getElementById("editor_panel");
+
+    window.layoutData = layoutStructureInput.value.trim() ? JSON.parse(layoutStructureInput.value) : {};
+
+    if (existingBackgroundImage && existingBackgroundImage.value) {
+      previewContainer.style.backgroundImage = "url('" + existingBackgroundImage.value + "')";
+      previewContainer.style.backgroundSize = "contain";
+      previewContainer.style.backgroundPosition = "center";
+      previewContainer.style.backgroundRepeat = "no-repeat";
+    }
+
+    var LAYOUT_WIDTH = 1754;
+    var LAYOUT_HEIGHT = 1240;
+
+    function openEditor(elementKey) {
+      if (!elementKey) return;
+
+      const elementData = window.layoutData[elementKey];
+
+      if (!elementData) {
+          console.error(`Elemento ${elementKey} não encontrado.`);
+          return;
+      }
+
+      const visualElements = ["logo", "signature_institution", "signature_participant", "qrcode",
+                              "participant_photo", "background_image","additional_logo","institution_seal"];
+      const isTextual = !visualElements.includes(elementKey);
+
+      document.getElementById("text_options").style.display = isTextual ? "block" : "none";
+
+      document.getElementById("element_height").disabled = isTextual;
+      document.getElementById("element_height").value = isTextual ? "" : elementData.height || "";
+
+      document.getElementById("element_key").value = elementKey;
+      document.getElementById("element_x").value = elementData.x || 0;
+      document.getElementById("element_y").value = elementData.y || 0;
+      document.getElementById("element_width").value = elementData.width || "";
+
+      const heightInput = document.getElementById("element_height");
+      const heightRange = document.getElementById("element_height_range");
+      heightInput.disabled = isTextual;
+      heightRange.disabled = isTextual;
+      heightInput.value = isTextual ? "" : elementData.height || "";
+      heightRange.value = isTextual ? "" : elementData.height || "";
+
+      syncSliderWithInput("element_x", "element_x_range", elementData.x || 0);
+      syncSliderWithInput("element_y", "element_y_range", elementData.y || 0);
+      syncSliderWithInput("element_width", "element_width_range", elementData.width || 0);
+
+      if (!isTextual) {
+        syncSliderWithInput("element_height", "element_height_range", elementData.height || 0);
+      }
+
+      if (isTextual) {
+          document.getElementById("element_font_size").value = elementData.font_size || 16;
+          document.getElementById("element_font_family").value = elementData.font_family || "Arial";
+          document.getElementById("element_font_weight").value = elementData.font_weight || "normal";
+          document.getElementById("element_font_style").value = elementData.font_style || "normal";
+          document.getElementById("element_text_align").value = elementData.text_align || "left";
+          document.getElementById("element_color").value = elementData.color || "#000000";
+      }
+
+      document.getElementById("editor_panel").style.display = "block";
+    }
+
+    function syncSliderWithInput(inputId, rangeId, value) {
+      const input = document.getElementById(inputId);
+      const range = document.getElementById(rangeId);
+
+      if (input && range) {
+          input.value = value;
+          range.value = value;
+
+          range.addEventListener("input", () => {
+              input.value = range.value;
+              input.dispatchEvent(new Event("input"));
+          });
+
+          input.addEventListener("input", () => {
+              range.value = input.value;
+              updateElementPreview(inputId.replace("element_", ""), parseInt(input.value));
+          });
+      }
+  }
+
+  function updateElementPreview(property, value) {
+      const elementKey = document.getElementById("element_key").value;
+      if (!elementKey || !window.layoutData[elementKey]) return;
+
+      window.layoutData[elementKey][property] = value;
+
+      const element = document.querySelector(`.preview-item[data-key="${elementKey}"]`);
+      if (element) {
+          element.style[property] = value + "px";
+      }
+  }
+
+    window.saveElement = function () {
+      editorPanel.style.display = "none";
+      updatePreview();
+    };
+
+    window.deleteElement = function () {
+        var key = document.getElementById("element_key").value;
+        if (!key) return;
+
+        layoutData[key] = {
+            x: 0, y: 0, width: 0, height: 0, font_size: 0, font_family: "", font_weight: "", font_style: "", text_align: "", color: ""
+        };
+
+        layoutStructureInput.value = JSON.stringify(layoutData, null, 2);
+        updatePreview();
+
+        editorPanel.style.display = "none";
+    };
+
+    function updateElementLive() {
+        var key = document.getElementById("element_key").value;
+        if (!key) return;
+
+        layoutData[key].x = parseInt(document.getElementById("element_x").value);
+        layoutData[key].y = parseInt(document.getElementById("element_y").value);
+        layoutData[key].width = parseInt(document.getElementById("element_width").value);
+        layoutData[key].height = parseInt(document.getElementById("element_height").value);
+
+        if (layoutData[key].font_size) {
+            layoutData[key].font_family = document.getElementById("element_font_family").value;
+            layoutData[key].font_size = parseInt(document.getElementById("element_font_size").value);
+            layoutData[key].font_weight = document.getElementById("element_font_weight").value;
+            layoutData[key].font_style = document.getElementById("element_font_style").value;
+            layoutData[key].text_align = document.getElementById("element_text_align").value;
+            layoutData[key].color = document.getElementById("element_color").value;
+        }
+
+        layoutStructureInput.value = JSON.stringify(layoutData, null, 2);
+        updatePreview();
+    }
+
+    elementSelector.addEventListener("change", function () {
+        var selectedKey = elementSelector.value;
+        if (selectedKey) {
+            if (!layoutData[selectedKey]) {
+                const visualElements = ["logo", "signature_institution", "signature_participant", "qrcode"];
+                const isTextual = !visualElements.includes(selectedKey);
+
+                layoutData[selectedKey] = {
+                    x: 100,
+                    y: 100,
+                    width: 200,
+                    height: isTextual ? (layoutData[selectedKey]?.font_size || 20) * 2 : 50
+                };
+
+                if (isTextual) {
+                    layoutData[selectedKey].font_size = 20;
+                    layoutData[selectedKey].font_family = "Arial";
+                    layoutData[selectedKey].font_weight = "normal";
+                    layoutData[selectedKey].font_style = "normal";
+                    layoutData[selectedKey].text_align = "left";
+                    layoutData[selectedKey].color = "#000000";
+                }
+            }
+            openEditor(selectedKey);
+        } else {
+            editorPanel.style.display = "none";
+        }
+    });
+
+    window.saveElement = function () {
+        var key = document.getElementById("element_key").value;
+        layoutData[key].x = parseInt(document.getElementById("element_x").value);
+        layoutData[key].y = parseInt(document.getElementById("element_y").value);
+        layoutData[key].width = parseInt(document.getElementById("element_width").value);
+        layoutData[key].height = parseInt(document.getElementById("element_height").value);
+
+        layoutStructureInput.value = JSON.stringify(layoutData, null, 2);
+    };
+
+  function updatePreview() {
+    previewElements.innerHTML = "";
+
+    for (const [key, value] of Object.entries(window.layoutData)) {
+      if ((value.x || value.y) && (value.width || value.height || value.font_size)) {
+        var div = document.createElement("div");
+        div.innerText = key;
+        div.classList.add("preview-item");
+        div.style.position = "absolute";
+        div.style.left = (value.x / LAYOUT_WIDTH) * 100 + "%";
+        div.style.top = ((value.y - 8) / LAYOUT_HEIGHT) * 100 + "%";
+        div.style.border = "1px solid #000";
+
+        if (value.font_size) {
+            div.style.fontSize = (value.font_size / LAYOUT_WIDTH) * 100 + "vw";
+            div.style.fontFamily = value.font_family || "Arial";
+            div.style.fontWeight = value.font_weight || "normal";
+            div.style.fontStyle = value.font_style || "normal";
+            div.style.color = value.color || "#000";
+            div.style.lineHeight = "normal";
+            div.style.height = "auto";
+            div.style.width = (value.width / LAYOUT_WIDTH) * 100 + "%";
+
+            div.style.textAlign = value.text_align || "left";
+            div.style.display = "inline-block";
+        } else {
+            div.style.padding = "5px";
+            div.style.background = "#fff";
+            div.style.borderRadius = "5px";
+            div.style.boxSizing = "border-box";
+            div.style.height = (value.height / LAYOUT_HEIGHT) * 100 + "%";
+            div.style.width = (value.width / LAYOUT_WIDTH) * 100 + "%";
+            div.style.display = "flex";
+            div.style.alignItems = "center";
+            div.style.justifyContent = "center";
+        }
+
+        div.addEventListener("click", function() {
+            openEditor(key);
+        });
+
+        previewElements.appendChild(div);
+      }
+    }
+  }
+
+    document.querySelectorAll("#editor_panel input, #editor_panel select").forEach(input => {
+        input.addEventListener("input", updateElementLive);
+    });
+
+    updatePreview();
+
+    function updateLayoutEditor() {
+        var existingLayout = layoutStructureInput.value.trim();
+        var layoutData;
+
+        if (existingLayout && existingLayout !== "{}") {
+            try {
+                layoutData = JSON.parse(existingLayout);
+            } catch (e) {
+            }
+        } else {
+        }
+
+        layoutStructureInput.value = JSON.stringify(layoutData, null, 2);
+        updatePreview();
+    }
+
+    updateLayoutEditor();
+
+    backgroundImageInput.addEventListener("change", function(event) {
+        var file = event.target.files[0];
+        if (file) {
+            var reader = new FileReader();
+            reader.onload = function(e) {
+                previewContainer.style.backgroundImage = "url('" + e.target.result + "')";
+                previewContainer.style.backgroundSize = "contain";
+                previewContainer.style.backgroundPosition = "center";
+                previewContainer.style.backgroundRepeat = "no-repeat";
+            };
+            reader.readAsDataURL(file);
+        }
+    });
+
+    document.addEventListener("turbo:load", function() {
+        ensureRulers();
+    });
+
+    function ensureRulers() {
+        const rulerH = document.getElementById("ruler_horizontal");
+        const rulerV = document.getElementById("ruler_vertical");
+
+        if (!rulerH || !rulerV) {
+            setTimeout(ensureRulers, 50);
+            return;
+        }
+
+        if (rulerH.children.length === 0 || rulerV.children.length === 0) {
+            createRulers();
+        }
+    }
+
+    function createRulers() {
+        const rulerH = document.getElementById("ruler_horizontal");
+        const rulerV = document.getElementById("ruler_vertical");
+
+        if (!rulerH || !rulerV) return;
+
+        rulerH.innerHTML = "";
+        rulerV.innerHTML = "";
+
+        const maxX = 1754;
+        const maxY = 1240;
+
+        for (let x = 0; x <= maxX; x += 100) {
+            const mark = document.createElement("div");
+            mark.classList.add("ruler-mark", "horizontal");
+            mark.style.left = (x / maxX) * 100 + "%";
+
+            if (x === 0 || x === maxX || x === maxX / 2) {
+                mark.classList.add("main");
+                mark.style.height = "15px";
+            }
+
+            if (x === Math.floor(maxX / 2)) {
+                mark.classList.add("center");
+            }
+
+            mark.innerText = x;
+            rulerH.appendChild(mark);
+        }
+
+        for (let y = 0; y <= maxY; y += 100) {
+            const mark = document.createElement("div");
+            mark.classList.add("ruler-mark", "vertical");
+            mark.style.top = (y / maxY) * 100 + "%";
+
+            if (y === 0 || y === maxY || y === maxY / 2) {
+                mark.classList.add("main");
+                mark.style.width = "15px";
+            }
+
+            if (y === Math.floor(maxY / 2)) {
+                mark.classList.add("center", "vertical");
+            }
+
+            mark.innerText = y;
+            rulerV.appendChild(mark);
+        }
+    }
+
+    const observer = new MutationObserver(() => {
+      observer.disconnect();
+      ensureRulers();
+      observer.observe(document.body, { childList: true, subtree: true });
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
+
+  });
+</script>

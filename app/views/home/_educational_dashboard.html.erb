@@ -1,0 +1,22 @@
+<%= render "shared/company_selector", form_name: t("platform_organization.dashboard.educational_context") %>
+
+<% if @selected_company %>
+  <div class="alert alert-primary d-flex align-items-center gap-3" role="status"><i class="fas fa-building-circle-check fa-lg"></i><div><small class="d-block"><%= t('platform_organization.context.working_in') %></small><strong><%= @selected_company.name %></strong></div></div>
+  <section class="dashboard-metrics" aria-label="<%= t('app.dashboard.main_metrics') %>">
+    <article class="metric-card"><div class="metric-top"><span class="metric-icon"><i class="fas fa-building"></i></span><span class="metric-trend"><%= t('platform_organization.context.current') %></span></div><strong class="metric-value"><%= @companies.count %></strong><span class="metric-label"><%= t('app.dashboard.institutions') %></span></article>
+    <article class="metric-card is-sky"><div class="metric-top"><span class="metric-icon"><i class="fas fa-calendar-check"></i></span></div><strong class="metric-value"><%= @events_count || 0 %></strong><span class="metric-label"><%= t('app.dashboard.registered_events') %></span></article>
+    <article class="metric-card is-emerald"><div class="metric-top"><span class="metric-icon"><i class="fas fa-users"></i></span></div><strong class="metric-value"><%= @participants_count || 0 %></strong><span class="metric-label"><%= t('app.dashboard.participants') %></span></article>
+    <article class="metric-card is-amber"><div class="metric-top"><span class="metric-icon"><i class="fas fa-award"></i></span></div><strong class="metric-value"><%= @certificates_count || 0 %></strong><span class="metric-label"><%= t('app.dashboard.issued_certificates') %></span></article>
+  </section>
+  <section class="dashboard-grid"><article class="dashboard-panel"><header class="dashboard-panel-header"><div><h2><%= t('app.dashboard.upcoming_events') %></h2><p><%= @selected_company.name %></p></div><%= link_to t('app.dashboard.view_all'), company_events_path(@selected_company), class: "panel-text-link" %></header>
+    <% if @upcoming_events&.any? %><ul class="event-list"><% @upcoming_events.each do |event| %><li class="event-list-item"><span class="event-date"><strong><%= event.start_date.strftime('%d') %></strong><span><%= I18n.l(event.start_date.to_date, format: '%b') %></span></span><span class="event-copy"><strong><%= event.name %></strong><span><%= event.venue_name.presence || t('app.events.venue_tbd') %></span></span></li><% end %></ul><% else %><div class="dashboard-empty"><i class="far fa-calendar-xmark"></i><strong><%= t('app.dashboard.no_upcoming_events') %></strong></div><% end %>
+  </article><aside class="dashboard-panel"><header class="dashboard-panel-header"><div><h2><%= t('app.dashboard.hub_modules') %></h2><p><%= t('app.dashboard.shortcuts') %></p></div></header><div class="quick-actions">
+    <% if can?(:create, Event) %><%= link_to new_company_event_path(@selected_company), class: "quick-action" do %><span class="quick-action-icon"><i class="fas fa-calendar-plus"></i></span><span class="quick-action-copy"><strong><%= t('app.dashboard.create_event') %></strong></span><i class="fas fa-chevron-right"></i><% end %><% end %>
+    <%= link_to company_users_path, class: "quick-action" do %><span class="quick-action-icon"><i class="fas fa-user-group"></i></span><span class="quick-action-copy"><strong><%= t('app.navigation.institutional_links') %></strong></span><i class="fas fa-chevron-right"></i><% end %>
+    <%= link_to event_participants_path, class: "quick-action" do %><span class="quick-action-icon"><i class="fas fa-user-check"></i></span><span class="quick-action-copy"><strong><%= t('app.navigation.registrations') %></strong></span><i class="fas fa-chevron-right"></i><% end %>
+  </div></aside></section>
+  <% unless current_user.global_viewer? %><%= render "home/radars", pins: @radar_pins %><% end %>
+<% else %>
+  <div class="dashboard-panel dashboard-empty"><i class="fas fa-building-circle-exclamation"></i><strong><%= t('platform_organization.dashboard.select_institution') %></strong><p><%= t('platform_organization.dashboard.select_institution_hint') %></p></div>
+<% end %>
+<% if current_user.global_viewer? %><%= render "home/radars", pins: @radar_pins %><% end %>

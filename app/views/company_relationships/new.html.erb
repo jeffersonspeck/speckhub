@@ -1,0 +1,9 @@
+<div class="container py-3"><div class="card border-0 shadow-sm mx-auto" style="max-width: 680px;"><div class="card-body p-4">
+  <h1 class="h4"><%= t("app.company_relationships.new") %></h1><p class="text-muted"><%= @company.name %></p>
+  <%= form_with model: @relationship do |form| %>
+    <% if @relationship.errors.any? %><div class="alert alert-danger"><%= @relationship.errors.full_messages.to_sentence %></div><% end %>
+    <div class="mb-3"><%= label_tag "company_relationship_direction", t("app.company_relationships.direction"), class: "form-label" %><%= select_tag "company_relationship[direction]", options_for_select([[t("app.company_relationships.belongs_to"), "parent"], [t("app.company_relationships.contains"), "child"]]), class: "form-select" %></div>
+    <div class="mb-3"><%= render "shared/autocomplete_field", id: "company_relationship_target_company_id", name: "company_relationship[target_company_id]", label: t("app.company_relationships.institution"), url: autocomplete_path(resource: "companies", context: "relationship"), selected_id: params.dig(:company_relationship, :target_company_id), selected_text: nil, placeholder: t("app.company_relationships.select_institution"), required: true, min_length: 2 %></div>
+    <%= form.submit t("app.company_relationships.send"), class: "btn btn-primary" %> <%= link_to t("app.common.cancel"), company_relationships_path, class: "btn btn-outline-secondary" %>
+  <% end %>
+</div></div></div>

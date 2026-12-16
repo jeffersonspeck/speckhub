@@ -1,0 +1,55 @@
+<div class="container-fluid py-3">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h1 class="h3 mb-1"><i class="fa-solid fa-calendar-check text-primary me-2"></i><%= t("app.events.available") %><%= render "shared/help_icon", key: "events_public" %></h1>
+      <p class="text-muted mb-0"><%= t("app.events.available_description") %></p>
+    </div>
+  </div>
+
+  <div class="card border-0 shadow-sm mb-4">
+    <div class="card-body p-3">
+      <%= form_with url: events_public_path, method: :get, local: true, class: "row g-2" do |form| %>
+        <div class="col-lg-6"><%= form.search_field :search, value: params[:search], class: "form-control", placeholder: t("app.events.search") %></div>
+        <div class="col-lg-2"><%= form.date_field :start_date, value: params[:start_date], class: "form-control" %></div>
+        <div class="col-lg-2"><%= form.date_field :end_date, value: params[:end_date], class: "form-control" %></div>
+        <div class="col-lg-2 d-grid"><%= form.submit t("app.common.search"), class: "btn btn-primary" %></div>
+      <% end %>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <% @events.each do |event| %>
+      <% registration = event.event_participants.find_by(user: current_user) %>
+      <div class="col-lg-6">
+        <div class="card border-0 shadow-sm h-100">
+          <div class="card-body p-4 d-flex flex-column">
+            <span class="badge bg-primary-subtle text-primary align-self-start mb-2"><%= event.company.name %></span>
+            <h2 class="h5"><%= event.name %></h2>
+            <p class="text-muted"><i class="fa-regular fa-clock me-1"></i><%= l(event.start_date, format: :short) %></p>
+            <p class="text-muted"><i class="fa-solid fa-location-dot me-1"></i><%= event.venue_name %></p>
+            <div class="mt-auto d-flex gap-2">
+              <%= link_to event_path(event), class: "btn btn-outline-primary" do %>
+                <i class="fa-solid fa-eye me-1"></i> <%= t("app.events.details") %>
+              <% end %>
+              <% if registration %>
+                <%= link_to event_event_participant_path(event, registration), class: "btn #{registration.approved? ? 'btn-success' : 'btn-warning'}" do %>
+                  <i class="fa-solid fa-id-card me-1"></i><%= registration.approved? ? t('app.participants.approved') : t('app.participants.track') %>
+                <% end %>
+              <% elsif event.open_for_registration? %>
+                <%= link_to new_event_event_participant_path(event), class: "btn btn-primary" do %>
+                  <i class="fa-solid fa-user-plus me-1"></i> <%= t("app.events.register") %>
+                <% end %>
+              <% end %>
+            </div>
+          </div>
+        </div>
+      </div>
+    <% end %>
+  </div>
+
+  <% unless @events.any? %>
+    <div class="text-center py-5 text-muted"><i class="fa-solid fa-calendar-xmark fa-2x mb-3"></i><p><%= t("app.events.none_available") %></p></div>
+  <% end %>
+
+  <div class="mt-4"><%= paginate @events %></div>
+</div>

@@ -1,0 +1,19 @@
+<section class="border rounded p-3 mt-4" data-controller="nested-form">
+  <div class="d-flex justify-content-between align-items-start gap-3 mb-3">
+    <div><h2 class="h5 mb-1"><%= t("journey.curriculum.members.title") %></h2><p class="text-muted mb-0"><%= t("journey.curriculum.members.hint") %></p></div>
+    <button type="button" class="btn btn-sm btn-outline-primary" data-action="nested-form#add"><i class="fas fa-user-plus me-1"></i><%= t("journey.curriculum.members.add") %></button>
+  </div>
+  <datalist id="curriculum_member_roles">
+    <% CurriculumItemMember::ROLE_SUGGESTIONS.each do |role| %><option value="<%= t("journey.curriculum.members.roles.#{role}") %>"></option><% end %>
+  </datalist>
+  <div data-nested-form-target="container">
+    <%= form.fields_for :curriculum_item_members, form.object.curriculum_item_members.sort_by { |member| [member.position, member.id || Float::INFINITY] } do |member_fields| %>
+      <%= render "curriculum_items/member_fields", member_fields: member_fields %>
+    <% end %>
+  </div>
+  <template data-nested-form-target="template">
+    <%= form.fields_for :curriculum_item_members, CurriculumItemMember.new, child_index: "NEW_RECORD" do |member_fields| %>
+      <%= render "curriculum_items/member_fields", member_fields: member_fields %>
+    <% end %>
+  </template>
+</section>

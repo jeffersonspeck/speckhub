@@ -1,0 +1,17 @@
+en:
+  help_content:
+    title: "Help manual"
+    subtitle: "Register the help content shown in the help icon of each screen, per language."
+    routine: "Screen / routine"
+    locale: "Language"
+    body: "Content"
+    body_hint: "You can paste or drag images (screenshots) directly into the editor."
+    published: "Published"
+    register: "Register"
+    new: "New help content"
+    edit: "Edit help content"
+    missing: "There is no help content registered for this screen yet."
+    flashes:
+      created: "Help content created."
+      updated: "Help content updated."
+      deleted: "Help content removed."

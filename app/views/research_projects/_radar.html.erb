@@ -1,0 +1,41 @@
+<%# locals: research_project:, radar:, available_items:, institution_items:, removable_ids: %>
+<% addable = available_items.any? || institution_items.any? %>
+<section class="journey-panel mt-4" id="radar">
+  <div class="journey-panel-header">
+    <div><span><%= t("radar.research.eyebrow") %></span><h2><%= t("radar.research.title") %></h2></div>
+    <div class="d-flex gap-2 flex-wrap justify-content-end">
+      <% if addable %><button type="button" class="btn btn-sm btn-light border" data-bs-toggle="collapse" data-bs-target="#radar-link-form" aria-expanded="false" aria-controls="radar-link-form"><i class="fas fa-link me-1"></i><%= t("radar.research.link_existing") %></button><% end %>
+      <%= link_to new_radar_item_path(from_research_project_id: research_project.id), class: "btn btn-sm btn-primary" do %><i class="fas fa-plus me-1"></i><%= t("radar.new") %><% end %>
+    </div>
+  </div>
+  <div class="p-4">
+    <% if addable %>
+      <div class="collapse" id="radar-link-form">
+        <%= form_with url: research_project_radar_links_path(research_project), class: "research-link-picker mb-4", data: { turbo: false } do |form| %>
+          <p class="text-muted small"><%= t("radar.research.link_hint") %></p>
+          <% { mine: available_items, institution: institution_items }.each do |group, items| %>
+            <% next if items.empty? %>
+            <div class="mb-3" id="radar-options-<%= group %>"><h3 class="h6"><%= t("radar.research.#{group}") %></h3><%= render "radar_items/options", items: items %></div>
+          <% end %>
+          <div class="text-end"><%= form.submit t("radar.research.link"), class: "btn btn-primary btn-sm" %></div>
+        <% end %>
+      </div>
+    <% end %>
+
+    <% rows = radar.upcoming + (radar.undated + radar.finished).map { |item| [item, nil] } %>
+    <% if rows.empty? %>
+      <p class="text-muted mb-0"><%= t("radar.research.empty") %></p>
+    <% else %>
+      <div class="row g-4 align-items-center">
+        <% if radar.blips.any? %><div class="col-lg-6"><%= render "radar_items/radar", radar: radar %></div><% end %>
+        <div class="<%= radar.blips.any? ? "col-lg-6" : "col-12" %>">
+          <div class="radar-rows">
+            <% rows.each do |item, milestone| %>
+              <%= render "radar_items/row", item: item, milestone: milestone, unlink_from: (research_project if item.id.in?(removable_ids)) %>
+            <% end %>
+          </div>
+        </div>
+      </div>
+    <% end %>
+  </div>
+</section>

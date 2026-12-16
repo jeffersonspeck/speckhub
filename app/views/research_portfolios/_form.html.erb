@@ -1,0 +1,50 @@
+<%= form_with model: research_portfolio do |form| %>
+  <% if research_portfolio.errors.any? %>
+    <div class="alert alert-danger"><%= research_portfolio.errors.full_messages.to_sentence %></div>
+  <% end %>
+  <div class="row g-4">
+    <div class="col-12"><%= form.label :name, class: "form-label" %><%= form.text_field :name, class: "form-control", required: true, maxlength: 160 %></div>
+    <div class="col-md-6"><%= form.label :research_project_type_id, class: "form-label" %><%= form.collection_select :research_project_type_id, @research_project_types, :id, :name, { prompt: t("journey.research_portfolios.select_type") }, class: "form-select", required: true %></div>
+    <div class="col-12"><%= form.label :description, class: "form-label" %><%= form.text_area :description, class: "form-control", rows: 5 %></div>
+    <div class="col-md-4"><%= form.label :status, class: "form-label" %><%= form.select :status, ResearchPortfolio.statuses.keys.map { |status| [t("journey.research_portfolios.statuses.#{status}"), status] }, {}, class: "form-select" %></div>
+    <div class="col-md-4"><%= form.label :started_on, class: "form-label" %><%= form.date_field :started_on, class: "form-control" %></div>
+    <div class="col-md-4"><%= form.label :ended_on, class: "form-label" %><%= form.date_field :ended_on, class: "form-control" %></div>
+  </div>
+
+  <section class="research-link-picker mt-4">
+    <div class="mb-3">
+      <h2 class="h6 mb-1"><%= t("journey.research_portfolios.select_research") %></h2>
+      <p class="text-muted small mb-0"><%= t("journey.research_portfolios.select_research_hint") %></p>
+    </div>
+
+    <%= hidden_field_tag "research_portfolio[research_project_ids][]", "" %>
+    <% if @available_research_projects.any? %>
+      <div class="research-link-options">
+        <% @available_research_projects.each do |research| %>
+          <% checkbox_id = "research_portfolio_research_project_#{research.id}" %>
+          <label class="research-link-option" for="<%= checkbox_id %>">
+            <%= check_box_tag "research_portfolio[research_project_ids][]",
+                              research.id,
+                              @selected_research_project_ids.include?(research.id),
+                              id: checkbox_id,
+                              class: "form-check-input" %>
+            <span>
+              <strong><%= research.title %></strong>
+              <small>
+                <%= t("journey.research.statuses.#{research.status}") %>
+                <% if research.research_portfolio && research.research_portfolio != research_portfolio %>
+                  &middot; <%= t("journey.research_portfolios.current_project", project: research.research_portfolio.name) %>
+                <% end %>
+              </small>
+            </span>
+          </label>
+        <% end %>
+      </div>
+    <% else %>
+      <div class="border rounded p-3 text-muted small"><%= t("journey.research_portfolios.no_available_research") %></div>
+    <% end %>
+  </section>
+  <%= render "shared/research_institutions_form", form: form %>
+  <%= render "shared/research_contributors_form", form: form %>
+  <div class="d-flex justify-content-end gap-2 mt-4"><%= link_to t("app.common.cancel"), research_portfolios_path, class: "btn btn-light border" %><%= form.submit class: "btn btn-primary" %></div>
+<% end %>

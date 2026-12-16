@@ -1,0 +1,182 @@
+<style>
+.event-container {
+  max-width: 900px;
+  margin: 20px auto;
+  font-family: 'Arial', sans-serif;
+  background: #fff;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+.event-banner {
+  background-size: cover;
+  background-position: center;
+  color: white;
+  padding: 60px 30px;
+  text-align: center;
+}
+
+.event-title {
+  font-size: 2.5rem;
+  font-weight: bold;
+}
+
+.event-dates {
+  font-size: 1.2rem;
+  margin-top: 10px;
+}
+
+.event-content {
+  padding: 20px 30px;
+}
+
+.event-details ul {
+  list-style: none;
+  padding: 0;
+}
+
+.event-details ul li {
+  margin-bottom: 10px;
+  font-size: 1.1rem;
+}
+
+.event-actions {
+  text-align: center;
+  margin: 30px 0;
+}
+
+.btn {
+  padding: 12px 20px;
+  font-size: 1rem;
+  border-radius: 5px;
+  text-decoration: none;
+  display: inline-block;
+  margin: 0 10px;
+}
+
+.btn-primary {
+  background: #007bff;
+  color: white;
+}
+
+.btn-secondary {
+  background: #6c757d;
+  color: white;
+}
+
+.btn:hover {
+  opacity: 0.9;
+}
+
+</style>
+<div class="event-container">
+  <div class="shadow-sm p-4 mb-4 bg-white rounded">
+    <h1 class="mb-3"><i class="fas fa-calendar-alt"></i> <%= @event.name %></h1>
+    <h4 class="text-muted">
+      <i class="fas fa-map-marker-alt"></i> <%= @event.venue_name %> |
+      <i class="fas fa-clock"></i> <%= @event.start_date.strftime('%d/%m/%Y %H:%M') %> - <%= @event.end_date.strftime('%d/%m/%Y %H:%M') %><br>
+      <small><i class="fas fa-building"></i> <%= t("app.certificates.institution") %>: <%= @event.company.try(:name) %></small>
+    </h4>
+    <%= render "shared/report_button", reportable: @event %>
+
+  <div class="shadow-sm p-4 mb-4 bg-white rounded">
+    <div class="form-group mb-3">
+      <p><strong><i class="fas fa-align-left"></i> <%= t("app.events.description") %>:</strong></p>
+      <div><%= rich_text_content(@event.description) %></div>
+    </div>
+    <% unless @event.is_online %>
+      <div class="form-group mb-3">
+        <strong><i class="fas fa-map-marker-alt"></i> <%= t("app.events.address") %>: </strong><%= @event.address %>, <%= @event.address_number %> - <%= @event.neighborhood %>, <%= @event.city %> - <%= @event.province %>, <%= @event.zip_code %>
+        <input type="button" class="btn btn-sm btn-primary ms-2" id="toggle-map-btn" value="📍 Ver no mapa">
+      </div>
+
+      <div class="form-group mb-3" id="map-container" style="display: none;">
+        <div id="map" style="height: 300px; width: 100%;"></div>
+      </div>
+    <% end %>
+
+    <div class="form-group mb-3">
+      <i class="fas fa-envelope"></i> Email: <a href="mailto:<%= @event.contact_email %>"><%= @event.contact_email %></a> |
+      <i class="fas fa-phone"></i> <%= t("app.participants.phone") %>: <a href="tel:<%= @event.contact_phone %>"><%= @event.contact_phone %></a>
+    </div>
+
+    <% if @event.is_online %>
+      <div class="form-group mb-3">
+        <strong><i class="fas fa-laptop"></i> <%= t("app.events.online") %>: </strong><a href="<%= @event.online_link %>" target="_blank"><%= @event.online_link %></a>
+      </div>
+    <% end %>
+
+    <div class="form-group mb-3">
+      <strong><i class="fas fa-user"></i> <%= t("app.events.responsible") %>: </strong><%= @event.try(:speaker) %>
+    </div>
+
+    <% if @event.subevents.exists? %>
+      <div class="shadow-sm p-4 mb-4 bg-white rounded">
+        <h3><i class="fas fa-chalkboard-teacher"></i> Cronograma</h3>
+        <table class="table table-striped">
+          <thead class="table-dark">
+            <tr>
+              <th class="col-1 text-center"><i class="fas fa-clock"></i> <%= t("app.events.start_date") %></th>
+              <th class="col-1 text-center"><i class="fas fa-clock"></i> <%= t("app.events.end_date") %></th>
+              <th class="col-5"><i class="fas fa-file-alt"></i> <%= t("app.certificates.event") %></th>
+              <th class="col-3"><i class="fas fa-map-marker-alt"></i> <%= t("app.events.address") %></th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @event.subevents.each do |subevent| %>
+              <tr>
+                <td class="text-center"><%= subevent.start_date.strftime('%d/%m/%Y %H:%M') if subevent.start_date %></td>
+                <td class="text-center"><%= subevent.end_date.strftime('%d/%m/%Y %H:%M') if subevent.end_date %></td>
+                <td><%= subevent.name %><br>
+                    <i><%= subevent.speaker %></i>
+                </td>
+                <td>
+                  <% unless @event.latitude == subevent.latitude %>
+                    <strong>Local: <%= subevent.venue_name %></strong><br>
+                    <%= subevent.address %>, <%= subevent.address_number %> - <%= subevent.neighborhood %>, <%= subevent.city %> - <%= subevent.province %>, <%= subevent.zip_code %>
+                  <% else %>
+                    Mesmo local do evento principal
+                  <% end %>
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    <% end %>
+  </div>
+</div>
+</div>
+<script>
+  document.addEventListener("turbo:load", function() {
+    const toggleMapBtn = document.getElementById("toggle-map-btn");
+    const mapContainer = document.getElementById("map-container");
+
+    toggleMapBtn.addEventListener("click", function() {
+      if (mapContainer.style.display === "none") {
+        mapContainer.style.display = "block";
+        toggleMapBtn.innerHTML = '<i class="fas fa-map"></i> Ocultar mapa';
+      } else {
+        mapContainer.style.display = "none";
+        toggleMapBtn.innerHTML = '<i class="fas fa-map"></i> Ver no mapa';
+      }
+    });
+  });
+
+  function initMap() {
+    let map = new google.maps.Map(document.getElementById("map"), {
+      center: { lat: <%= @event.latitude %>, lng: <%= @event.longitude %> },
+      zoom: 15
+    });
+
+    new google.maps.Marker({
+      map: map,
+      position: { lat: <%= @event.latitude %>, lng: <%= @event.longitude %> }
+    });
+  }
+</script>
+
+<script async defer
+  src="https://maps.googleapis.com/maps/api/js?key=<%= ENV["GOOGLE_MAPS_API_KEY"] %>&callback=initMap">
+</script>

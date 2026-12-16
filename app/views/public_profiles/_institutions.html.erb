@@ -1,0 +1,22 @@
+<% if @profile.show_institutions? && @institution_links.any? %>
+  <section class="public-profile-section" aria-labelledby="public-profile-institutions-title">
+    <h2 id="public-profile-institutions-title"><%= t("journey.public_profile.institutions") %></h2>
+    <ul class="public-profile-institutions">
+      <% @institution_links.each do |link| %>
+        <% company = link.company %>
+        <% role = link.accepted? ? @institution_roles[link.id] : t("journey.public_profile.institution_pending") %>
+        <% content = capture do %>
+          <span class="public-profile-institution-logo" aria-hidden="true"><% if company.logo? %><img src="<%= company.logo.url %>" alt=""><% else %><%= company.name.to_s.scan(/\b\p{L}/).first(3).join.upcase.presence || company.name.to_s.first(1).upcase %><% end %></span>
+          <span class="public-profile-institution-text"><strong><%= company.name %></strong><% if role.present? %><small><%= role %></small><% end %></span>
+        <% end %>
+        <li>
+          <% if company.slug.present? %>
+            <%= link_to public_company_profile_path(company.slug), class: "public-profile-institution" do %><%= content %><% end %>
+          <% else %>
+            <div class="public-profile-institution"><%= content %></div>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  </section>
+<% end %>

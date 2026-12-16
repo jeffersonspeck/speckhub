@@ -1,0 +1,42 @@
+<div class="journey-panel mb-4" id="delphi-round-participant-responses">
+  <div class="journey-panel-header">
+    <h2 class="h6 mb-0"><%= t("journey.research.delphi.rounds.participant_responses.title") %></h2>
+  </div>
+  <div class="p-4">
+    <% statuses = @delphi_round.participant_statuses %>
+    <% if statuses.any? %>
+      <div class="table-responsive">
+        <table class="table align-middle mb-0">
+          <thead>
+            <tr>
+              <th><%= t("journey.research.delphi.rounds.participant_responses.participant") %></th>
+              <th><%= t("journey.research.delphi.rounds.participant_responses.status") %></th>
+              <th><%= t("journey.research.delphi.rounds.participant_responses.access_count") %></th>
+              <th><%= t("journey.research.delphi.rounds.participant_responses.last_response") %></th>
+            </tr>
+          </thead>
+          <tbody>
+            <% statuses.each do |status| %>
+              <tr>
+                <td><%= status.participant.name %></td>
+                <td>
+                  <% if status.completed? %>
+                    <span class="badge text-bg-success"><%= t("journey.research.delphi.rounds.participant_responses.completed") %></span>
+                  <% elsif status.responded_count.positive? %>
+                    <span class="badge text-bg-warning"><%= t("journey.research.delphi.rounds.participant_responses.partial", count: status.responded_count, total: status.total) %></span>
+                  <% else %>
+                    <span class="badge text-bg-light text-dark border"><%= t("journey.research.delphi.rounds.participant_responses.pending") %></span>
+                  <% end %>
+                </td>
+                <td class="text-muted small"><%= status.access_count.positive? ? t("journey.research.delphi.rounds.participant_responses.access_count_value", count: status.access_count) : "—" %></td>
+                <td class="text-muted small"><%= status.participant.last_responded_at ? l(status.participant.last_responded_at, format: :short) : "—" %></td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    <% else %>
+      <p class="text-muted mb-0"><%= t("journey.research.delphi.rounds.participant_responses.empty") %></p>
+    <% end %>
+  </div>
+</div>

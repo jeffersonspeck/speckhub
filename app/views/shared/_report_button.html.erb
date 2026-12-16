@@ -1,0 +1,7 @@
+<% show_report_button = reportable.present? && (local_assigns[:always] || !user_signed_in? || (current_user != reportable.try(:user) && current_user != reportable)) %>
+<% if show_report_button %>
+  <% report_label = local_assigns.key?(:label) ? local_assigns[:label] : t("moderation.reports.report") %>
+  <%= link_to new_content_report_path(reportable_type: reportable.class.base_class.name, reportable_id: reportable.id, reported_url: local_assigns[:reported_url] || request.original_url), class: local_assigns[:class_name] || "btn btn-sm btn-outline-danger", title: t("moderation.reports.report"), data: { bs_toggle: "tooltip", bs_placement: "top" } do %>
+    <i class="fas fa-flag<%= " me-1" if report_label.present? %>"></i><%= report_label %>
+  <% end %>
+<% end %>

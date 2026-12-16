@@ -1,0 +1,27 @@
+<div class="container py-3">
+  <div class="card border-0 shadow-sm mx-auto" style="max-width: 680px;">
+    <div class="card-body p-4">
+      <h1 class="h4"><%= t("app.company_users.request_title") %></h1>
+      <p class="text-muted"><%= @company.name %></p>
+
+      <%= form_with model: @company_user, url: request_membership_company_path(@company, return_to: params[:return_to]) do |form| %>
+        <% if @company_user.errors.any? %>
+          <div class="alert alert-danger"><%= @company_user.errors.full_messages.to_sentence %></div>
+        <% end %>
+        <% if @company.created_by.nil? %>
+          <div class="alert alert-info"><%= t("app.company_users.no_owner_membership_hint") %></div>
+        <% else %>
+          <div class="mb-3">
+            <%= form.label :company_role_id, t("app.company_users.role"), class: "form-label" %>
+            <%= form.collection_select :company_role_id, @company_roles, :id, :name, { prompt: t("app.company_users.select_role") }, class: "form-select", required: true %>
+            <div class="form-text"><%= t("app.company_users.request_role_hint") %></div>
+          </div>
+        <% end %>
+        <div class="d-flex justify-content-between">
+          <%= link_to t("app.common.back"), discover_path, class: "btn btn-outline-secondary" %>
+          <%= form.submit t("app.company_users.send_request"), class: "btn btn-primary" %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>

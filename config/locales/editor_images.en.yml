@@ -1,0 +1,6 @@
+en:
+  editor_images:
+    invalid: "Send a PNG, JPG, WebP or GIF image of up to %{size} MB."
+    failed: "The image could not be sent."
+    uploading: "Uploading image…"
+    too_large: "The image is larger than %{size} MB."

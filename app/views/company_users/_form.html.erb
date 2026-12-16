@@ -1,0 +1,55 @@
+<div class="container-fluid py-3">
+  <div class="card border-0 shadow-sm mx-auto" style="max-width: 760px;">
+    <div class="card-body p-4">
+      <h1 class="h4 mb-1"><i class="fa-solid fa-user-plus text-primary me-2"></i><%= t("app.company_users.link_user") %></h1>
+      <p class="text-muted mb-4"><%= @company.name %></p>
+
+      <%= form_with(model: company_user) do |form| %>
+        <% if company_user.errors.any? %>
+          <div class="alert alert-danger">
+            <ul class="mb-0">
+              <% company_user.errors.full_messages.each do |message| %>
+                <li><%= message %></li>
+              <% end %>
+            </ul>
+          </div>
+        <% end %>
+
+        <% unless company_user.persisted? %>
+          <div class="mb-3">
+            <%= render "shared/autocomplete_field",
+                  id: "company_user_user_id",
+                  name: "company_user[user_id]",
+                  label: User.model_name.human,
+                  url: autocomplete_path(resource: "users"),
+                  selected_id: company_user.user_id,
+                  selected_text: company_user.user&.name,
+                  placeholder: t("app.company_users.select_user"),
+                  required: true,
+                  min_length: 2 %>
+          </div>
+        <% else %>
+          <p><strong><%= company_user.user.name %></strong></p>
+        <% end %>
+
+        <div class="mb-3">
+          <%= form.label :company_role_id, t("app.company_users.role"), class: "form-label" %>
+          <%= form.collection_select :company_role_id, @company_roles, :id, :name, { prompt: t("app.company_users.select_role") }, class: "form-select", required: true %>
+          <div class="form-text"><%= t("app.company_users.institution_controls_role") %></div>
+          <% if company_user.persisted? && company_user.company_role.present? %>
+            <div class="form-text">
+              <%= link_to t("app.company_role_permissions.manage_for_role"), edit_company_role_company_role_permissions_path(company_user.company_role) %>
+            </div>
+          <% end %>
+        </div>
+
+        <div class="d-flex justify-content-between">
+          <%= link_to company_users_path, class: "btn btn-outline-secondary" do %>
+            <i class="fa-solid fa-arrow-left me-1"></i> <%= t("app.common.back") %>
+          <% end %>
+          <%= form.submit t("app.company_users.save"), class: "btn btn-primary" %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>

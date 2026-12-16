@@ -1,0 +1,28 @@
+<% cards = [] %>
+<% if @ongoing_highlight %>
+  <% item = @ongoing_highlight %>
+  <% target = item.journey_category ? "journey-category-#{item.journey_category_id}" : "journey-category-other" %>
+  <% cards << capture do %>
+    <article class="public-profile-highlight">
+      <span class="public-profile-highlight-label"><%= t("journey.public_profile.highlights.ongoing") %></span>
+      <h2><%= item.title %></h2>
+      <p><%= [item.company&.name || item.issuer.presence, t("journey.public_profile.since", year: item.started_on.year)].compact.join(" · ") %></p>
+      <a href="#<%= target %>" data-action="public-profile#openTab" data-tab="<%= target %>"><%= t("journey.public_profile.highlights.see_in_journey") %> <span aria-hidden="true">→</span></a>
+    </article>
+  <% end %>
+<% end %>
+<% if @research_highlight %>
+  <% project = @research_highlight %>
+  <% cards << capture do %>
+    <article class="public-profile-highlight">
+      <span class="public-profile-highlight-label"><%= t("journey.public_profile.highlights.research") %></span>
+      <h2><%= project.title %></h2>
+      <% excerpt = rich_text_excerpt(project.summary, length: 220) %>
+      <% if excerpt.present? %><p><%= excerpt %></p><% end %>
+      <%= link_to (@profile.public? ? public_profile_research_path(@profile.slug, project) : research_project_path(project)) do %><%= t("journey.public_profile.highlights.read_research") %> <span aria-hidden="true">→</span><% end %>
+    </article>
+  <% end %>
+<% end %>
+<% if cards.any? %>
+  <section class="public-profile-highlights" aria-label="<%= t("journey.public_profile.highlights.title") %>"><%= safe_join(cards) %></section>
+<% end %>

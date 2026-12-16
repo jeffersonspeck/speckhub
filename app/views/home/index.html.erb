@@ -1,0 +1,19 @@
+<div class="dashboard-page">
+  <% if flash.any? %>
+    <% flash.each do |type, message| %>
+      <div class="alert <%= alert_class_for(type) %> alert-dismissible fade show" role="alert"><i class="fas <%= type.to_s == 'notice' ? 'fa-circle-check' : 'fa-circle-exclamation' %> me-2"></i><%= message %><button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="<%= t('app.common.close') %>"></button></div>
+    <% end %>
+  <% end %>
+
+  <% if current_user.master? %>
+    <%= render "master_dashboard" %>
+    <%= render "home/radars", pins: @radar_pins %>
+  <% else %>
+    <section class="dashboard-welcome"><div><span class="page-eyebrow"><%= t('app.dashboard.eyebrow') %></span><h1><%= t('app.dashboard.greeting', name: current_user.name.to_s.split.first.presence || t('app.dashboard.friend')) %></h1><p><%= t('platform_organization.dashboard.introduction') %></p></div><span class="dashboard-date"><i class="far fa-calendar"></i> <%= l(Date.current, format: :default) %></span></section>
+    <nav class="nav nav-pills mb-4" aria-label="<%= t('platform_organization.dashboard.sections') %>">
+      <%= link_to t('platform_organization.dashboard.personal_tab'), painel_path(tab: 'personal'), class: ["nav-link", ("active" if @dashboard_tab == 'personal')] %>
+      <%= link_to t('platform_organization.dashboard.educational_tab'), painel_path(tab: 'educational'), class: ["nav-link", ("active" if @dashboard_tab == 'educational')] %>
+    </nav>
+    <%= render @dashboard_tab == "educational" ? "educational_dashboard" : "personal_dashboard" %>
+  <% end %>
+</div>

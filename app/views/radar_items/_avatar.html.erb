@@ -1,0 +1,2 @@
+<%# locals: item: %>
+<span class="radar-avatar radar-avatar-<%= item.kind %>"><% if (image = radar_image(item)) %><img src="<%= rails_blob_path(image, disposition: "inline") %>" alt="" loading="lazy"><% else %><i class="fas <%= radar_icon(item) %>"></i><% end %></span>

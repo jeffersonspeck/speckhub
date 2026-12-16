@@ -1,0 +1,128 @@
+pt-BR:
+  app:
+    navigation:
+      membership_requests: "Solicitações e convites"
+      institution_roles: "Cargos"
+      institution_structure: "Estrutura institucional"
+    companies:
+      members: "Membros"
+      no_members: "Nenhum membro aceito."
+      institutional_structure: "Estrutura institucional"
+      no_owner: "Esta instituição ainda não tem proprietário. Quem se vincula a ela é aceito automaticamente, sem permissões, até que alguém solicite e receba a propriedade."
+      quick_create:
+        button: "Criar instituição sem dono"
+      form:
+        show_members: "Exibir a lista de membros"
+        show_members_hint: "Quando desativado, os membros não aparecem nos detalhes da instituição."
+    company_users:
+      members_title: "Membros da instituição"
+      requests_title: "Solicitações e convites"
+      requests_hint: "Aceite ou recuse vínculos antes que eles concedam acesso."
+      my_invitations: "Meus vínculos pendentes"
+      institution_requests: "Solicitações recebidas pelas minhas instituições"
+      no_personal_requests: "Você não possui convites ou solicitações pendentes."
+      no_institution_requests: "Suas instituições não possuem solicitações pendentes."
+      request_title: "Solicitar vínculo institucional"
+      request_short: "Solicitar vínculo"
+      request_role_hint: "A instituição poderá alterar este cargo após aceitar o vínculo."
+      institution_controls_role: "Após o aceite, somente a instituição pode alterar o cargo."
+      select_role: "Selecione um cargo"
+      send_request: "Enviar solicitação"
+      invite: "Convidar pessoa"
+      accept: "Aceitar"
+      decline: "Recusar"
+      cancel: "Cancelar solicitação"
+      remove: "Remover vínculo"
+      origin: "Origem"
+      awaiting_institution: "Aguardando a instituição"
+      invitation_sent: "Convite enviado. O vínculo só dará acesso após o aceite da pessoa."
+      request_sent: "Solicitação enviada. O vínculo só dará acesso após o aceite da instituição."
+      accepted: "Vínculo aceito."
+      declined: "Vínculo recusado."
+      removed: "Vínculo removido."
+      role_updated: "Cargo atualizado pela instituição."
+      not_found: "Vínculo não encontrado."
+      already_exists: "J? existe um v?nculo ativo ou pendente com esta institui??o."
+      no_owner_membership_hint: "Esta instituição ainda não tem proprietário. Ao se vincular, você é aceito automaticamente, sem permissões, e pode depois solicitar a propriedade dela."
+      ownership_requests_title: "Pedidos de propriedade"
+      no_ownership_requests: "Não há pedidos de propriedade pendentes."
+      request_ownership: "Solicitar propriedade"
+      ownership_requested: "Pedido de propriedade enviado. Um admin ou master vai analisar."
+      ownership_pending: "Pedido de propriedade enviado, aguardando aprovação."
+      approve_ownership: "Aprovar como proprietário"
+      reject_ownership: "Recusar"
+      ownership_approved: "Propriedade aprovada."
+      ownership_rejected: "Pedido de propriedade recusado."
+      statuses:
+        pending: "Pendente"
+        accepted: "Aceito"
+        declined: "Recusado"
+      origins:
+        user: "Pessoa"
+        institution: "Instituição"
+    company_roles:
+      title: "Cargos da instituição"
+      new: "Novo cargo"
+      edit: "Editar cargo"
+      created: "Cargo criado."
+      updated: "Cargo atualizado."
+      destroyed: "Cargo excluído."
+    company_relationships:
+      title: "Estrutura institucional"
+      new: "Novo vínculo entre instituições"
+      direction: "Tipo de vínculo"
+      belongs_to: "Esta instituição pertence à selecionada"
+      contains: "A selecionada pertence a esta instituição"
+      institution: "Instituição"
+      select_institution: "Selecione uma instituição"
+      send: "Enviar solicitação"
+      relation: "Relação"
+      status: "Status"
+      parent: "Instituição superior"
+      child: "Instituição vinculada"
+      remove: "Remover"
+      empty: "Nenhum vínculo institucional cadastrado."
+      request_sent: "Solicitação enviada à outra instituição."
+      accepted: "Vínculo institucional aceito."
+      declined: "Vínculo institucional recusado."
+      removed: "Vínculo institucional removido."
+      statuses:
+        pending: "Pendente"
+        accepted: "Aceito"
+        declined: "Recusado"
+  activerecord:
+    models:
+      company_role: "Cargo institucional"
+      company_relationship: "Vínculo entre instituições"
+    attributes:
+      company:
+        show_members: "Exibir membros"
+      company_user:
+        company_role: "Cargo"
+        company_role_id: "Cargo"
+        status: "Status"
+        initiated_by: "Origem"
+      company_role:
+        name: "Nome"
+        position: "Ordem"
+        active: "Ativo"
+      company_relationship:
+        parent_company: "Instituição superior"
+        child_company: "Instituição vinculada"
+        requester_company: "Instituição solicitante"
+    errors:
+      models:
+        company_user:
+          attributes:
+            company_role:
+              wrong_company: "deve pertencer à mesma instituição"
+        company_relationship:
+          attributes:
+            child_company:
+              same_company: "não pode ser a própria instituição"
+            requester_company:
+              not_participant: "deve participar do vínculo"
+            base:
+              cycle: "O vinculo criaria um ciclo na estrutura institucional."
+              already_exists: "Este vinculo institucional ja existe."
+          cycle: "O vínculo criaria um ciclo na estrutura institucional."

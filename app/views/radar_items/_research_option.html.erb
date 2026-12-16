@@ -1,0 +1,6 @@
+<%# locals: research: nil for the blank one that the script fills in %>
+<li data-picked>
+  <%= hidden_field_tag "radar_item[research_project_ids][]", research&.id, id: nil %>
+  <div><strong><%= research&.title %></strong><small><%= t("journey.research.statuses.#{research.status}") if research %></small></div>
+  <button type="button" class="btn btn-sm btn-light border" data-action="picked-list#remove" title="<%= t("radar.form.remove_research") %>" aria-label="<%= t("radar.form.remove_research") %>"><i class="fas fa-xmark"></i></button>
+</li>

@@ -1,0 +1,145 @@
+pt-BR:
+  autocomplete:
+    required: "Selecione uma opção da lista de resultados."
+    create_default_label: "Criar"
+    pick_from_list: "Escolha uma opção da lista."
+  app:
+    navigation:
+      discussions: "Discussões"
+      content_reports: "Denúncias"
+  community:
+    eyebrow: "Comunidade"
+    anonymous: "Anônimo"
+    attachments_hint: "Você pode anexar vários arquivos de até 15 MB cada."
+    identity_visible_to_moderator: "Identidade visível para a moderação"
+    moderator_author: "Conteúdo publicado anonimamente por %{name}."
+    discussions:
+      title: "Discussões"
+      subtitle: "Compartilhe dúvidas, ideias e experiências com a comunidade."
+      new: "Nova discussão"
+      edit: "Editar discussão"
+      search: "Buscar nas discussões"
+      empty: "Nenhuma discussão encontrada."
+      publish_anonymously: "Publicar anonimamente para a comunidade"
+      created: "Discussão publicada."
+      updated: "Discussão atualizada."
+      destroyed: "Discussão excluída."
+      open: "Abrir discussão"
+      last_activity: "Atualizada em %{date}"
+      comments_count:
+        one: "1 comentário"
+        other: "%{count} comentários"
+      results:
+        one: "1 discussão encontrada"
+        other: "%{count} discussões encontradas"
+      filters:
+        eyebrow: "Busca no fórum"
+        title: "Encontre uma discussão"
+        query: "Palavras-chave"
+        scope: "Autoria"
+        status: "Situação"
+        date_from: "Publicada a partir de"
+        date_to: "Publicada até"
+        sort: "Ordenar por"
+        clear: "Limpar filtros"
+        scopes:
+          all: "Todas as discussões"
+          mine: "Minhas discussões"
+        statuses:
+          all: "Todas as situações"
+        sorts:
+          recent_activity: "Atividade recente"
+          newest: "Mais novas"
+          oldest: "Mais antigas"
+          most_commented: "Mais comentadas"
+      statuses:
+        open: "Aberta"
+        closed: "Encerrada"
+        hidden: "Oculta"
+    comments:
+      eyebrow: "Conversa"
+      title:
+        one: "1 comentário"
+        other: "%{count} comentários"
+      placeholder: "Escreva um comentário"
+      anonymous: "Comentar anonimamente"
+      reply: "Responder"
+      send: "Enviar comentário"
+      empty: "Ainda não há comentários."
+      created: "Comentário publicado."
+      destroyed: "Comentário excluído."
+  moderation:
+    eyebrow: "Moderação"
+    reports:
+      title: "Central de denúncias"
+      subtitle: "Analise o denunciante, o autor, o motivo, o conteúdo preservado e o endereço informado."
+      new: "Denunciar conteúdo"
+      new_hint: "A denúncia será encaminhada à equipe administrativa."
+      report: "Denunciar"
+      report_profile_content: "Denunciar conte?do deste perfil"
+      send: "Enviar denúncia"
+      created: "Denúncia enviada para análise."
+      updated: "Análise da denúncia atualizada."
+      show: "Denúncia #%{id}"
+      all: "Todas"
+      reporter: "Denunciante"
+      author: "Autor do conteúdo"
+      content: "Conteúdo"
+      content_type: "Tipo de conteúdo"
+      reason: "Motivo"
+      status: "Status"
+      date: "Data"
+      link: "Link denunciado"
+      details: "Relato"
+      snapshot: "Conteúdo preservado no momento da denúncia"
+      no_details: "Nenhum detalhe adicional informado."
+      not_applicable: "Não identificado"
+      empty: "Nenhuma denúncia encontrada."
+      choose_reason: "Selecione o motivo"
+      save_review: "Salvar análise"
+      reviewed_by: "Revisado por %{name} em %{date}."
+      statuses:
+        pending: "Pendente"
+        reviewing: "Em análise"
+        actioned: "Providência tomada"
+        dismissed: "Descartada"
+      reasons:
+        spam: "Spam"
+        harassment: "Assédio ou intimidação"
+        hate: "Discurso de ódio"
+        misinformation: "Informação enganosa"
+        inappropriate: "Conteúdo impróprio"
+        copyright: "Direitos autorais"
+        privacy: "Privacidade ou dados pessoais"
+        other: "Outro motivo"
+  activerecord:
+    models:
+      discussion: "Discussão"
+      discussion_comment: "Comentário"
+      content_report: "Denúncia"
+    attributes:
+      discussion:
+        title: "Título"
+        body: "Texto"
+        anonymous: "Anônimo"
+        attachments: "Anexos"
+        status: "Status"
+      discussion_comment:
+        body: "Comentário"
+        anonymous: "Anônimo"
+        attachments: "Anexos"
+      content_report:
+        reason: "Motivo"
+        details: "Detalhes"
+        status: "Status"
+        resolution_notes: "Parecer da moderação"
+    errors:
+      models:
+        discussion:
+          attributes:
+            attachments:
+              too_large: "devem ter no máximo 15 MB cada"
+        discussion_comment:
+          attributes:
+            attachments:
+              too_large: "devem ter no máximo 15 MB cada"

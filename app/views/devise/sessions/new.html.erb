@@ -1,0 +1,59 @@
+<% content_for :title, t("app.auth.sign_in") %>
+<div class="auth-page">
+  <%= render "devise/shared/auth_brand" %>
+
+  <section class="auth-panel">
+    <div class="auth-card">
+      <%= link_to hub_home_path, class: "auth-mobile-logo" do %><img src="/img/speckhub_icon.svg" alt=""><span>Speck Hub</span><% end %>
+      <h1><%= t("app.auth.sign_in_title") %></h1>
+      <p class="auth-subtitle"><%= t("app.auth.sign_in_subtitle") %></p>
+
+      <% if flash[:alert] %>
+        <div class="alert alert-danger" role="alert"><%= flash[:alert] %></div>
+      <% elsif flash[:notice] %>
+        <div class="alert alert-success" role="status"><%= flash[:notice] %></div>
+      <% end %>
+
+      <%= form_for(resource, as: resource_name, url: session_path(resource_name), html: { class: "auth-form" }) do |f| %>
+        <div class="auth-field">
+          <%= f.label :email, t("app.auth.email_label"), class: "form-label" %>
+          <div class="auth-input">
+            <i class="fas fa-envelope" aria-hidden="true"></i>
+            <%= f.email_field :email, autofocus: true, autocomplete: "email", required: true, class: "form-control", placeholder: t("app.auth.email_placeholder") %>
+          </div>
+        </div>
+
+        <div class="auth-field" data-controller="password-visibility">
+          <div class="d-flex justify-content-between align-items-baseline">
+            <%= f.label :password, t("app.auth.password_label"), class: "form-label" %>
+            <% if devise_mapping.recoverable? %><%= link_to t("app.auth.forgot_password"), new_password_path(resource_name), class: "auth-small-link" %><% end %>
+          </div>
+          <div class="auth-input">
+            <i class="fas fa-lock" aria-hidden="true"></i>
+            <%= f.password_field :password, autocomplete: "current-password", required: true, class: "form-control", placeholder: t("app.auth.password_placeholder"), data: { password_visibility_target: "input" } %>
+            <button type="button" class="auth-input-toggle" data-action="password-visibility#toggle" data-password-visibility-target="button" aria-label="<%= t("app.auth.show_password") %>" data-show-label="<%= t("app.auth.show_password") %>" data-hide-label="<%= t("app.auth.hide_password") %>" aria-pressed="false"><i class="fas fa-eye" aria-hidden="true"></i></button>
+          </div>
+        </div>
+
+        <% if devise_mapping.rememberable? %>
+          <div class="form-check auth-remember">
+            <%= f.check_box :remember_me, class: "form-check-input" %>
+            <%= f.label :remember_me, t("app.auth.remember_me"), class: "form-check-label" %>
+          </div>
+        <% end %>
+
+        <%= f.button type: "submit", class: "auth-submit" do %><%= t("app.auth.sign_in") %> <i class="fas fa-arrow-right" aria-hidden="true"></i><% end %>
+      <% end %>
+
+      <% if devise_mapping.registerable? %>
+        <div class="auth-divider"><span><%= t("app.auth.no_account") %></span></div>
+        <%= link_to new_registration_path(resource_name), class: "auth-secondary" do %><i class="fas fa-user-plus" aria-hidden="true"></i><%= t("app.auth.create_free_account") %><% end %>
+      <% end %>
+
+      <div class="auth-help">
+        <% if devise_mapping.confirmable? %><%= link_to t("app.auth.confirmation_missing"), new_confirmation_path(resource_name) %><% end %>
+        <% if devise_mapping.lockable? && resource_class.unlock_strategy_enabled?(:email) %><%= link_to t("app.auth.unlock_missing"), new_unlock_path(resource_name) %><% end %>
+      </div>
+    </div>
+  </section>
+</div>

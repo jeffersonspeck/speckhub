@@ -1,0 +1,58 @@
+<% own_profile = user_signed_in? && current_user == @user %>
+<header class="public-profile-hero public-profile-person">
+  <div class="public-profile-hero-side">
+    <div class="public-profile-avatar"><% if @user.photo? %><img src="<%= @user.photo %>" alt="<%= @user.name %>"><% else %><span aria-hidden="true"><%= @user.name.to_s.split.first(2).filter_map { |part| part.first }.join.upcase.presence || "U" %></span><% end %></div>
+    <table class="public-profile-numbers">
+      <caption class="visually-hidden"><%= t("journey.public_profile.numbers") %></caption>
+      <tbody>
+        <% @profile_stats.each do |key, value| %>
+          <tr><th scope="row"><%= t("journey.public_profile.stats.#{key}") %></th><td><%= number_with_delimiter(value) %></td></tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="public-profile-hero-main">
+    <div class="public-profile-hero-top">
+      <span class="public-profile-eyebrow"><%= t("journey.public_profile.eyebrow") %></span>
+      <% if public_profile_reportable? %>
+        <div class="dropdown">
+          <button type="button" class="public-profile-more" data-bs-toggle="dropdown" aria-expanded="false" aria-label="<%= t("journey.public_profile.more_actions") %>"><i class="fas fa-ellipsis" aria-hidden="true"></i></button>
+          <ul class="dropdown-menu dropdown-menu-end">
+            <li><%= link_to public_profile_report_path, class: "dropdown-item" do %><i class="fas fa-flag me-2" aria-hidden="true"></i><%= t("moderation.reports.report") %><% end %></li>
+          </ul>
+        </div>
+      <% end %>
+    </div>
+    <h1><%= @user.name %><%= render "shared/help_icon", key: "my_profile" if @profile_preview %></h1>
+    <% if @profile.headline.present? %><p class="public-profile-headline"><%= @profile.headline %></p><% end %>
+    <% if @profile.bio.present? %>
+      <p class="public-profile-bio-short"><%= rich_text_excerpt(@profile.bio, length: 1_000) %></p>
+      <a class="public-profile-bio-more" href="#sobre"><%= t("journey.public_profile.read_full_bio") %></a>
+    <% end %>
+    <% if @profile.research_area_list.any? %>
+      <ul class="public-profile-areas" aria-label="<%= t("journey.public_profile.research_areas") %>">
+        <% @profile.research_area_list.each do |area| %><li><%= area %></li><% end %>
+      </ul>
+    <% end %>
+
+    <div class="public-profile-actions">
+      <% unless own_profile %>
+        <% if user_signed_in? %>
+          <% if @follow %>
+            <%= button_to follow_path(@follow), method: :delete, class: "public-profile-btn is-primary", form: { class: "d-inline" } do %><i class="fas fa-user-check" aria-hidden="true"></i><%= t("journey.actions.following") %><% end %>
+          <% else %>
+            <%= button_to follows_path(followable_type: "User", followable_id: @user.id), class: "public-profile-btn is-primary", form: { class: "d-inline" } do %><i class="fas fa-user-plus" aria-hidden="true"></i><%= t("journey.actions.follow") %><% end %>
+          <% end %>
+          <button type="button" class="public-profile-btn" data-action="click->message-composer#open" data-message-composer-user-id-param="<%= @user.id %>" data-message-composer-user-name-param="<%= @user.name %>"><i class="fas fa-paper-plane" aria-hidden="true"></i><%= t("messages.composer.send_message") %></button>
+        <% else %>
+          <%= link_to new_user_session_path, class: "public-profile-btn is-primary" do %><i class="fas fa-user-plus" aria-hidden="true"></i><%= t("journey.actions.follow") %><% end %>
+          <%= link_to new_user_session_path, class: "public-profile-btn" do %><i class="fas fa-paper-plane" aria-hidden="true"></i><%= t("messages.composer.send_message") %><% end %>
+        <% end %>
+      <% end %>
+      <% @external_links.each do |link| %>
+        <%= link_to link.url, target: "_blank", rel: "noopener noreferrer", class: "public-profile-btn", data: { external_link: true } do %><i class="<%= link.icon %>" aria-hidden="true"></i><%= link.label %> <i class="fas fa-arrow-up-right-from-square public-profile-ext" aria-hidden="true"></i><span class="visually-hidden"><%= t("journey.public_profile.opens_new_tab") %></span><% end %>
+      <% end %>
+    </div>
+  </div>
+</header>

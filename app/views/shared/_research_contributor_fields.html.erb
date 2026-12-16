@@ -1,0 +1,56 @@
+<% contributor = contributor_fields.object %>
+<% field_key = contributor_fields.object_name.gsub(/[^a-zA-Z0-9_-]/, "_") %>
+<div class="border rounded p-3 mb-3" data-nested-form-row data-controller="research-contributor-row">
+  <%= contributor_fields.hidden_field :_destroy, value: "0", data: { destroy_field: true } %>
+  <%= contributor_fields.hidden_field :position, data: { nested_form_target: "position" } %>
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <strong><%= t("research_collaboration.contributor") %></strong>
+    <div class="btn-group">
+      <button type="button" class="btn btn-sm btn-outline-secondary" data-action="nested-form#moveUp" title="<%= t("app.common.move_up") %>" aria-label="<%= t("app.common.move_up") %>"><i class="fas fa-arrow-up"></i></button>
+      <button type="button" class="btn btn-sm btn-outline-secondary" data-action="nested-form#moveDown" title="<%= t("app.common.move_down") %>" aria-label="<%= t("app.common.move_down") %>"><i class="fas fa-arrow-down"></i></button>
+      <button type="button" class="btn btn-sm btn-outline-danger" data-action="nested-form#remove"><i class="fas fa-trash me-1"></i><%= t("research_collaboration.remove") %></button>
+    </div>
+  </div>
+  <div class="row g-3">
+    <div class="col-lg-6">
+      <%= render "shared/autocomplete_field",
+                 id: "#{field_key}_user_id",
+                 name: contributor_fields.field_name(:user_id),
+                 label: t("research_collaboration.registered_user"),
+                 url: autocomplete_path(resource: "users", context: "contributors"),
+                 selected_id: contributor.user_id,
+                 selected_text: contributor.user&.name,
+                 placeholder: t("research_collaboration.search_user"),
+                 extra_data: { action: "change->research-contributor-row#fillFromUser" } %>
+    </div>
+    <div class="col-lg-6"><%= contributor_fields.label :name, t("research_collaboration.external_name"), class: "form-label" %><%= contributor_fields.text_field :name, class: "form-control", maxlength: 160, placeholder: t("research_collaboration.external_name_hint") %></div>
+    <div class="col-md-6"><%= contributor_fields.label :email, class: "form-label" %><%= contributor_fields.email_field :email, class: "form-control", maxlength: 255, data: { research_contributor_row_target: "email" } %></div>
+    <div class="col-md-6">
+      <%= render "shared/autocomplete_field",
+                 id: "#{field_key}_company_id",
+                 name: contributor_fields.field_name(:company_id),
+                 label: t("activerecord.attributes.research_contributor.affiliation"),
+                 url: autocomplete_path(resource: "companies", context: "research"),
+                 selected_id: contributor.company_id,
+                 selected_text: contributor.company&.name,
+                 placeholder: t("journey.fields.no_institution"),
+                 allow_create: true,
+                 create_url: quick_create_companies_path,
+                 create_label: t("app.companies.quick_create.button") %>
+    </div>
+    <div class="col-md-6">
+      <%= render "shared/autocomplete_field",
+                 id: "#{field_key}_contributor_role_id",
+                 name: contributor_fields.field_name(:contributor_role_id),
+                 label: t("activerecord.attributes.research_contributor.contribution_role"),
+                 url: autocomplete_path(resource: "contributor_roles"),
+                 selected_id: contributor.contributor_role_id,
+                 selected_text: contributor.contributor_role&.name,
+                 placeholder: t("research_collaboration.role_placeholder"),
+                 allow_create: true,
+                 create_url: quick_create_contributor_roles_path,
+                 create_label: t("research_collaboration.role_quick_create") %>
+    </div>
+    <div class="col-md-6"><%= contributor_fields.label :orcid, "ORCID", class: "form-label" %><%= contributor_fields.text_field :orcid, class: "form-control", maxlength: 160 %></div>
+  </div>
+</div>

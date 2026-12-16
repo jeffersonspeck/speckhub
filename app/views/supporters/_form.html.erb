@@ -1,0 +1,20 @@
+<%= form_with model: supporter do |form| %>
+  <% if supporter.errors.any? %><div class="alert alert-danger"><ul class="mb-0"><% supporter.errors.full_messages.each do |message| %><li><%= message %></li><% end %></ul></div><% end %>
+
+  <div class="row g-4">
+    <div class="col-md-8"><%= form.label :name, class: "form-label" %><%= form.text_field :name, class: "form-control", required: true, maxlength: 160, autofocus: true %></div>
+    <div class="col-md-4"><%= form.label :position, class: "form-label" %><%= form.number_field :position, min: 0, class: "form-control", required: true %></div>
+    <div class="col-12"><%= form.label :url, class: "form-label" %><%= form.url_field :url, class: "form-control", placeholder: "https://" %></div>
+    <div class="col-12">
+      <%= form.label :logo, class: "form-label" %>
+      <div class="d-flex align-items-center gap-3">
+        <% if supporter.logo? %><img src="<%= rails_blob_path(supporter.logo, disposition: "inline") %>" alt="" height="48"><% end %>
+        <div class="flex-grow-1"><%= form.file_field :logo, class: "form-control", accept: Supporter::LOGO_TYPES.join(",") %><div class="form-text"><%= t("admin.supporters.logo_hint") %></div></div>
+      </div>
+      <% if supporter.logo? %><label class="mt-2 small"><%= check_box_tag "supporter[remove_logo]", "1", false, class: "form-check-input me-2" %><%= t("admin.supporters.remove_logo") %></label><% end %>
+    </div>
+    <div class="col-12"><div class="form-check form-switch"><%= form.check_box :active, class: "form-check-input" %><%= form.label :active, t("admin.supporters.show_on_home"), class: "form-check-label" %></div></div>
+  </div>
+
+  <div class="d-flex justify-content-end gap-2 mt-4"><%= link_to t("app.common.cancel"), supporters_path, class: "btn btn-light border" %><%= form.submit t("app.common.save"), class: "btn btn-primary" %></div>
+<% end %>

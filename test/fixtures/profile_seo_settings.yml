@@ -1,0 +1,6 @@
+default:
+  site_name: Speck Hub Educacional
+  title_template: "%{name} | %{site_name}"
+  description_template: "%{headline} %{bio}"
+  keywords: "educação, currículo, pesquisa"
+  allow_indexing: true

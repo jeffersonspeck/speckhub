@@ -1,0 +1,10 @@
+en:
+  research_institutions:
+    title: "Linked institutions"
+    hint: "Add one or more institutions involved in this research. If an institution isn't registered yet, type its name to create it on the spot."
+    add: "Add institution"
+    institution: "Institution"
+    remove: "Remove"
+  activerecord:
+    models:
+      research_institution: "Linked institution"

@@ -1,0 +1,17 @@
+one:
+  company: one
+  user: one
+  name: Modelo Empresa Um
+  description: Modelo institucional
+  is_public: false
+  created_by: <%= ActiveRecord::FixtureSet.identify(:one) %>
+  layout_structure: {}
+
+two:
+  company: two
+  user: two
+  name: Modelo Empresa Dois
+  description: Modelo institucional
+  is_public: false
+  created_by: <%= ActiveRecord::FixtureSet.identify(:two) %>
+  layout_structure: {}

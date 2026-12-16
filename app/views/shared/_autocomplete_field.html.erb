@@ -1,0 +1,12 @@
+<% field_id = local_assigns.fetch(:id) %>
+<% selected_id = local_assigns[:selected_id] %>
+<% selected_text = local_assigns[:selected_text] %>
+<% required = local_assigns.fetch(:required, false) %>
+<%# browse: opens the list on focus; strict: refuses a text that was not picked from the list %>
+<div class="autocomplete-field" data-controller="autocomplete" data-autocomplete-browse-value="<%= local_assigns.fetch(:browse, false) %>" data-autocomplete-strict-value="<%= local_assigns.fetch(:strict, false) %>" data-autocomplete-strict-message-value="<%= t("autocomplete.pick_from_list") %>" data-autocomplete-url-value="<%= url %>" data-autocomplete-min-length-value="<%= local_assigns.fetch(:min_length, 1) %>" data-autocomplete-message-label-value="<%= t("messages.composer.send_message") %>"
+     <% if local_assigns[:allow_create] %>data-autocomplete-allow-create-value="true" data-autocomplete-create-url-value="<%= local_assigns[:create_url] %>" data-autocomplete-create-label-value="<%= local_assigns.fetch(:create_label, t("autocomplete.create_default_label")) %>"<% end %>>
+  <% if local_assigns[:label] %><%= label_tag "#{field_id}_search", label, class: "form-label" %><% end %>
+  <%= hidden_field_tag name, selected_id, id: field_id, required: required, data: { autocomplete_target: "value" }.merge(local_assigns.fetch(:extra_data, {})) %>
+  <div class="autocomplete-input-wrap"><i class="fas fa-search"></i><%= search_field_tag nil, selected_text, id: "#{field_id}_search", class: "form-control", placeholder: local_assigns[:placeholder], autocomplete: "off", role: "combobox", aria: { autocomplete: "list", controls: "#{field_id}_results" }, data: { autocomplete_target: "input", action: "input->autocomplete#search keydown->autocomplete#keydown blur->autocomplete#validate focus->autocomplete#browse blur->autocomplete#leave", required_message: t("autocomplete.required") } %></div>
+  <div id="<%= field_id %>_results" class="autocomplete-results" role="listbox" data-autocomplete-target="results" hidden></div>
+</div>

@@ -1,0 +1,6 @@
+<div class="cookie-consent-banner" data-controller="cookie-consent" hidden>
+  <div class="cookie-consent-banner-body">
+    <p><%= t("cookie_consent.message") %> <%= link_to t("cookie_consent.learn_more"), "#", data: { action: "cookie-consent#learnMore" } %></p>
+    <button type="button" class="btn btn-primary btn-sm text-nowrap" data-action="cookie-consent#accept"><%= t("cookie_consent.accept") %></button>
+  </div>
+</div>

@@ -1,0 +1,12 @@
+en:
+  notifications:
+    research_project_update:
+      title: "New update on \"%{project}\""
+    research_project_update_comment:
+      title: "New comment on an update in \"%{project}\""
+    discussion_comment:
+      title: "New comment on \"%{discussion}\""
+    followed_research_update:
+      title: "%{name} updated their research"
+    direct_message:
+      title: "New message from %{name}"

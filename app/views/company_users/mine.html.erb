@@ -1,0 +1,43 @@
+<% content_for :title, t("membership_workspace.institution_requests_title") %>
+
+
+<% if @can_manage_memberships %>
+  <div class="d-flex justify-content-end align-items-center mb-4">
+    <%= render "shared/help_icon", key: "membership_mine" %>
+    <%= link_to company_users_path, class: "btn btn-primary" do %>
+      <i class="fas fa-user-group me-2"></i><%= t("membership_workspace.manage_links") %>
+    <% end %>
+  </div>
+
+  <section class="journey-panel">
+    <div class="journey-panel-header">
+      <div>
+        <span><%= @company.name %></span>
+        <h2><%= t("app.company_users.institution_requests") %></h2>
+      </div>
+      <span class="badge text-bg-warning"><%= @pending_requests.count %></span>
+    </div>
+
+    <div class="journey-list">
+      <% @pending_requests.each do |membership| %>
+        <div class="journey-list-item">
+          <span class="user-avatar user-avatar-small">
+            <%= membership.user.name.to_s.split.first(2).filter_map { |part| part.first }.join.upcase.presence || "U" %>
+          </span>
+          <span class="flex-grow-1">
+            <strong><%= membership.user.name %></strong>
+            <small><%= membership.user.email %> · <%= membership.role %></small>
+          </span>
+          <span class="badge text-bg-warning"><%= t("app.company_users.statuses.pending") %></span>
+        </div>
+      <% end %>
+
+      <% if @pending_requests.empty? %>
+        <div class="journey-empty">
+          <i class="fas fa-user-clock"></i>
+          <p><%= t("membership_workspace.no_selected_company_requests") %></p>
+        </div>
+      <% end %>
+    </div>
+  </section>
+<% end %>

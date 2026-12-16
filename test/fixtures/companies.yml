@@ -1,0 +1,29 @@
+one:
+  name: Empresa Um
+  slug: empresa-um
+  email: empresa1@example.com
+  phone: "1130000001"
+  address: Avenida Um
+  city: São Paulo
+  city_code: "3550308"
+  zip_code: "01001000"
+  province: SP
+  country: Brasil
+  created_by: <%= ActiveRecord::FixtureSet.identify(:one) %>
+  document: "11111111000101"
+  document_type: CNPJ
+
+two:
+  name: Empresa Dois
+  slug: empresa-dois
+  email: empresa2@example.com
+  phone: "1130000002"
+  address: Avenida Dois
+  city: São Paulo
+  city_code: "3550308"
+  zip_code: "01002000"
+  province: SP
+  country: Brasil
+  created_by: <%= ActiveRecord::FixtureSet.identify(:two) %>
+  document: "22222222000102"
+  document_type: CNPJ

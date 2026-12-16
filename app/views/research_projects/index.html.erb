@@ -1,0 +1,129 @@
+<% content_for :title, t("journey.research.title") %>
+
+<%= render "shared/flash" %>
+<div class="page-heading">
+  <div class="page-heading-copy">
+    <span class="page-eyebrow"><%= t("journey.research.eyebrow") %></span>
+    <h1><%= t("journey.research.title") %><%= render "shared/help_icon", key: "research_projects" %></h1>
+    <p><%= t("journey.research.subtitle") %></p>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    <%= link_to research_portfolios_path, class: "btn btn-outline-primary" do %>
+      <i class="fas fa-folder-tree me-2" aria-hidden="true"></i><%= t("platform_organization.navigation.research_projects") %>
+    <% end %>
+    <div class="btn-group" role="group" aria-label="<%= t("journey.research.import.action") %>">
+      <%= link_to import_research_projects_path, class: "btn btn-light border" do %>
+        <i class="fas fa-file-import me-2" aria-hidden="true"></i><%= t("journey.research.import.action") %>
+      <% end %>
+      <button type="button" class="btn btn-light border" data-bs-toggle="modal" data-bs-target="#researchImportHelp" title="<%= t("journey.research.import.help.open") %>" aria-label="<%= t("journey.research.import.help.open") %>"><i class="fas fa-circle-question" aria-hidden="true"></i></button>
+    </div>
+    <%= link_to new_research_project_path, class: "btn btn-primary" do %>
+      <i class="fas fa-plus me-2"></i><%= t("journey.actions.new_research") %>
+    <% end %>
+  </div>
+</div>
+
+
+<% filters_open = @active_filter_count.positive? %>
+<%= form_with url: research_projects_path, method: :get, local: true, class: "journey-panel research-search mb-3", data: { turbo: false } do %>
+  <div class="research-search-bar">
+    <label class="visually-hidden" for="q"><%= t("journey.research.filters.q") %></label>
+    <div class="research-search-input">
+      <i class="fas fa-magnifying-glass" aria-hidden="true"></i>
+      <%= search_field_tag :q, params[:q], class: "form-control", placeholder: t("journey.research.filters.q_placeholder"), autocomplete: "off" %>
+    </div>
+    <label class="visually-hidden" for="status"><%= t("journey.research.filters.status") %></label>
+    <%= select_tag :status, options_for_select([[t("journey.research.filters.all_statuses"), "all"]] + ResearchProject.statuses.keys.map { |status| [t("journey.research.statuses.#{status}"), status] }, params[:status].presence || "all"), class: "form-select research-search-status", onchange: "this.form.requestSubmit()" %>
+    <button class="btn research-search-toggle <%= "is-active" if filters_open %>" type="button" data-bs-toggle="collapse" data-bs-target="#researchMoreFilters" aria-expanded="<%= filters_open %>" aria-controls="researchMoreFilters">
+      <i class="fas fa-sliders" aria-hidden="true"></i><span><%= t("journey.research.filters.more") %></span>
+      <% if filters_open %><span class="research-search-count" aria-label="<%= t("journey.research.filters.active_count", count: @active_filter_count) %>"><%= @active_filter_count %></span><% end %>
+    </button>
+    <button type="submit" class="btn btn-primary research-search-submit"><i class="fas fa-magnifying-glass" aria-hidden="true"></i><span><%= t("journey.research.filters.search") %></span></button>
+  </div>
+
+  <div class="collapse <%= "show" if filters_open %>" id="researchMoreFilters">
+    <div class="research-search-more">
+      <div><label class="form-label" for="author"><%= t("journey.research.filters.author") %></label><%= text_field_tag :author, params[:author], class: "form-control", placeholder: t("journey.research.filters.author_placeholder") %></div>
+      <div><label class="form-label" for="type"><%= t("journey.research.filters.type") %></label><%= select_tag :type, options_for_select(@filter_types, params[:type]), include_blank: t("journey.research.filters.any"), class: "form-select" %></div>
+      <div><label class="form-label" for="research_portfolio_id"><%= t("journey.research.filters.portfolio") %></label><%= select_tag :research_portfolio_id, options_for_select(@filter_portfolios, params[:research_portfolio_id]), include_blank: t("journey.research.filters.any"), class: "form-select" %></div>
+      <div><label class="form-label" for="journey_category_id"><%= t("journey.research.filters.category") %></label><%= select_tag :journey_category_id, options_for_select(@filter_categories, params[:journey_category_id]), include_blank: t("journey.research.filters.any"), class: "form-select" %></div>
+      <div><label class="form-label" for="ownership"><%= t("journey.research.filters.ownership") %></label><%= select_tag :ownership, options_for_select([[t("journey.research.filters.ownership_mine"), "mine"], [t("journey.research.filters.ownership_shared"), "shared"]], params[:ownership]), include_blank: t("journey.research.filters.any"), class: "form-select" %></div>
+      <div><label class="form-label" for="visibility"><%= t("journey.fields.visibility") %></label><%= select_tag :visibility, options_for_select(ResearchProject.visibilities.keys.map { |visibility| [t("journey.visibility.#{visibility}"), visibility] }, params[:visibility]), include_blank: t("journey.research.filters.any"), class: "form-select" %></div>
+      <fieldset class="research-search-dates">
+        <legend class="form-label"><%= t("journey.research.filters.created_between") %></legend>
+        <div>
+          <label class="visually-hidden" for="date_from"><%= t("journey.research.filters.date_from") %></label><%= date_field_tag :date_from, params[:date_from], class: "form-control" %>
+          <span aria-hidden="true">–</span>
+          <label class="visually-hidden" for="date_to"><%= t("journey.research.filters.date_to") %></label><%= date_field_tag :date_to, params[:date_to], class: "form-control" %>
+        </div>
+      </fieldset>
+    </div>
+  </div>
+<% end %>
+
+<div class="research-search-summary">
+  <div class="research-search-result">
+    <span><%= t("journey.research.filters.results", count: @research_projects.size) %></span>
+    <% if params.permit(*ResearchProjectsController::FILTER_KEYS).to_h.except("status").compact_blank.any? || ResearchProject.statuses.key?(params[:status]) %>
+      <%= link_to research_projects_path(clear: 1), class: "research-search-clear" do %><i class="fas fa-xmark" aria-hidden="true"></i><%= t("journey.research.filters.clear") %><% end %>
+    <% end %>
+  </div>
+</div>
+
+<div class="row g-4">
+  <% @research_projects.each do |project| %>
+    <% mine = project.user_id == current_user.id %>
+    <div class="col-lg-6">
+      <article class="journey-card h-100">
+        <div class="d-flex align-items-start gap-3">
+          <span class="journey-color-dot journey-color-dot-lg mt-2" style="background:<%= project.journey_category&.color || '#94a3b8' %>"></span>
+          <div class="flex-grow-1">
+            <div class="d-flex justify-content-between gap-2">
+              <div class="d-flex gap-2 flex-wrap">
+                <span class="badge bg-primary-subtle text-primary"><%= t("journey.research.statuses.#{project.status}") %></span>
+                <% if mine %>
+                  <span class="badge text-bg-light border"><%= t("journey.research.ownership.mine") %></span>
+                <% else %>
+                  <span class="badge text-bg-info-subtle text-info-emphasis"><%= t("journey.research.ownership.collaboration", name: project.user.name) %></span>
+                <% end %>
+              </div>
+              <% if mine %>
+                <div class="journey-category-order" aria-label="<%= t("journey.research.reorder") %>">
+                  <% if @research_project_positions[project.id].to_i.zero? %>
+                    <button class="btn btn-sm btn-light border" type="button" disabled aria-label="<%= t("journey.research.move_up") %>"><i class="fas fa-arrow-up"></i></button>
+                  <% else %>
+                    <%= button_to move_up_research_project_path(project), method: :patch, class: "btn btn-sm btn-light border", form: { class: "d-inline-flex" }, title: t("journey.research.move_up"), aria: { label: t("journey.research.move_up") } do %><i class="fas fa-arrow-up"></i><% end %>
+                  <% end %>
+                  <% if @research_project_positions[project.id] == @research_project_positions.size - 1 %>
+                    <button class="btn btn-sm btn-light border" type="button" disabled aria-label="<%= t("journey.research.move_down") %>"><i class="fas fa-arrow-down"></i></button>
+                  <% else %>
+                    <%= button_to move_down_research_project_path(project), method: :patch, class: "btn btn-sm btn-light border", form: { class: "d-inline-flex" }, title: t("journey.research.move_down"), aria: { label: t("journey.research.move_down") } do %><i class="fas fa-arrow-down"></i><% end %>
+                  <% end %>
+                </div>
+              <% end %>
+            </div>
+            <h2 class="h5 mt-3"><%= link_to project.title, project, class: "text-decoration-none text-dark" %></h2>
+            <p class="text-muted journey-clamp"><%= rich_text_excerpt(project.summary.presence || t("journey.research.no_summary")) %></p>
+            <div class="journey-meta">
+              <span><i class="fas fa-eye"></i><%= t("journey.visibility.#{project.visibility}") %></span>
+              <% if project.research_portfolio %>
+                <span><i class="fas fa-folder-tree"></i><%= link_to project.research_portfolio.name, project.research_portfolio, class: "text-reset" %></span>
+              <% end %>
+              <%= render "shared/institution_badges", institutions: project.research_institutions.sort_by(&:position) %>
+            </div>
+          </div>
+        </div>
+      </article>
+    </div>
+  <% end %>
+</div>
+
+<% if @research_projects.empty? %>
+  <div class="journey-panel journey-empty">
+    <i class="fas fa-microscope"></i>
+    <p><%= t("journey.research.empty") %></p>
+    <%= link_to t("journey.actions.new_research"), new_research_project_path, class: "btn btn-primary" %>
+  </div>
+<% end %>
+
+<% content_for :modals, render("import_help_modal") %>

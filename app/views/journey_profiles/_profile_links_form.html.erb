@@ -1,0 +1,12 @@
+<section class="border rounded p-3 mt-4" data-controller="nested-form">
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-3">
+    <div><h2 class="h5 mb-1"><%= t("journey.profile.links.title") %></h2><p class="text-muted mb-0"><%= t("journey.profile.links.hint") %></p></div>
+    <button type="button" class="btn btn-sm btn-outline-primary" data-action="nested-form#add"><i class="fas fa-link me-1"></i><%= t("journey.profile.links.add") %></button>
+  </div>
+  <div data-nested-form-target="container">
+    <%= form.fields_for :profile_links do |fields| %><%= render "profile_link_fields", fields: fields, profile_link_types: profile_link_types %><% end %>
+  </div>
+  <template data-nested-form-target="template">
+    <%= form.fields_for :profile_links, JourneyProfileLink.new, child_index: "NEW_RECORD" do |fields| %><%= render "profile_link_fields", fields: fields, profile_link_types: profile_link_types %><% end %>
+  </template>
+</section>

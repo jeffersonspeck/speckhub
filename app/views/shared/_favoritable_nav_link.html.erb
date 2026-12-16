@@ -1,0 +1,18 @@
+<% sublink = local_assigns.fetch(:sublink, true) %>
+<% favorited = @favorite_navigation_keys&.include?(key) %>
+<div class="<%= sublink ? "sidebar-sublink-row" : "sidebar-link-row" %>">
+  <%= link_to path, class: [(sublink ? "sidebar-sublink" : "sidebar-link"), ("is-active" if active)] do %>
+    <% if sublink %>
+      <i class="fas <%= icon %>"></i><span><%= label %></span>
+    <% else %>
+      <span class="sidebar-link-icon"><i class="fas <%= icon %>"></i></span><span><%= label %></span>
+    <% end %>
+  <% end %>
+  <%= button_to toggle_navigation_favorite_path, params: { key: key }, method: :post,
+        class: ["sidebar-favorite-btn", ("is-favorited" if favorited)],
+        form: { class: "sidebar-favorite-form" },
+        title: t(favorited ? "app.navigation.unfavorite" : "app.navigation.favorite"),
+        aria: { label: t(favorited ? "app.navigation.unfavorite" : "app.navigation.favorite"), pressed: favorited } do %>
+    <i class="<%= favorited ? "fas" : "far" %> fa-star"></i>
+  <% end %>
+</div>

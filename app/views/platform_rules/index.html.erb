@@ -1,0 +1,59 @@
+<div class="container-fluid py-3">
+  <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 mb-4">
+    <div>
+      <span class="page-eyebrow"><%= t("app.platform_rules.eyebrow") %></span>
+      <h1 class="h3 mb-1"><i class="fa-solid fa-shield-halved text-primary me-2"></i><%= t("app.platform_rules.title") %><%= render "shared/help_icon", key: "platform_rules" %></h1>
+      <p class="text-muted mb-0"><%= t("app.platform_rules.description") %></p>
+    </div>
+    <span class="badge rounded-pill text-bg-primary px-3 py-2"><i class="fa-solid fa-user-shield me-1"></i> <%= t("app.platform_rules.access") %></span>
+  </div>
+
+  <% if flash.any? %>
+    <% flash.each do |type, message| %>
+      <div class="alert <%= alert_class_for(type) %> alert-dismissible fade show" role="alert">
+        <%= message %>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button>
+      </div>
+    <% end %>
+  <% end %>
+
+  <div class="row g-4">
+    <% @platform_rules.each do |rule| %>
+      <div class="col-xl-4 col-md-6">
+        <article class="card border-0 shadow-sm h-100">
+          <div class="card-body p-4 d-flex flex-column">
+            <div class="d-flex justify-content-between align-items-start gap-3 mb-3">
+              <span class="metric-icon"><i class="fa-solid <%= rule.boolean? ? 'fa-toggle-on' : 'fa-gauge-high' %>"></i></span>
+              <span class="badge <%= rule.active? ? 'text-bg-success' : 'text-bg-secondary' %>"><%= rule.active? ? t('app.common.applied') : t('app.common.default') %></span>
+            </div>
+            <h2 class="h5"><%= rule.localized_name %></h2>
+            <p class="text-muted flex-grow-1"><%= rule.localized_description %></p>
+            <div class="bg-light rounded-3 p-3 mb-3">
+              <small class="text-muted d-block mb-1"><%= t("app.platform_rules.current_value") %></small>
+              <strong>
+                <% if rule.boolean? %>
+                  <%= ActiveModel::Type::Boolean.new.cast(rule.value) ? t('app.common.enabled') : t('app.common.disabled') %>
+                <% else %>
+                  <%= rule.value %>
+                <% end %>
+              </strong>
+            </div>
+            <div class="d-flex gap-2">
+              <%= link_to edit_platform_rule_path(rule), class: "btn btn-primary flex-grow-1" do %>
+                <i class="fa-solid fa-sliders me-1"></i> <%= t("app.common.configure") %>
+              <% end %>
+              <%= button_to toggle_platform_rule_path(rule), method: :patch,
+                    class: "btn #{rule.active? ? 'btn-outline-secondary' : 'btn-outline-success'}",
+                    title: rule.active? ? t("app.platform_rules.use_default") : t("app.platform_rules.apply_rule") do %>
+                <i class="fa-solid <%= rule.active? ? 'fa-pause' : 'fa-play' %>"></i>
+              <% end %>
+            </div>
+            <% if rule.updated_by %>
+              <small class="text-muted mt-3"><%= t("app.platform_rules.updated_by", name: rule.updated_by.name.presence || rule.updated_by.email) %></small>
+            <% end %>
+          </div>
+        </article>
+      </div>
+    <% end %>
+  </div>
+</div>

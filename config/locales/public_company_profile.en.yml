@@ -1,0 +1,14 @@
+en:
+  public_company_profile:
+    eyebrow: "Public profile"
+    contact: "Contact"
+    address: "Address"
+    website: "Website"
+    document: "Document"
+    members: "Members with a public profile"
+    no_public_members: "No members with a public profile yet."
+    public_research: "Public research"
+    views: "Views"
+    research_eyebrow: "Research and production"
+    research: "Linked research"
+    no_public_research: "No public research linked to this institution yet."

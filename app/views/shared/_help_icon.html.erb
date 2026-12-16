@@ -1,0 +1,4 @@
+<%# Renders a help icon that opens the manual entry for `key` in the global #help-modal, e.g. render "shared/help_icon", key: "events" %>
+<button type="button" class="btn btn-link btn-sm help-icon-btn p-0 ms-2" data-controller="help" data-help-key-value="<%= key %>" data-action="help#open" aria-label="<%= t("app.common.help") %>" title="<%= t("app.common.help") %>">
+  <i class="fas fa-circle-question"></i>
+</button>

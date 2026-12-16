@@ -1,0 +1,151 @@
+<% content_for :title, t("community.discussions.title") %>
+
+<div class="page-heading">
+  <div class="page-heading-copy">
+    <span class="page-eyebrow"><%= t("community.eyebrow") %></span>
+    <h1><%= t("community.discussions.title") %><%= render "shared/help_icon", key: "discussions" %></h1>
+    <p><%= t("community.discussions.subtitle") %></p>
+  </div>
+
+  <% unless current_user.master? %>
+    <%= link_to new_discussion_path, class: "btn btn-primary" do %>
+      <i class="fas fa-plus me-2"></i><%= t("community.discussions.new") %>
+    <% end %>
+  <% end %>
+</div>
+
+<section class="journey-panel forum-search-panel mb-4">
+  <div class="journey-panel-header">
+    <div>
+      <span><%= t("community.discussions.filters.eyebrow") %></span>
+      <h2><%= t("community.discussions.filters.title") %></h2>
+    </div>
+  </div>
+
+  <%= form_with url: discussions_path, method: :get, class: "forum-search-form" do |form| %>
+    <div class="forum-search-query">
+      <%= form.label :q, t("community.discussions.filters.query"), class: "form-label" %>
+      <div class="input-group">
+        <span class="input-group-text"><i class="fas fa-search"></i></span>
+        <%= form.search_field :q,
+              value: params[:q],
+              placeholder: t("community.discussions.search"),
+              class: "form-control" %>
+      </div>
+    </div>
+
+    <div class="forum-filter-grid">
+      <div>
+        <%= form.label :scope, t("community.discussions.filters.scope"), class: "form-label" %>
+        <%= form.select :scope,
+              options_for_select([
+                [t("community.discussions.filters.scopes.all"), ""],
+                [t("community.discussions.filters.scopes.mine"), "mine"]
+              ], params[:scope]),
+              {},
+              class: "form-select" %>
+      </div>
+
+      <div>
+        <%= form.label :status, t("community.discussions.filters.status"), class: "form-label" %>
+        <% available_statuses = Discussion.statuses.keys.reject { |status| status == "hidden" && !(current_user.admin? || current_user.master?) } %>
+        <%= form.select :status,
+              options_for_select(
+                [[t("community.discussions.filters.statuses.all"), ""]] +
+                  available_statuses.map { |status| [t("community.discussions.statuses.#{status}"), status] },
+                params[:status]
+              ),
+              {},
+              class: "form-select" %>
+      </div>
+
+      <div>
+        <%= form.label :date_from, t("community.discussions.filters.date_from"), class: "form-label" %>
+        <%= form.date_field :date_from, value: params[:date_from], class: "form-control" %>
+      </div>
+
+      <div>
+        <%= form.label :date_to, t("community.discussions.filters.date_to"), class: "form-label" %>
+        <%= form.date_field :date_to, value: params[:date_to], class: "form-control" %>
+      </div>
+
+      <div>
+        <%= form.label :sort, t("community.discussions.filters.sort"), class: "form-label" %>
+        <%= form.select :sort,
+              options_for_select([
+                [t("community.discussions.filters.sorts.recent_activity"), "recent_activity"],
+                [t("community.discussions.filters.sorts.newest"), "newest"],
+                [t("community.discussions.filters.sorts.oldest"), "oldest"],
+                [t("community.discussions.filters.sorts.most_commented"), "most_commented"]
+              ], params[:sort].presence || "recent_activity"),
+              {},
+              class: "form-select" %>
+      </div>
+    </div>
+
+    <div class="forum-search-actions">
+      <%= form.submit t("app.common.search"), class: "btn btn-primary" %>
+      <%= link_to discussions_path, class: "btn btn-light border" do %>
+        <i class="fas fa-rotate-left me-2"></i><%= t("community.discussions.filters.clear") %>
+      <% end %>
+    </div>
+  <% end %>
+</section>
+
+<div class="d-flex align-items-center justify-content-between gap-3 mb-3">
+  <p class="text-muted small mb-0">
+    <%= t("community.discussions.results", count: @discussions.total_count) %>
+  </p>
+</div>
+
+<div class="d-grid gap-3">
+  <% @discussions.each do |discussion| %>
+    <article id="<%= dom_id(discussion) %>" class="journey-card forum-discussion-card">
+      <div class="forum-discussion-card-main">
+        <div class="flex-grow-1 min-w-0">
+          <div class="journey-meta">
+            <%= community_author(discussion) %>
+            <span><i class="fas fa-calendar"></i><%= l(discussion.created_at, format: :short) %></span>
+            <span><i class="fas fa-clock-rotate-left"></i><%= t("community.discussions.last_activity", date: l(discussion.updated_at, format: :short)) %></span>
+          </div>
+
+          <h2 class="h5 mt-2 mb-2">
+            <%= link_to discussion.title, discussion, class: "text-dark text-decoration-none" %>
+          </h2>
+
+          <div class="forum-discussion-excerpt journey-prose journey-clamp">
+            <%= rich_text_content(discussion.body) %>
+          </div>
+        </div>
+
+        <span class="badge text-bg-<%= discussion.open? ? "success" : "secondary" %>">
+          <%= t("community.discussions.statuses.#{discussion.status}") %>
+        </span>
+      </div>
+
+      <div class="forum-discussion-card-footer">
+        <span class="forum-comment-count">
+          <i class="fas fa-comments"></i>
+          <%= t("community.discussions.comments_count", count: discussion.comments_count) %>
+        </span>
+        <%= link_to discussion_path(discussion), class: "btn btn-sm btn-outline-primary" do %>
+          <%= t("community.discussions.open") %><i class="fas fa-arrow-right ms-2"></i>
+        <% end %>
+      </div>
+    </article>
+  <% end %>
+</div>
+
+<% if @discussions.empty? %>
+  <div class="journey-panel journey-empty">
+    <i class="fas fa-comments"></i>
+    <p><%= t("community.discussions.empty") %></p>
+    <% unless current_user.master? %>
+      <%= link_to t("community.discussions.new"), new_discussion_path, class: "btn btn-primary" %>
+    <% end %>
+  </div>
+<% end %>
+
+<% if @discussions.total_pages > 1 %>
+  <div class="mt-4"><%= paginate @discussions %></div>
+<% end %>

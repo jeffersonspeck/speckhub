@@ -1,0 +1,35 @@
+<span class="nav-eyebrow"><%= t("platform_organization.master.administration") %></span>
+<div class="sidebar-group is-open">
+  <button class="sidebar-group-toggle is-current" type="button" data-panel-nav-toggle aria-expanded="true"><span class="sidebar-link-icon"><i class="fas fa-user-shield"></i></span><span><%= t("platform_organization.master.site_management") %></span><i class="fas fa-chevron-down sidebar-chevron"></i></button>
+  <div class="sidebar-submenu">
+    <%= link_to users_path, class: ["sidebar-sublink", ("is-active" if controller_name == "users")] do %><i class="fas fa-users-gear"></i><span><%= t("app.navigation.users") %></span><% end %>
+    <%= link_to companies_path, class: ["sidebar-sublink", ("is-active" if controller_name == "companies")] do %><i class="fas fa-building"></i><span><%= t("app.navigation.institutions") %></span><% end %>
+    <%= link_to platform_rules_path, class: ["sidebar-sublink", ("is-active" if controller_name == "platform_rules")] do %><i class="fas fa-shield-halved"></i><span><%= t("app.navigation.platform_rules") %></span><% end %>
+    <%= link_to curriculum_item_types_path, class: ["sidebar-sublink", ("is-active" if controller_name == "curriculum_item_types")] do %><i class="fas fa-list-check"></i><span><%= t("app.navigation.curriculum_item_types") %></span><% end %>
+    <%= link_to research_project_types_path, class: ["sidebar-sublink", ("is-active" if controller_name == "research_project_types")] do %><i class="fas fa-diagram-project"></i><span><%= t("app.navigation.research_project_types") %></span><% end %>
+    <%= link_to contributor_roles_path, class: ["sidebar-sublink", ("is-active" if controller_name == "contributor_roles")] do %><i class="fas fa-user-tag"></i><span><%= t("app.navigation.contributor_roles") %></span><% end %>
+    <%= link_to profile_link_types_path, class: ["sidebar-sublink", ("is-active" if controller_name == "profile_link_types")] do %><i class="fas fa-address-card"></i><span><%= t("app.navigation.profile_link_types") %></span><% end %>
+    <%= link_to content_reports_path, class: ["sidebar-sublink", ("is-active" if controller_name == "content_reports")] do %><i class="fas fa-shield-halved"></i><span><%= t("app.navigation.content_reports") %></span><% end %>
+    <%= link_to edit_profile_seo_setting_path, class: ["sidebar-sublink", ("is-active" if controller_name == "profile_seo_settings")] do %><i class="fab fa-google"></i><span><%= t("app.navigation.profile_seo") %></span><% end %>
+    <%= link_to certificate_elements_path, class: ["sidebar-sublink", ("is-active" if controller_name == "certificate_elements")] do %><i class="fas fa-shapes"></i><span><%= t("app.navigation.elements") %></span><% end %>
+    <%= link_to supporters_path, class: ["sidebar-sublink", ("is-active" if controller_name == "supporters")] do %><i class="fas fa-handshake"></i><span><%= t("app.navigation.supporters") %></span><% end %>
+    <%= link_to edit_about_content_path, class: ["sidebar-sublink", ("is-active" if controller_name == "about_contents")] do %><i class="fas fa-circle-info"></i><span><%= t("app.navigation.about_content") %></span><% end %>
+    <%= link_to help_contents_path, class: ["sidebar-sublink", ("is-active" if controller_name == "help_contents")] do %><i class="fas fa-circle-question"></i><span><%= t("app.navigation.help_manual") %></span><% end %>
+  </div>
+</div>
+<div class="sidebar-group <%= "is-open" if institution_section_active %>">
+  <button class="sidebar-group-toggle <%= "is-current" if institution_section_active %>" type="button" data-panel-nav-toggle aria-expanded="<%= institution_section_active %>"><span class="sidebar-link-icon"><i class="fas fa-building-circle-check"></i></span><span><%= t("platform_organization.master.institution_data") %></span><i class="fas fa-chevron-down sidebar-chevron"></i></button>
+  <div class="sidebar-submenu">
+    <%= link_to companies_path, class: "sidebar-sublink" do %><i class="fas fa-right-left"></i><span><%= t("platform_organization.context.choose") %></span><% end %>
+    <% if selected_company %>
+      <%= link_to company_users_path, class: ["sidebar-sublink", ("is-active" if controller_name == "company_users")] do %><i class="fas fa-user-group"></i><span><%= t("app.navigation.institutional_links") %></span><% end %>
+      <%= link_to company_roles_path, class: ["sidebar-sublink", ("is-active" if controller_name == "company_roles")] do %><i class="fas fa-id-badge"></i><span><%= t("app.navigation.institution_roles") %></span><% end %>
+      <%= link_to company_relationships_path, class: ["sidebar-sublink", ("is-active" if controller_name == "company_relationships")] do %><i class="fas fa-sitemap"></i><span><%= t("app.navigation.institution_structure") %></span><% end %>
+      <%= link_to company_radar_items_path(selected_company), class: ["sidebar-sublink", ("is-active" if controller_name == "company_radar_items")] do %><i class="fas fa-satellite-dish"></i><span><%= t("app.navigation.company_radar") %></span><% end %>
+      <%= link_to company_events_path(selected_company), class: ["sidebar-sublink", ("is-active" if controller_name == "events")] do %><i class="fas fa-calendar-check"></i><span><%= t("app.navigation.events") %></span><% end %>
+      <%= link_to event_participants_path, class: ["sidebar-sublink", ("is-active" if controller_name == "event_participants")] do %><i class="fas fa-users"></i><span><%= t("app.navigation.registrations") %></span><% end %>
+      <%= link_to certificate_templates_path, class: ["sidebar-sublink", ("is-active" if controller_name == "certificate_templates")] do %><i class="fas fa-file-signature"></i><span><%= t("app.navigation.certificate_templates") %></span><% end %>
+      <%= link_to company_links_path(selected_company), class: ["sidebar-sublink", ("is-active" if controller_name == "links")] do %><i class="fas fa-link"></i><span><%= t("app.navigation.links_qr") %></span><% end %>
+    <% end %>
+  </div>
+</div>

@@ -1,0 +1,9 @@
+en:
+  app:
+    company_users:
+      membership: "My membership"
+      linked: "Linked"
+      invitation_pending: "Invitation to accept"
+  journey:
+    research_portfolios:
+      select_type: "Select a project type"

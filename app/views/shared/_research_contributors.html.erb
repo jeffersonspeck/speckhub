@@ -1,0 +1,28 @@
+<% if contributors.any? %>
+  <% contributable = contributors.first.contributable %>
+  <% alertable = contributable.user_id == current_user.id ? contributors.select(&:alertable?) : [] %>
+  <section class="journey-panel mt-4" id="contributors">
+    <div class="journey-panel-header"><div><span><%= t("research_collaboration.team") %></span><h2><%= t("research_collaboration.title") %></h2></div>
+      <% if alertable.any? %><%= button_to polymorphic_path([ contributable, :contributor_alert ]), class: "btn btn-sm btn-outline-primary text-nowrap", title: t("research_collaboration.alerts.hint"), form: { data: { turbo_confirm: t("research_collaboration.alerts.confirm", count: alertable.size) } } do %><i class="fas fa-paper-plane me-2"></i><%= t("research_collaboration.alerts.resend_all") %><% end %><% end %>
+    </div>
+    <div class="p-4 row g-3">
+      <% contributors.each do |contributor| %>
+        <div class="col-md-6">
+          <article class="border rounded p-3 h-100">
+            <div class="d-flex justify-content-between gap-2"><strong><%= contributor.name %></strong><% if contributor.registered? %><span class="badge text-bg-primary"><%= t("research_collaboration.registered") %></span><% end %></div>
+            <% if contributor.contributor_role&.name.present? %><div><%= contributor.contributor_role.name %></div><% end %>
+            <% if (institution = contributor.company&.name.presence || contributor.affiliation.presence) %><small class="text-muted d-block"><%= institution %></small><% end %>
+            <% if contributor.email.present? %><small class="text-muted d-block"><%= mail_to contributor.email %></small><% end %>
+            <% if contributor.orcid.present? %><small class="text-muted d-block">ORCID: <%= contributor.orcid %></small><% end %>
+            <% if alertable.include?(contributor) %>
+              <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mt-2">
+                <small class="text-muted"><%= t(contributor.registered? ? "research_collaboration.alerts.awaiting_answer" : "research_collaboration.alerts.awaiting_account") %></small>
+                <%= button_to polymorphic_path([ contributable, :contributor_alert ]), params: { contributor_id: contributor.id }, class: "btn btn-sm btn-light border" do %><i class="fas fa-paper-plane me-2"></i><%= t("research_collaboration.alerts.resend") %><% end %>
+              </div>
+            <% end %>
+          </article>
+        </div>
+      <% end %>
+    </div>
+  </section>
+<% end %>

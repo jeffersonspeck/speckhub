@@ -1,0 +1,42 @@
+<%# Explains the spreadsheet the importer understands (ResearchProjects::SpreadsheetImporter). %>
+<div class="modal fade" id="researchImportHelp" tabindex="-1" aria-labelledby="researchImportHelpTitle" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
+    <div class="modal-content import-help">
+      <div class="modal-header">
+        <div>
+          <span class="page-eyebrow"><%= t("journey.research.import.help.eyebrow") %></span>
+          <h2 class="modal-title h5" id="researchImportHelpTitle"><%= t("journey.research.import.help.title") %></h2>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="<%= t("app.common.close") %>"></button>
+      </div>
+      <div class="modal-body">
+        <p><%= t("journey.research.import.help.intro") %></p>
+
+        <div class="table-responsive">
+          <table class="table table-sm align-middle import-help-table">
+            <caption class="visually-hidden"><%= t("journey.research.import.help.columns_caption") %></caption>
+            <thead><tr><th scope="col"><%= t("journey.research.import.help.column") %></th><th scope="col"><%= t("journey.research.import.help.content") %></th><th scope="col"><%= t("journey.research.import.help.example") %></th></tr></thead>
+            <tbody>
+              <% t("journey.research.import.help.columns").each do |column| %>
+                <tr>
+                  <th scope="row"><code><%= column[:name] %></code><% if column[:required] %> <span class="badge text-bg-danger-subtle text-danger-emphasis"><%= t("journey.research.import.help.required") %></span><% end %></th>
+                  <td><%= column[:content] %></td>
+                  <td class="text-muted"><%= column[:example] %></td>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 class="h6 mt-3"><%= t("journey.research.import.help.rules_title") %></h3>
+        <ul class="import-help-rules">
+          <% t("journey.research.import.help.rules").each do |rule| %><li><%= rule %></li><% end %>
+        </ul>
+      </div>
+      <div class="modal-footer">
+        <%= link_to "/modelos/modelo-importacao-pesquisas.csv", class: "btn btn-light border", download: "modelo-importacao-pesquisas.csv" do %><i class="fas fa-download me-2" aria-hidden="true"></i><%= t("journey.research.import.help.download") %><% end %>
+        <%= link_to import_research_projects_path, class: "btn btn-primary" do %><i class="fas fa-file-import me-2" aria-hidden="true"></i><%= t("journey.research.import.action") %><% end %>
+      </div>
+    </div>
+  </div>
+</div>

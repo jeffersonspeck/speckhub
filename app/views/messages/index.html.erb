@@ -1,0 +1,30 @@
+<% content_for :title, t("messages.index.title") %>
+
+<div class="page-heading">
+  <div class="page-heading-copy">
+    <span class="page-eyebrow"><%= t("messages.index.eyebrow") %></span>
+    <h1><%= t("messages.index.title") %></h1>
+    <p><%= t("messages.index.subtitle") %></p>
+  </div>
+</div>
+
+<section class="journey-panel">
+  <% if @messages.any? %>
+    <div class="journey-list">
+      <% @messages.each do |message| %>
+        <div class="journey-list-item align-items-start <%= "is-unread fw-semibold" unless message.read? %>">
+          <span class="user-avatar user-avatar-small">
+            <% if message.sender.photo? %><img src="<%= message.sender.photo %>" alt=""><% else %><%= message.sender.name.to_s.split.first(2).filter_map { |part| part.first }.join.upcase.presence || "U" %><% end %>
+          </span>
+          <span class="flex-grow-1">
+            <strong><%= message.sender.name.presence || message.sender.anonymized_email %></strong>
+            <small class="text-muted d-block mb-1"><%= l(message.created_at, format: :short) %></small>
+            <p class="mb-0"><%= simple_format(message.body) %></p>
+          </span>
+        </div>
+      <% end %>
+    </div>
+  <% else %>
+    <div class="journey-empty"><p><%= t("messages.index.empty") %></p></div>
+  <% end %>
+</section>

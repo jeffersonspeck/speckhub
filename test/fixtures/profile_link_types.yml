@@ -1,0 +1,23 @@
+lattes:
+  name: Currículo Lattes
+  code: lattes
+  icon_class: fas fa-id-card
+  placeholder: https://lattes.cnpq.br/0000000000000000
+  position: 0
+  active: true
+
+orcid:
+  name: ORCID
+  code: orcid
+  icon_class: fab fa-orcid
+  placeholder: https://orcid.org/0000-0000-0000-0000
+  position: 1
+  active: true
+
+inactive:
+  name: Serviço descontinuado
+  code: discontinued
+  icon_class: fas fa-link
+  placeholder: https://example.org/profile
+  position: 20
+  active: false

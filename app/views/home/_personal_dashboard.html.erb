@@ -1,0 +1,37 @@
+<% favorite_navigation_entries = resolved_favorite_navigation_items(@selected_company) %>
+<section class="dashboard-panel mb-4">
+  <header class="dashboard-panel-header"><div><h2><%= t('platform_organization.dashboard.favorites') %></h2><p><%= t('platform_organization.dashboard.favorites_hint') %></p></div></header>
+  <% if favorite_navigation_entries.any? %>
+    <div class="quick-actions">
+      <% favorite_navigation_entries.each do |entry| %>
+        <%= link_to entry[:path], class: "quick-action" do %><span class="quick-action-icon"><i class="fas <%= entry[:item].icon %>"></i></span><span class="quick-action-copy"><strong><%= t(entry[:item].label_key) %></strong></span><i class="fas fa-chevron-right"></i><% end %>
+      <% end %>
+    </div>
+  <% else %>
+    <p class="text-muted mb-0 px-4 pb-4"><%= t('platform_organization.dashboard.no_favorites') %></p>
+  <% end %>
+</section>
+
+<section class="dashboard-grid">
+  <article class="dashboard-panel"><header class="dashboard-panel-header"><div><h2><%= t('platform_organization.dashboard.my_information') %></h2><p><%= t('platform_organization.dashboard.my_information_hint') %></p></div></header><div class="quick-actions">
+    <%= link_to my_profile_path, class: "quick-action" do %><span class="quick-action-icon"><i class="fas fa-address-card"></i></span><span class="quick-action-copy"><strong><%= t('app.navigation.my_profile') %></strong><small><%= t('platform_organization.dashboard.profile_hint') %></small></span><i class="fas fa-chevron-right"></i><% end %>
+    <%= link_to curriculum_items_path, class: "quick-action" do %><span class="quick-action-icon"><i class="fas fa-id-card"></i></span><span class="quick-action-copy"><strong><%= t('app.navigation.curriculum') %></strong><small><%= t('platform_organization.dashboard.curriculum_count', count: @curriculum_items_count) %></small></span><i class="fas fa-chevron-right"></i><% end %>
+    <%= link_to my_certificates_path, class: "quick-action" do %><span class="quick-action-icon"><i class="fas fa-award"></i></span><span class="quick-action-copy"><strong><%= t('app.navigation.my_certificates') %></strong><small><%= t('platform_organization.dashboard.certificates_hint') %></small></span><i class="fas fa-chevron-right"></i><% end %>
+  </div></article>
+  <aside class="dashboard-panel"><header class="dashboard-panel-header"><div><h2><%= t('platform_organization.dashboard.my_research_area') %></h2><p><%= t('platform_organization.dashboard.my_research_hint') %></p></div></header><div class="quick-actions">
+    <%= link_to research_portfolios_path, class: "quick-action" do %><span class="quick-action-icon"><i class="fas fa-folder-tree"></i></span><span class="quick-action-copy"><strong><%= t('platform_organization.navigation.research_projects') %></strong><small><%= t('platform_organization.dashboard.projects_hint') %></small></span><i class="fas fa-chevron-right"></i><% end %>
+    <%= link_to research_projects_path, class: "quick-action" do %><span class="quick-action-icon"><i class="fas fa-microscope"></i></span><span class="quick-action-copy"><strong><%= t('app.navigation.research') %></strong><small><%= t('platform_organization.dashboard.research_hint') %></small></span><i class="fas fa-chevron-right"></i><% end %>
+  </div></aside>
+</section>
+
+<%= render "home/radars", pins: @radar_pins %>
+
+<details class="dashboard-summary">
+  <summary><%= t('platform_organization.dashboard.summary') %></summary>
+  <section class="dashboard-metrics" aria-label="<%= t('platform_organization.dashboard.personal_metrics') %>">
+    <article class="metric-card"><div class="metric-top"><span class="metric-icon"><i class="fas fa-ticket"></i></span></div><strong class="metric-value"><%= @registrations_count %></strong><span class="metric-label"><%= t('platform_organization.dashboard.my_registrations') %></span></article>
+    <article class="metric-card is-emerald"><div class="metric-top"><span class="metric-icon"><i class="fas fa-award"></i></span></div><strong class="metric-value"><%= @personal_certificates_count %></strong><span class="metric-label"><%= t('platform_organization.dashboard.my_certificates') %></span></article>
+    <article class="metric-card is-sky"><div class="metric-top"><span class="metric-icon"><i class="fas fa-microscope"></i></span></div><strong class="metric-value"><%= @research_count %></strong><span class="metric-label"><%= t('platform_organization.dashboard.my_research') %></span></article>
+    <article class="metric-card is-amber"><div class="metric-top"><span class="metric-icon"><i class="fas fa-folder-tree"></i></span></div><strong class="metric-value"><%= @research_portfolios_count %></strong><span class="metric-label"><%= t('platform_organization.dashboard.my_projects') %></span></article>
+  </section>
+</details>

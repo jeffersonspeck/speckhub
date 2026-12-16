@@ -1,0 +1,63 @@
+<% content_for :title, t("research_collaboration.mine.title") %>
+
+<%= render "shared/flash" %>
+<section class="journey-panel">
+  <div class="journey-panel-header">
+    <div>
+      <span><%= t("research_collaboration.mine.eyebrow") %></span>
+      <h2><%= t("research_collaboration.mine.pending_title") %></h2>
+    </div>
+    <span class="badge text-bg-warning"><%= @pending_contributions.size %></span>
+  </div>
+
+  <div class="journey-list">
+    <% @pending_contributions.each do |contributor| %>
+      <div class="journey-list-item">
+        <span class="flex-grow-1">
+          <strong><%= contributor.contributable_title %></strong>
+          <small>
+            <%= t("research_collaboration.mine.contributable_types.#{contributor.contributable_type}") %>
+            <% if contributor.contributable&.user %> · <%= t("research_collaboration.mine.invited_by", name: contributor.contributable.user.name) %><% end %>
+          </small>
+        </span>
+        <%= button_to t("research_collaboration.mine.accept"), accept_research_contributor_path(contributor), method: :patch, class: "btn btn-sm btn-primary" %>
+        <%= button_to t("research_collaboration.mine.decline"), decline_research_contributor_path(contributor), method: :patch, class: "btn btn-sm btn-outline-danger", form: { data: { turbo_confirm: t("research_collaboration.mine.confirm_decline") } } %>
+      </div>
+    <% end %>
+
+    <% if @pending_contributions.empty? %>
+      <div class="journey-empty">
+        <i class="fas fa-inbox"></i>
+        <p><%= t("research_collaboration.mine.no_pending") %></p>
+      </div>
+    <% end %>
+  </div>
+</section>
+
+<section class="journey-panel mt-4">
+  <div class="journey-panel-header">
+    <div>
+      <span><%= t("research_collaboration.mine.eyebrow") %></span>
+      <h2><%= t("research_collaboration.mine.active_title") %></h2>
+    </div>
+  </div>
+
+  <div class="journey-list">
+    <% @active_contributions.each do |contributor| %>
+      <div class="journey-list-item">
+        <span class="flex-grow-1">
+          <strong><%= contributor.contributable_title %></strong>
+          <small><%= t("research_collaboration.mine.contributable_types.#{contributor.contributable_type}") %></small>
+        </span>
+        <%= button_to t("research_collaboration.mine.leave"), research_contributor_path(contributor), method: :delete, class: "btn btn-sm btn-outline-danger", form: { data: { turbo_confirm: t("research_collaboration.mine.confirm_leave") } } %>
+      </div>
+    <% end %>
+
+    <% if @active_contributions.empty? %>
+      <div class="journey-empty">
+        <i class="fas fa-people-group"></i>
+        <p><%= t("research_collaboration.mine.no_active") %></p>
+      </div>
+    <% end %>
+  </div>
+</section>

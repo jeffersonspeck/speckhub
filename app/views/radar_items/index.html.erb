@@ -1,0 +1,54 @@
+<% title = t(@company ? "app.navigation.company_radar" : "radar.title") %>
+<% new_path = @company ? new_company_radar_item_path(@company) : new_radar_item_path %>
+<% can_add = @company.nil? || can?(:create, RadarItem.new(company: @company)) %>
+<% filtering = params[:kind].present? || params[:research_project_id].present? || params[:research_scope].present? %>
+<% content_for :title, title %>
+<%= render "shared/flash" %>
+<div class="page-heading">
+  <div class="page-heading-copy"><%# The institutional area already shows the title. %><% unless @company %><span class="page-eyebrow"><%= t("radar.eyebrow") %></span><h1><%= title %></h1><% end %><p><%= t(@company ? "radar.company_subtitle" : "radar.subtitle") %></p></div>
+  <div class="d-flex flex-shrink-0 flex-wrap gap-2 text-nowrap">
+    <button type="button" class="btn btn-light border" data-bs-toggle="collapse" data-bs-target="#radar-filters" aria-expanded="<%= filtering %>" aria-controls="radar-filters"><i class="fas fa-filter me-2"></i><%= t("radar.filters.apply") %></button>
+    <%= render "radar_items/pin_button", company: @company %>
+    <% if can_add %><%= link_to new_path, class: "btn btn-primary" do %><i class="fas fa-plus me-2"></i><%= t("radar.new") %><% end %><% end %>
+  </div>
+</div>
+
+<div class="<%= class_names("collapse", show: filtering) %>" id="radar-filters">
+<%= form_with url: radar_list_path, method: :get, class: "journey-panel p-3 p-lg-4 mb-4" do %>
+  <div class="row g-3 align-items-end">
+    <div class="<%= @company ? "col-md-4" : "col-md-6 col-xl-2" %>"><%= label_tag :kind, t("radar.filters.kind"), class: "form-label" %><%= select_tag :kind, options_for_select(RadarItem.kinds.keys.map { |kind| [t("radar.kinds.#{kind}"), kind] }, params[:kind]), include_blank: t("radar.filters.all_kinds"), class: "form-select" %></div>
+    <% unless @company %>
+      <% selected_text = params[:research_project_id] == "none" ? t("radar.filters.without_research") : @filtered_research&.title %>
+      <div class="col-md-6 col-xl-4"><%= label_tag :research_scope, t("radar.filters.research_scope"), class: "form-label" %><%= select_tag :research_scope, options_for_select(RadarItemsController::RESEARCH_SCOPES.keys.map { |scope| [t("radar.filters.research_scopes.#{scope}"), scope] }, params[:research_scope]), include_blank: t("radar.filters.research_scopes.any"), class: "form-select" %></div>
+      <div class="col-md-8 col-xl-4"><%= render "shared/autocomplete_field", id: "research_project_id", name: "research_project_id", label: t("radar.filters.research"), url: autocomplete_path(resource: "research_projects", context: "radar_filter"), browse: true, strict: true, selected_id: (params[:research_project_id] if selected_text), selected_text: selected_text, placeholder: t("radar.filters.all_research") %></div>
+    <% end %>
+    <div class="<%= @company ? "col-md-2" : "col-md-4 col-xl-2" %>"><button type="submit" class="btn btn-primary w-100"><i class="fas fa-filter me-2"></i><%= t("radar.filters.apply") %></button></div>
+  </div>
+<% end %>
+</div>
+
+<% if [@radar.upcoming, @radar.undated, @radar.finished].all?(&:empty?) %>
+  <div class="journey-panel journey-empty"><i class="fas fa-satellite-dish"></i><p><%= t(filtering ? "radar.empty_filter" : (@company ? "radar.company_empty" : "radar.empty")) %></p><% if can_add %><%= link_to t("radar.new"), new_path, class: "btn btn-primary" %><% end %></div>
+<% else %>
+  <div class="row g-4 <%= class_names("radar-screen", "radar-screen-company": @company) %>">
+    <div class="col-xl-7"><div class="journey-panel p-3 p-lg-4"><%= render "radar_items/radar", radar: @radar %></div></div>
+    <div class="col-xl-5">
+      <section class="journey-panel">
+        <div class="journey-panel-header"><div><h2><%= t("radar.upcoming") %></h2></div></div>
+        <div class="radar-rows radar-rows-upcoming">
+          <% @radar.upcoming.each do |item, milestone| %><%= render "radar_items/row", item: item, milestone: milestone %><% end %>
+          <% if @radar.upcoming.empty? %><p class="text-muted p-3 mb-0"><%= t("radar.no_upcoming") %></p><% end %>
+        </div>
+      </section>
+      <% { undated: @radar.undated, finished: @radar.finished }.each do |group, items| %>
+        <% next if items.empty? %>
+        <section class="journey-panel mt-4">
+          <div class="journey-panel-header"><div><h2><%= t("radar.#{group}") %></h2></div></div>
+          <div class="radar-rows"><% items.each do |item| %><%= render "radar_items/row", item: item %><% end %></div>
+        </section>
+      <% end %>
+    </div>
+  </div>
+<% end %>
+
+<% unless @company %><%= render "radar_items/public", items: @public_items, query: params[:public_q] %><% end %>

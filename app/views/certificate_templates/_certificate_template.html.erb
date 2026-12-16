@@ -1,0 +1,42 @@
+<div id="<%= dom_id certificate_template %>">
+  <p>
+    <strong><%= CertificateTemplate.human_attribute_name(:company) %>:</strong>
+    <%= certificate_template.company_id %>
+  </p>
+
+  <p>
+    <strong><%= CertificateTemplate.human_attribute_name(:user) %>:</strong>
+    <%= certificate_template.user_id %>
+  </p>
+
+  <p>
+    <strong><%= CertificateTemplate.human_attribute_name(:name) %>:</strong>
+    <%= certificate_template.name %>
+  </p>
+
+  <p>
+    <strong><%= CertificateTemplate.human_attribute_name(:description) %>:</strong>
+    <%= rich_text_content(certificate_template.description) %>
+  </p>
+
+  <p>
+    <strong><%= CertificateTemplate.human_attribute_name(:background_image) %>:</strong>
+    <%= certificate_template.background_image %>
+  </p>
+
+  <p>
+    <strong><%= CertificateTemplate.human_attribute_name(:layout_structure) %>:</strong>
+    <%= certificate_template.layout_structure %>
+  </p>
+
+  <p>
+    <strong><%= CertificateTemplate.human_attribute_name(:is_public) %>:</strong>
+    <%= certificate_template.is_public %>
+  </p>
+
+  <p>
+    <strong><%= CertificateTemplate.human_attribute_name(:created_by) %>:</strong>
+    <%= certificate_template.created_by %>
+  </p>
+
+</div>

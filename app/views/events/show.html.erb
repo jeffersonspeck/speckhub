@@ -1,0 +1,116 @@
+<div class="container-fluid py-3">
+  <% manager = current_user.admin? || @event.created_by == current_user.id || @event.company.created_by == current_user.id %>
+  <% registration = @event.event_participants.find_by(user: current_user) %>
+  <% certificate = @event.certificates.first %>
+
+  <div class="card border-0 shadow-sm mb-4">
+    <div class="card-body p-4">
+      <div class="d-flex flex-column flex-lg-row justify-content-between gap-3">
+        <div>
+          <span class="badge <%= @event.finished? ? 'bg-secondary' : (@event.published? ? 'bg-success' : 'bg-warning text-dark') %> mb-2">
+            <%= @event.finished? ? t('app.events.closed') : (@event.published? ? t('app.events.published') : t('app.events.draft')) %>
+          </span>
+          <h1 class="h2 mb-2"><i class="fa-solid fa-calendar-days text-primary me-2"></i><%= @event.name %></h1>
+          <p class="text-muted mb-1"><i class="fa-solid fa-building me-2"></i><%= @event.company.name %></p>
+          <p class="text-muted mb-0">
+            <i class="fa-regular fa-clock me-2"></i>
+            <%= l(@event.start_date, format: :short) %> <%= t("app.common.until") %> <%= l(@event.end_date, format: :short) %>
+          </p>
+        </div>
+
+        <div class="d-flex flex-wrap align-content-start gap-2">
+          <% if manager %>
+            <%= link_to edit_company_event_path(@event.company, @event), class: "btn btn-outline-primary" do %>
+              <i class="fa-solid fa-pen me-1"></i> <%= t("app.common.edit") %>
+            <% end %>
+            <%= link_to company_events_path(@event.company), class: "btn btn-outline-secondary" do %>
+              <i class="fa-solid fa-arrow-left me-1"></i> <%= t("app.events.title") %>
+            <% end %>
+          <% end %>
+
+          <% if registration %>
+            <%= link_to event_event_participant_path(@event, registration), class: "btn btn-success" do %>
+              <i class="fa-solid fa-circle-check me-1"></i> <%= t("app.events.my_registration") %>
+            <% end %>
+          <% elsif can?(:create, EventParticipant.new(event: @event)) && @event.open_for_registration? %>
+            <%= link_to new_event_event_participant_path(@event), class: "btn btn-primary" do %>
+              <i class="fa-solid fa-user-plus me-1"></i> <%= t("app.events.register") %>
+            <% end %>
+          <% else %>
+            <button class="btn btn-secondary" disabled><i class="fa-solid fa-lock me-1"></i> <%= t("app.events.registration_closed") %></button>
+          <% end %>
+
+          <% if manager && @event.finished? %>
+            <% if certificate %>
+              <%= link_to event_certificate_path(@event, certificate), class: "btn btn-dark" do %>
+                <i class="fa-solid fa-certificate me-1"></i> <%= t("app.events.certificate_configuration") %>
+              <% end %>
+            <% else %>
+              <%= link_to new_event_certificate_path(@event), class: "btn btn-dark" do %>
+                <i class="fa-solid fa-certificate me-1"></i> <%= t("app.events.configure_certificate") %>
+              <% end %>
+            <% end %>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-body p-4">
+          <h2 class="h5 mb-3"><i class="fa-solid fa-align-left text-primary me-2"></i><%= t("app.events.about") %></h2>
+          <div class="text-body-secondary"><%= rich_text_content(@event.description) %></div>
+
+          <% if @event.subevents.exists? %>
+            <hr class="my-4">
+            <h2 class="h5 mb-3"><i class="fa-solid fa-list-check text-primary me-2"></i><%= t("app.events.schedule") %></h2>
+            <div class="list-group list-group-flush">
+              <% @event.subevents.order(:start_date).each do |subevent| %>
+                <div class="list-group-item px-0 py-3 d-flex justify-content-between gap-3">
+                  <div>
+                    <h3 class="h6 mb-1"><%= subevent.name %></h3>
+                    <small class="text-muted"><%= l(subevent.start_date, format: :short) %> — <%= subevent.speaker %></small>
+                  </div>
+                  <div class="d-flex gap-2">
+                    <%= link_to event_path(subevent), class: "btn btn-sm btn-outline-primary", title: t("app.events.view_activity") do %>
+                      <i class="fa-solid fa-eye"></i>
+                    <% end %>
+                    <% sub_registration = subevent.event_participants.find_by(user: current_user) %>
+                    <% if sub_registration %>
+                      <%= link_to event_event_participant_path(subevent, sub_registration), class: "btn btn-sm btn-success", title: t("app.participants.view") do %>
+                        <i class="fa-solid fa-check"></i>
+                      <% end %>
+                    <% elsif can?(:create, EventParticipant.new(event: subevent)) && @event.individual_subscribe? && subevent.open_for_registration? %>
+                      <%= link_to new_event_event_participant_path(subevent), class: "btn btn-sm btn-primary", title: t("app.events.register") do %>
+                        <i class="fa-solid fa-user-plus"></i>
+                      <% end %>
+                    <% end %>
+                  </div>
+                </div>
+              <% end %>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-4">
+      <div class="card border-0 shadow-sm">
+        <div class="card-body p-4">
+          <h2 class="h5 mb-3"><i class="fa-solid fa-circle-info text-primary me-2"></i><%= t("app.events.information") %></h2>
+          <p><i class="fa-solid fa-location-dot text-muted me-2"></i><strong><%= @event.venue_name %></strong></p>
+          <% unless @event.is_online? %>
+            <p class="text-muted"><%= [@event.address, @event.address_number, @event.city, @event.province].compact_blank.join(', ') %></p>
+          <% else %>
+            <p><i class="fa-solid fa-video text-muted me-2"></i><%= t("app.events.online") %></p>
+          <% end %>
+          <p><i class="fa-solid fa-user-tie text-muted me-2"></i><%= @event.speaker.presence || t('app.events.responsible_missing') %></p>
+          <p><i class="fa-solid fa-envelope text-muted me-2"></i><%= mail_to @event.contact_email %></p>
+          <p class="mb-0"><i class="fa-solid fa-phone text-muted me-2"></i><%= @event.contact_phone %></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

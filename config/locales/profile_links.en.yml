@@ -1,0 +1,83 @@
+en:
+  app:
+    navigation:
+      profile_link_types: "Profile link types"
+  journey:
+    profile:
+      show_links: "Show my links"
+      show_links_hint: "Displays the academic and professional links added below."
+      links:
+        title: "Academic and professional links"
+        hint: "Add Lattes, ORCID, academic networks, portfolios, and other relevant addresses."
+        add: "Add link"
+        remove: "Remove link"
+        type: "Type"
+        choose_type: "Select a type"
+        label: "Custom name"
+        label_placeholder: "Optional"
+        url: "Link address"
+        position: "Order"
+    public_profile:
+      journey_eyebrow: "My journey"
+      journey_categories: "Journey areas"
+      choose_category: "Choose a category to explore"
+      uncategorized: "Other"
+      no_journey_content: "No public journey content has been added."
+      view_work: "View work"
+      external_work: "Open external publication"
+      back_to_profile: "Back to profile"
+      public_work: "Public work"
+      items_count:
+        one: "1 item"
+        other: "%{count} items"
+      available_links: "Links available to add"
+      available_links_hint: "Complete your profile with academic identifiers and professional networks."
+      add_links: "Add to profile"
+      all_links_added: "All available link types have already been added."
+  admin:
+    profile_link_types:
+      eyebrow: "Platform settings"
+      title: "Profile link types"
+      description: "Define the academic and professional services available on user profiles."
+      new: "New link type"
+      edit: "Edit link type"
+      name: "Name"
+      code: "Code"
+      icon_class: "Icon"
+      icon_hint: "Font Awesome icon class, for example: fab fa-orcid."
+      example: "Example address"
+      position: "Order"
+      status: "Status"
+      system: "Default"
+      active_hint: "Make this type available for new profile links"
+      toggle: "Activate or deactivate"
+      confirm_destroy: "Delete this link type?"
+      empty: "No link types registered."
+      created: "Link type created."
+      updated: "Link type updated."
+      destroyed: "Link type deleted."
+      in_use: "This type is a default or is in use and cannot be deleted."
+  activerecord:
+    models:
+      profile_link_type: "Profile link type"
+      journey_profile_link: "Profile link"
+    attributes:
+      profile_link_type:
+        name: "Name"
+        code: "Code"
+        icon_class: "Icon"
+        placeholder: "Example address"
+        position: "Order"
+        active: "Active"
+      journey_profile_link:
+        profile_link_type: "Type"
+        profile_link_type_id: "Type"
+        label: "Custom name"
+        url: "Address"
+        position: "Order"
+    errors:
+      models:
+        journey_profile_link:
+          attributes:
+            profile_link_type:
+              inactive: "is not available for new links"

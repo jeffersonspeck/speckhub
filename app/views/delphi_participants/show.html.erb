@@ -1,0 +1,61 @@
+<% content_for :title, @delphi_participant.name %>
+<div class="container py-5" style="max-width: 980px;">
+  <%= link_to research_project_delphi_study_path(@research_project, @delphi_study, anchor: "participantes"), class: "d-inline-flex align-items-center text-decoration-none mb-3" do %>
+    <i class="fas fa-arrow-left me-2"></i><%= t("journey.research.delphi.participants.back_to_study") %>
+  <% end %>
+
+  <div class="journey-panel">
+    <div class="p-4 p-lg-5">
+      <span class="page-eyebrow"><%= t("journey.research.delphi.participants.answers_eyebrow") %></span>
+      <h1 class="h3 mb-1"><%= @delphi_participant.name %></h1>
+      <p class="text-muted mb-2"><%= @delphi_participant.email %></p>
+      <div class="d-flex flex-wrap gap-2 mb-2">
+        <span class="badge text-bg-<%= @delphi_participant.registered? ? "primary" : "light text-dark border" %>"><%= @delphi_participant.registered? ? t("journey.research.delphi.participants.registered") : t("journey.research.delphi.participants.guest") %></span>
+        <% if @delphi_participant.delphi_participant_group %>
+          <span class="badge text-bg-light text-dark border"><i class="fas fa-layer-group me-1"></i><%= @delphi_participant.delphi_participant_group.name %></span>
+        <% end %>
+      </div>
+      <% if @delphi_participant.qualifications.present? %>
+        <p class="text-muted small mb-0"><strong><%= t("journey.research.delphi.participants.fields.qualifications") %>:</strong> <%= @delphi_participant.qualifications %></p>
+      <% end %>
+    </div>
+  </div>
+
+  <% @delphi_rounds.each do |round| %>
+    <% statements = round.delphi_statements.ordered %>
+    <% next if statements.empty? %>
+    <section class="journey-panel mt-4">
+      <div class="journey-panel-header">
+        <div>
+          <span><%= t("journey.research.delphi.rounds.eyebrow") %></span>
+          <h2 class="h6 mb-0"><%= round.title.presence || t("journey.research.delphi.rounds.number_label", number: round.number) %></h2>
+        </div>
+        <span class="badge text-bg-<%= round.open? ? "success" : "secondary" %>"><%= t("journey.research.delphi.rounds.statuses.#{round.status}") %></span>
+      </div>
+      <div class="p-4">
+        <% statements.each_with_index do |statement, index| %>
+          <% response = @delphi_participant.response_for(statement) %>
+          <div class="journey-panel mb-3">
+            <div class="journey-panel-header">
+              <h3 class="h6 mb-0"><%= statement.title.presence || t("journey.research.delphi.portal.statement_label", number: index + 1) %></h3>
+              <% if response&.score %>
+                <span class="badge text-bg-light border text-dark">
+                  <%= response.score %><% if (legend = @delphi_study.scale_legend_for(response.score)) %> — <%= legend %><% end %>
+                </span>
+              <% else %>
+                <span class="badge text-bg-light border text-muted"><%= t("journey.research.delphi.statements.no_score") %></span>
+              <% end %>
+            </div>
+            <div class="p-3">
+              <div class="journey-prose small mb-2"><%= rich_text_content(statement.body) %></div>
+              <% if response&.comment.present? %>
+                <p class="text-muted small mb-0"><strong><%= t("journey.research.delphi.portal.comment_label") %>:</strong></p>
+                <div class="journey-prose small"><%= rich_text_content(response.comment) %></div>
+              <% end %>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    </section>
+  <% end %>
+</div>

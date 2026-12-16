@@ -1,0 +1,30 @@
+<% available_companies = selectable_companies.order(:name) %>
+<% selected_company_option = available_companies.find_by(id: cookies[:selected_company_id]) %>
+<% selector_title = local_assigns[:form_name].presence || t("app.navigation.educational_management") %>
+<% return_to = local_assigns[:return_to].presence || request.fullpath %>
+
+<header class="page-heading company-context-selector">
+  <div class="page-heading-copy">
+    <span class="page-eyebrow"><%= t("app.company_selector.eyebrow") %></span>
+    <h1><%= selector_title %></h1>
+    <p><%= t("app.company_selector.description") %></p>
+  </div>
+
+  <% if available_companies.exists? %>
+    <%= form_with url: select_company_path, method: :post, local: true, class: "company-selector-form" do |form| %>
+      <%= hidden_field_tag :return_to, return_to %>
+      <div class="company-selector-field">
+        <%= render "shared/autocomplete_field", id: "company_id", name: "company_id", label: t("app.company_selector.active_institution"), url: autocomplete_path(resource: "companies"), selected_id: selected_company_option&.id, selected_text: selected_company_option&.name, placeholder: t("app.company_selector.choose"), required: true %>
+      </div>
+      <%= form.button class: "btn btn-primary", type: "submit" do %>
+        <i class="fas fa-arrow-right-arrow-left"></i>
+        <span><%= t("app.company_selector.switch") %></span>
+      <% end %>
+    <% end %>
+  <% elsif can?(:create, Company) %>
+    <%= link_to new_company_path, class: "btn btn-primary" do %>
+      <i class="fas fa-plus"></i>
+      <%= t("app.company_selector.create") %>
+    <% end %>
+  <% end %>
+</header>

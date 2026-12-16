@@ -1,0 +1,9 @@
+en:
+  errors:
+    messages:
+      file_type_not_allowed: "has a file type that is not allowed (%{filename})"
+      file_too_large: "has a file larger than %{size} MB (%{filename})"
+      extension_allowlist_error: "You are not allowed to upload %{extension} files, allowed types: %{allowed_types}"
+      content_type_allowlist_error: "You are not allowed to upload %{content_type} files, allowed types: %{allowed_types}"
+      max_size_error: "File size should be less than %{max_size}"
+      min_size_error: "File size should be greater than %{min_size}"

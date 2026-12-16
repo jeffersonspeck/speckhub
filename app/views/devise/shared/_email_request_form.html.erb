@@ -1,0 +1,11 @@
+<%# locals: url:, submit:, value: nil %>
+<%= form_for(resource, as: resource_name, url: url, html: { method: :post, class: "auth-form" }) do |f| %>
+  <div class="auth-field">
+    <%= f.label :email, t("app.auth.email_label"), class: "form-label" %>
+    <div class="auth-input">
+      <i class="fas fa-envelope" aria-hidden="true"></i>
+      <%= f.email_field :email, autofocus: true, autocomplete: "email", required: true, value: (local_assigns[:value] || resource.email), class: "form-control", placeholder: t("app.auth.email_placeholder") %>
+    </div>
+  </div>
+  <%= f.button type: "submit", class: "auth-submit" do %><%= submit %> <i class="fas fa-paper-plane" aria-hidden="true"></i><% end %>
+<% end %>

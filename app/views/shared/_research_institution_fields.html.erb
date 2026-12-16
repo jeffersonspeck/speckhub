@@ -1,0 +1,25 @@
+<% institution = institution_fields.object %>
+<% field_key = institution_fields.object_name.gsub(/[^a-zA-Z0-9_-]/, "_") %>
+<div class="border rounded p-3 mb-3" data-nested-form-row>
+  <%= institution_fields.hidden_field :_destroy, value: "0", data: { destroy_field: true } %>
+  <%= institution_fields.hidden_field :position, data: { nested_form_target: "position" } %>
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <strong><%= t("research_institutions.institution") %></strong>
+    <div class="btn-group">
+      <button type="button" class="btn btn-sm btn-outline-secondary" data-action="nested-form#moveUp" title="<%= t("app.common.move_up") %>" aria-label="<%= t("app.common.move_up") %>"><i class="fas fa-arrow-up"></i></button>
+      <button type="button" class="btn btn-sm btn-outline-secondary" data-action="nested-form#moveDown" title="<%= t("app.common.move_down") %>" aria-label="<%= t("app.common.move_down") %>"><i class="fas fa-arrow-down"></i></button>
+      <button type="button" class="btn btn-sm btn-outline-danger" data-action="nested-form#remove"><i class="fas fa-trash me-1"></i><%= t("research_institutions.remove") %></button>
+    </div>
+  </div>
+  <%= render "shared/autocomplete_field",
+             id: "#{field_key}_company_id",
+             name: institution_fields.field_name(:company_id),
+             label: t("research_institutions.institution"),
+             url: autocomplete_path(resource: "companies", context: "research"),
+             selected_id: institution.company_id,
+             selected_text: institution.company&.name,
+             placeholder: t("journey.fields.no_institution"),
+             allow_create: true,
+             create_url: quick_create_companies_path,
+             create_label: t("app.companies.quick_create.button") %>
+</div>

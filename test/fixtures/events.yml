@@ -1,0 +1,33 @@
+one:
+  company: one
+  name: Evento Aberto
+  description: Evento para inscrições
+  start_date: <%= 1.day.from_now %>
+  end_date: <%= 2.days.from_now %>
+  venue_name: Auditório Um
+  city: São Paulo
+  province: SP
+  country: Brasil
+  created_by: <%= ActiveRecord::FixtureSet.identify(:one) %>
+  published: true
+  public: true
+  finished: false
+  need_files: false
+  total_hours: 8
+
+two:
+  company: two
+  name: Evento Encerrado
+  description: Evento concluído
+  start_date: <%= 2.days.ago %>
+  end_date: <%= 1.day.ago %>
+  venue_name: Auditório Dois
+  city: São Paulo
+  province: SP
+  country: Brasil
+  created_by: <%= ActiveRecord::FixtureSet.identify(:two) %>
+  published: true
+  public: true
+  finished: true
+  need_files: false
+  total_hours: 4

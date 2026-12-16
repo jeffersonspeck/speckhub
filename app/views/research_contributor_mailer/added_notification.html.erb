@@ -1,0 +1,12 @@
+<h2 class="title"><%= t("research_collaboration.mailer.added_notification.heading") %></h2>
+<p class="content"><%= t("research_collaboration.mailer.added_notification.greeting", name: @contributor.name) %></p>
+<p class="content"><%= t("research_collaboration.mailer.added_notification.added_by", owner: @owner&.name.presence || @owner&.email, title: @title) %></p>
+<% if @contributor.contributor_role&.name.present? %>
+  <p class="content"><%= t("research_collaboration.mailer.added_notification.role", role: @contributor.contributor_role.name) %></p>
+<% end %>
+<% if @owner&.email.present? %>
+  <p class="content"><%= t("research_collaboration.mailer.added_notification.contact", owner: @owner.name.presence || @owner.email, owner_email: @owner.email) %></p>
+<% end %>
+<p class="content"><%= t("research_collaboration.mailer.added_notification.registration_hint") %></p>
+<p><%= link_to t("research_collaboration.mailer.added_notification.registration_button"), new_user_registration_url(email: @contributor.email), class: "btn" %></p>
+<p class="footer"><%= t("research_collaboration.mailer.added_notification.footer", app_name: t("app.name")) %></p>

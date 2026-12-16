@@ -1,0 +1,13 @@
+<header class="page-heading">
+  <div class="page-heading-copy">
+    <span class="page-eyebrow">Speck Hub</span>
+    <h1><%= form_name %><%= render "shared/help_icon", key: help_key if local_assigns[:help_key].present? %></h1>
+    <p><%= local_assigns[:description] || t("app.common.area_description") %></p>
+  </div>
+  <% if local_assigns[:action_path].present? %>
+    <%= link_to action_path, class: "btn btn-primary" do %>
+      <i class="fas fa-plus"></i>
+      <%= local_assigns[:action_label] || "Novo" %>
+    <% end %>
+  <% end %>
+</header>

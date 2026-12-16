@@ -1,0 +1,112 @@
+pt-BR:
+  platform_organization:
+    navigation:
+      my_information: "Minhas Informações"
+      my_research: "Minhas Pesquisas"
+      research_projects: "Projetos"
+      community: "Comunidade"
+      journey_categories: "Categorias da jornada"
+    context:
+      institution: "Instituição ativa"
+      working_in: "Você está trabalhando na instituição"
+      current: "Contexto atual"
+      choose: "Escolher instituição"
+    dashboard:
+      introduction: "Acompanhe sua jornada pessoal ou mude para a área educacional da instituição."
+      sections: "Áreas do painel"
+      personal_tab: "Pessoal"
+      educational_tab: "Educacional"
+      summary: "Resumo"
+      personal_metrics: "Indicadores pessoais"
+      my_registrations: "Minhas inscrições"
+      my_certificates: "Meus certificados"
+      my_research: "Minhas pesquisas"
+      my_projects: "Meus projetos"
+      my_information: "Minhas informações"
+      my_information_hint: "Perfil, currículo e certificados em um só lugar."
+      profile_hint: "Revise como sua trajetória é apresentada."
+      curriculum_count: "%{count} itens cadastrados no currículo."
+      certificates_hint: "Consulte os certificados obtidos."
+      my_research_area: "Minhas pesquisas"
+      my_research_hint: "Organize pesquisas relacionadas dentro de projetos."
+      projects_hint: "Crie projetos e reúna pesquisas por objetivo."
+      research_hint: "Cadastre e acompanhe cada pesquisa."
+      educational_context: "Contexto educacional"
+      select_institution: "Selecione uma instituição"
+      select_institution_hint: "Escolha uma instituição vinculada para acessar atividades, membros, eventos e certificados dela."
+      favorites: "Favoritos"
+      favorites_hint: "Acesso rápido aos menus que você marcou com estrela."
+      no_favorites: "Marque itens do menu lateral com a estrela para vê-los aqui."
+    master:
+      eyebrow: "Administração global"
+      title: "Painel master da plataforma"
+      subtitle: "Gerencie os dados e as configurações de todo o site."
+      administration: "Administração master"
+      site_management: "Gestão da plataforma"
+      institution_data: "Dados institucionais"
+      personal_area_unavailable: "O perfil master administra a plataforma e não possui rotinas pessoais."
+      active_count: "%{count} ativos"
+      data_management: "Gestão de dados"
+      data_management_hint: "Usuários, instituições e regras globais."
+      platform_settings: "Configurações da plataforma"
+      platform_settings_hint: "Cadastros reutilizados em todo o site."
+      pending_memberships: "%{count} vínculos institucionais pendentes"
+  journey:
+    certificates:
+      title: "Meus certificados"
+      subtitle: "Certificados conquistados em atividades conclu\u00eddas."
+      open: "Abrir certificado"
+      empty: "Voc\u00ea ainda n\u00e3o possui certificados dispon\u00edveis."
+    research_portfolios:
+      filters:
+        q: "Buscar por nome"
+        q_placeholder: "Digite parte do nome do projeto"
+        ownership_mine: "Meus projetos"
+        created_between: "Cadastrado entre"
+        results:
+          zero: "Nenhum projeto encontrado"
+          one: "1 projeto"
+          other: "%{count} projetos"
+      eyebrow: "Organização científica"
+      title: "Projetos"
+      subtitle: "Agrupe pesquisas relacionadas em projetos com objetivo e período comuns."
+      new: "Novo projeto"
+      edit: "Editar projeto"
+      created: "Projeto de pesquisa criado com sucesso."
+      updated: "Projeto de pesquisa atualizado com sucesso."
+      destroyed: "Projeto de pesquisa excluído com sucesso."
+      empty: "Você ainda não criou projetos de pesquisa."
+      no_description: "Sem descrição."
+      research_count:
+        one: "1 pesquisa"
+        other: "%{count} pesquisas"
+      contents: "Conteúdo do projeto"
+      linked_research: "Pesquisas vinculadas"
+      no_research: "Nenhuma pesquisa vinculada a este projeto."
+      confirm_remove: "Excluir este projeto? As pesquisas serão mantidas sem projeto."
+      statuses:
+        planning: "Planejamento"
+        active: "Ativo"
+        completed: "Concluído"
+        archived: "Arquivado"
+    research:
+      fields:
+        research_portfolio: "Projeto de pesquisa"
+        no_research_portfolio: "Sem projeto"
+        research_portfolio_hint: "Opcional: agrupe esta pesquisa em um projeto seu."
+  activerecord:
+    models:
+      research_portfolio: "Projeto de pesquisa"
+    attributes:
+      research_portfolio:
+        name: "Nome"
+        description: "Descrição"
+        status: "Status"
+        started_on: "Início"
+        ended_on: "Término"
+    errors:
+      models:
+        research_portfolio:
+          attributes:
+            ended_on:
+              before_start: "não pode ser anterior à data de início"

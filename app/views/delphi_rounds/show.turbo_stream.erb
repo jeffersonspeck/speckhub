@@ -1,0 +1,5 @@
+<%= turbo_stream.replace "delphi-round-statements", partial: "delphi_rounds/statements" %>
+<% if @delphi_round.open? %>
+  <%= turbo_stream.replace "delphi-round-progress", partial: "delphi_rounds/progress" %>
+  <%= turbo_stream.replace "delphi-round-participant-responses", partial: "delphi_rounds/participant_responses" %>
+<% end %>

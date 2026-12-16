@@ -1,0 +1,31 @@
+<% if @journey_category_sections.any? %>
+  <section class="public-profile-section public-profile-journey" id="jornada" aria-labelledby="public-profile-journey-title">
+    <div class="public-profile-journey-heading">
+      <div><span class="page-eyebrow"><%= t("journey.public_profile.journey_eyebrow") %></span><h2 id="public-profile-journey-title"><%= t("journey.public_profile.journey_categories") %></h2></div>
+    </div>
+
+    <div class="public-profile-tabs" role="tablist" aria-label="<%= t("journey.public_profile.journey_categories") %>">
+      <% @journey_category_sections.each_with_index do |section, index| %>
+        <% category = section[:category] %>
+        <% tab_id = category ? "journey-category-#{category.id}" : "journey-category-other" %>
+        <% name = category ? category.name : t("journey.public_profile.uncategorized") %>
+        <% active = index.zero? %>
+        <button type="button" class="public-profile-tab <%= "is-active" if active %>" id="<%= tab_id %>-tab" role="tab" aria-controls="<%= tab_id %>" aria-selected="<%= active %>" tabindex="<%= active ? 0 : -1 %>" title="<%= name %>"
+                data-public-profile-target="tab" data-action="public-profile#selectTab keydown->public-profile#moveTab">
+          <% if category %><span class="journey-color-dot" style="background:<%= category.color %>" aria-hidden="true"></span><% end %><%= public_profile_tab_name(name) %>
+          <span class="public-profile-tab-count"><%= section[:research].size + section[:curriculum].size %></span>
+        </button>
+      <% end %>
+    </div>
+
+    <% @journey_category_sections.each_with_index do |section, index| %>
+      <% category = section[:category] %>
+      <% tab_id = category ? "journey-category-#{category.id}" : "journey-category-other" %>
+      <div class="public-profile-tabpanel" id="<%= tab_id %>" role="tabpanel" aria-labelledby="<%= tab_id %>-tab" tabindex="0" data-public-profile-target="panel" <%= "hidden" unless index.zero? %>>
+        <%= render "journey_category_content", section: section %>
+      </div>
+    <% end %>
+  </section>
+<% elsif @profile.show_research? || @profile.show_curriculum? %>
+  <section class="public-profile-section"><p class="text-muted mb-0"><%= t("journey.public_profile.no_journey_content") %></p></section>
+<% end %>

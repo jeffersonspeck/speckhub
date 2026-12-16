@@ -1,0 +1,39 @@
+<%= form_with model: curriculum_item do |form| %>
+  <% if curriculum_item.errors.any? %><div class="alert alert-danger"><%= curriculum_item.errors.full_messages.to_sentence %></div><% end %>
+  <div class="row g-4">
+    <div class="col-md-8"><%= form.label :title, t("journey.curriculum.fields.title"), class: "form-label" %><%= form.text_field :title, class: "form-control", required: true %></div>
+    <div class="col-md-4"><%= form.label :curriculum_item_type_id, t("journey.curriculum.fields.kind"), class: "form-label" %><%= form.collection_select :curriculum_item_type_id, @curriculum_item_types, :id, :name, {}, class: "form-select", required: true %></div>
+    <div class="col-md-6"><%= form.label :issuer, t("journey.curriculum.fields.issuer"), class: "form-label" %><%= form.text_field :issuer, class: "form-control" %></div>
+    <div class="col-md-3"><%= form.label :started_on, t("journey.curriculum.fields.started_on"), class: "form-label" %><%= form.date_field :started_on, class: "form-control" %></div>
+    <div class="col-md-3"><%= form.label :ended_on, t("journey.curriculum.fields.ended_on"), class: "form-label" %><%= form.date_field :ended_on, class: "form-control" %></div>
+    <div class="col-12"><%= form.label :description, t("journey.curriculum.fields.description"), class: "form-label" %><%= form.text_area :description, class: "form-control", rows: 4 %></div>
+    <div class="col-md-6"><%= form.label :visibility, t("journey.fields.visibility"), class: "form-label" %><%= form.select :visibility, CurriculumItem.visibilities.keys.map { |value| [t("journey.visibility.#{value}"), value] }, {}, class: "form-select" %></div>
+    <div class="col-md-6"><%= render "shared/autocomplete_field", id: "curriculum_item_journey_category_id", name: "curriculum_item[journey_category_id]", label: t("journey.fields.category"), url: autocomplete_path(resource: "journey_categories"), selected_id: curriculum_item.journey_category_id, selected_text: curriculum_item.journey_category&.name, placeholder: t("journey.fields.no_category") %></div>
+    <div class="col-md-6"><%= render "shared/autocomplete_field", id: "curriculum_item_company_id", name: "curriculum_item[company_id]", label: t("journey.fields.institution"), url: autocomplete_path(resource: "companies", context: "research"), selected_id: curriculum_item.company_id, selected_text: curriculum_item.company&.name, placeholder: t("journey.fields.no_institution"), allow_create: true, create_url: quick_create_companies_path, create_label: t("app.companies.quick_create.button") %></div>
+    <div class="col-md-6"><%= form.label :credential_code, t("journey.curriculum.fields.credential_code"), class: "form-label" %><%= form.text_field :credential_code, class: "form-control" %></div>
+    <div class="col-md-6"><%= form.label :credential_url, t("journey.curriculum.fields.credential_url"), class: "form-label" %><%= form.url_field :credential_url, class: "form-control" %></div>
+    <div class="col-12">
+      <section class="border rounded p-3">
+        <div class="row g-3">
+          <div class="col-md-6">
+            <%= form.label :document, t("journey.curriculum.fields.document"), class: "form-label" %><%= form.file_field :document, class: "form-control" %>
+            <% if curriculum_item.document.attached? %><div class="form-text"><i class="fas fa-paperclip me-1"></i><%= curriculum_item.document.filename %></div><% end %>
+          </div>
+          <div class="col-md-6">
+            <span class="form-label d-block"><%= t("journey.curriculum.document_privacy.label") %></span>
+            <div class="form-check"><%= form.radio_button :document_public, false, class: "form-check-input" %><%= form.label :document_public_false, t("journey.curriculum.document_privacy.private"), class: "form-check-label" %></div>
+            <div class="form-check"><%= form.radio_button :document_public, true, class: "form-check-input" %><%= form.label :document_public_true, t("journey.curriculum.document_privacy.public"), class: "form-check-label" %></div>
+            <div class="form-text"><%= t("journey.curriculum.document_privacy.hint") %></div>
+          </div>
+          <div class="col-12">
+            <%= form.label :document_note, t("journey.curriculum.document_privacy.note"), class: "form-label" %>
+            <%= form.text_field :document_note, class: "form-control", maxlength: 500, placeholder: t("journey.curriculum.document_privacy.note_placeholder") %>
+            <div class="form-text"><%= t("journey.curriculum.document_privacy.note_hint") %></div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+  <%= render "curriculum_items/members_form", form: form %>
+  <div class="d-flex justify-content-end gap-2 mt-4"><%= link_to t("app.common.cancel"), curriculum_items_path, class: "btn btn-light border" %><%= form.submit t("app.common.save"), class: "btn btn-primary" %></div>
+<% end %>

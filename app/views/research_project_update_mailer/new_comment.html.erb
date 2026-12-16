@@ -1,0 +1,6 @@
+<h2 class="title"><%= t("journey.research.timeline.mailer.new_comment.heading") %></h2>
+<p class="content"><%= t("journey.research.timeline.mailer.new_comment.greeting", name: @recipient.name) %></p>
+<p class="content"><%= t("journey.research.timeline.mailer.new_comment.body", author: @comment.user.name, title: @research_project.title) %></p>
+<% if @body_excerpt.present? %><blockquote><%= @body_excerpt %></blockquote><% end %>
+<p><%= link_to t("journey.research.timeline.mailer.new_comment.view_comment"), research_project_url(@research_project, anchor: "update-#{@update.id}"), class: "btn" %></p>
+<p class="footer"><%= t("journey.research.timeline.mailer.unsubscribe_hint") %></p>

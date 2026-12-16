@@ -1,0 +1,32 @@
+<div id="<%= dom_id event_participant %>">
+  <p>
+    <strong><%= EventParticipant.human_attribute_name(:event) %>:</strong>
+    <%= event_participant.event_id %>
+  </p>
+
+  <p>
+    <strong><%= EventParticipant.human_attribute_name(:name) %>:</strong>
+    <%= event_participant.name %>
+  </p>
+
+  <p>
+    <strong><%= EventParticipant.human_attribute_name(:document) %>:</strong>
+    <%= event_participant.document %>
+  </p>
+
+  <p>
+    <strong><%= EventParticipant.human_attribute_name(:document_type) %>:</strong>
+    <%= event_participant.document_type %>
+  </p>
+
+  <p>
+    <strong><%= EventParticipant.human_attribute_name(:phone) %>:</strong>
+    <%= event_participant.phone %>
+  </p>
+
+  <p>
+    <strong><%= EventParticipant.human_attribute_name(:email) %>:</strong>
+    <%= event_participant.email %>
+  </p>
+
+</div>

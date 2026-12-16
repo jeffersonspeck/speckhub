@@ -1,0 +1,12 @@
+<section class="auth-brand" aria-hidden="true">
+  <%= link_to hub_home_path, class: "auth-brand-logo", tabindex: -1 do %><img src="/img/speckhub_icon.svg" alt=""><span>Speck Hub</span><% end %>
+  <div class="auth-brand-copy">
+    <h2><%= t("public_home.title") %></h2>
+    <p><%= t("public_home.subtitle") %></p>
+    <ul>
+      <% { research: "fa-flask", profile: "fa-id-card", community: "fa-users" }.each do |key, icon| %>
+        <li><span><i class="fas <%= icon %>"></i></span><%= t("public_home.products.#{key}.title") %></li>
+      <% end %>
+    </ul>
+  </div>
+</section>

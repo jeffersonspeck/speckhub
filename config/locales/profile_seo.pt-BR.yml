@@ -1,0 +1,29 @@
+pt-BR:
+  app:
+    navigation:
+      my_profile: "Meu perfil"
+      profile_seo: "SEO dos perfis"
+  journey:
+    public_profile:
+      preview_notice: "Esta é a prévia do seu perfil. Somente dados marcados como públicos são exibidos aqui."
+      configure_notice: "Configure seu perfil para definir o endereço público e as opções de privacidade."
+      configure: "Configurar perfil"
+  admin:
+    profile_seo:
+      eyebrow: "Administração do portal"
+      title: "SEO e indexação dos perfis"
+      description: "Configure as metatags dos perfis públicos e como eles serão apresentados ao Google e nas redes sociais."
+      google: "Google Index"
+      site_name: "Nome do portal"
+      verification: "Código de verificação do Google"
+      verification_hint: "Cole somente o valor do atributo content fornecido pelo Google Search Console."
+      title_template: "Modelo do título"
+      description_template: "Modelo da descrição"
+      tokens: "Campos disponíveis"
+      keywords: "Palavras-chave padrão"
+      image_url: "URL da imagem social padrão"
+      image_hint: "Imagem absoluta usada em compartilhamentos Open Graph."
+      allow_indexing: "Permitir indexação dos perfis públicos"
+      allow_indexing_hint: "Inclui perfis publicados no sitemap e libera /p/ no robots.txt."
+      open_sitemap: "Abrir sitemap"
+      updated: "Configurações de SEO atualizadas com sucesso."

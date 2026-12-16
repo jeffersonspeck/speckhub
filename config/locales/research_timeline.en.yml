@@ -1,0 +1,61 @@
+en:
+  journey:
+    research:
+      timeline:
+        eyebrow: "Follow-up"
+        title: "Research progress timeline"
+        empty: "No updates registered yet."
+        new_update_placeholder: "Log progress, a decision, or a next step..."
+        attachments_hint: "Attach files related to this update."
+        add_update: "Post update"
+        new_update: "New update"
+        filter_label: "Filter"
+        filter_all: "All"
+        filter_pending: "Not addressed"
+        filter_addressed: "Addressed"
+        statuses:
+          pending: "Not addressed"
+          addressed: "Addressed"
+        mark_addressed: "Mark as addressed"
+        mark_pending: "Mark as not addressed"
+        update_created: "Update posted."
+        update_updated: "Update edited."
+        update_removed: "Update removed."
+        comment_created: "Comment posted."
+        comment_updated: "Comment edited."
+        comment_removed: "Comment removed."
+        confirm_remove_update: "Remove this update and its comments?"
+        confirm_remove_comment: "Remove this comment?"
+        notification_preference: "Receive emails for this research"
+        notification_preference_hint: "We'll email you when there is a new update or comment on this research."
+        notification_preference_updated: "Notification preference updated."
+        published_locked: "This research has already been published and no longer accepts comments."
+        comments:
+          title: "Comments"
+          empty: "No comments yet."
+          placeholder: "Write a comment..."
+          attachments_hint: "Attach files related to this comment."
+          add: "Comment"
+          disabled_published: "This research has already been published. New comments are no longer accepted."
+        mailer:
+          new_update:
+            subject: "New update on \"%{title}\""
+            heading: "New update"
+            greeting: "Hello, %{name}!"
+            body: "%{author} posted a new update on the research \"%{title}\"."
+            view_update: "View update"
+          new_comment:
+            subject: "New comment on \"%{title}\""
+            heading: "New comment"
+            greeting: "Hello, %{name}!"
+            body: "%{author} commented on an update in the research \"%{title}\"."
+            view_comment: "View comment"
+          unsubscribe_hint: "To stop receiving these notices, turn off notifications for this research on the project page."
+  activerecord:
+    attributes:
+      research_project_update:
+        body: "Content"
+        attachments: "Attachments"
+      research_project_update_comment:
+        body: "Content"
+        attachments: "Attachments"

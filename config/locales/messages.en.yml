@@ -1,0 +1,14 @@
+en:
+  messages:
+    index:
+      eyebrow: "Messages"
+      title: "Inbox"
+      subtitle: "Messages sent by other users of the platform."
+      empty: "You haven't received any messages yet."
+    composer:
+      title: "Send message to"
+      body_label: "Message"
+      send: "Send"
+      send_message: "Send message"
+    flashes:
+      sent: "Message sent."

@@ -1,0 +1,17 @@
+<%= form_with model: category do |form| %>
+  <% if category.errors.any? %>
+    <div class="alert alert-danger"><%= category.errors.full_messages.to_sentence %></div>
+  <% end %>
+
+  <div class="mb-3">
+    <%= form.label :name, t("journey.categories.name"), class: "form-label" %>
+    <%= form.text_field :name, class: "form-control", required: true %>
+  </div>
+
+  <div>
+    <%= form.label :color, t("journey.categories.color"), class: "form-label" %>
+    <%= form.color_field :color, class: "form-control form-control-color w-100" %>
+  </div>
+
+  <%= form.submit t("app.common.save"), class: "btn btn-primary w-100 mt-4" %>
+<% end %>

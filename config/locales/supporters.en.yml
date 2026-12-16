@@ -1,0 +1,52 @@
+en:
+  app:
+    navigation:
+      supporters: "Supporters"
+      about_content: "About us"
+  about_us:
+    default_title: "About us"
+    default_body: "<p>Our goal is to keep research tools always available and free for all researchers.</p><p>Personal profiles, research groups, public institutions, and nonprofit organizations can use the platform without limits.</p>"
+  admin:
+    supporters:
+      title: "Supporters"
+      new: "New supporter"
+      edit: "Edit supporter"
+      logo_hint: "PNG, JPG, WebP, or GIF up to 5 MB. Without a logo, the home page shows the name."
+      remove_logo: "Remove logo"
+      show_on_home: "Show on the home page"
+      toggle: "Activate or deactivate"
+      confirm_destroy: "Delete this supporter?"
+      empty: "No supporters registered."
+      created: "Supporter created."
+      updated: "Supporter updated."
+      destroyed: "Supporter deleted."
+    about_content:
+      title: "About us"
+      view_page: "View page"
+      updated: "Text updated."
+      languages:
+        pt-BR: "Português"
+        en: "English"
+  activerecord:
+    models:
+      supporter: "Supporter"
+      about_content: "About us"
+    attributes:
+      supporter:
+        name: "Name"
+        url: "Website"
+        logo: "Logo"
+        position: "Order"
+        active: "Active"
+      about_content:
+        title: "Title"
+        body: "Text"
+    errors:
+      models:
+        supporter:
+          attributes:
+            url:
+              invalid: "must be a full address starting with http:// or https://"
+            logo:
+              unsupported_image: "must be PNG, JPG, WebP, or GIF"
+              image_too_large: "must be 5 MB or smaller"

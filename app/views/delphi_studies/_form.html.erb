@@ -1,0 +1,48 @@
+<%= form_with model: [@research_project, delphi_study] do |form| %>
+  <% if delphi_study.errors.any? %><div class="alert alert-danger"><%= delphi_study.errors.full_messages.to_sentence %></div><% end %>
+  <div class="row g-4">
+    <div class="col-12"><%= form.label :title, t("journey.research.delphi.fields.title"), class: "form-label" %><%= render "shared/help_icon", key: "delphi_study_title" %><%= form.text_field :title, class: "form-control", required: true, maxlength: 160 %></div>
+    <div class="col-12"><%= form.label :objective, t("journey.research.delphi.fields.objective"), class: "form-label" %><%= render "shared/help_icon", key: "delphi_study_objective" %><%= form.text_area :objective, class: "form-control", rows: 3, data: { research_project_id: @research_project.id } %><div class="form-text"><%= t("journey.research.delphi.fields.objective_hint") %></div></div>
+    <div class="col-12"><%= form.label :description, t("journey.research.delphi.fields.description"), class: "form-label" %><%= render "shared/help_icon", key: "delphi_study_description" %><%= form.text_area :description, class: "form-control", rows: 3, data: { research_project_id: @research_project.id } %></div>
+    <div class="col-md-6">
+      <%= form.label :variant, t("journey.research.delphi.fields.variant"), class: "form-label" %><%= render "shared/help_icon", key: "delphi_study_variant" %>
+      <%= form.select :variant, DelphiStudy.variants.keys.map { |value| [t("journey.research.delphi.variants.#{value}"), value] }, {}, class: "form-select" %>
+      <div class="form-text"><%= t("journey.research.delphi.fields.variant_hint") %></div>
+    </div>
+    <div class="col-md-6"><%= form.label :max_rounds, t("journey.research.delphi.fields.max_rounds"), class: "form-label" %><%= render "shared/help_icon", key: "delphi_study_max_rounds" %><%= form.number_field :max_rounds, class: "form-control", min: 1 %><div class="form-text"><%= t("journey.research.delphi.fields.max_rounds_hint") %></div></div>
+    <div class="col-md-6"><%= form.label :estimated_start_date, t("journey.research.delphi.fields.estimated_start_date"), class: "form-label" %><%= form.date_field :estimated_start_date, class: "form-control" %></div>
+    <div class="col-md-6"><%= form.label :estimated_end_date, t("journey.research.delphi.fields.estimated_end_date"), class: "form-label" %><%= form.date_field :estimated_end_date, class: "form-control" %><div class="form-text"><%= t("journey.research.delphi.fields.estimated_end_date_hint") %></div></div>
+    <div class="col-12" data-controller="delphi-scale-legends" data-delphi-scale-legends-legends-value="<%= delphi_study.scale_legends.to_json %>">
+      <div class="row g-4">
+        <div class="col-md-4">
+          <%= form.label :scale_min, t("journey.research.delphi.fields.scale_min"), class: "form-label" %><%= render "shared/help_icon", key: "delphi_study_scale_min" %>
+          <%= form.number_field :scale_min, class: "form-control", data: { delphi_scale_legends_target: "min", action: "input->delphi-scale-legends#rebuild" } %>
+        </div>
+        <div class="col-md-4">
+          <%= form.label :scale_max, t("journey.research.delphi.fields.scale_max"), class: "form-label" %><%= render "shared/help_icon", key: "delphi_study_scale_max" %>
+          <%= form.number_field :scale_max, class: "form-control", data: { delphi_scale_legends_target: "max", action: "input->delphi-scale-legends#rebuild" } %>
+        </div>
+        <div class="col-12">
+          <label class="form-label"><%= t("journey.research.delphi.fields.scale_legends") %></label><%= render "shared/help_icon", key: "delphi_study_scale_legends" %>
+          <div class="form-text mb-2"><%= t("journey.research.delphi.fields.scale_legends_hint") %></div>
+          <div class="row g-2" data-delphi-scale-legends-target="container">
+            <% ((delphi_study.scale_min || 1)..(delphi_study.scale_max || 5)).each do |value| %>
+              <div class="col-md-3">
+                <label class="form-label small mb-1" for="delphi_study_scale_legends_<%= value %>"><%= value %></label>
+                <input type="text" class="form-control form-control-sm" name="delphi_study[scale_legends][<%= value %>]" id="delphi_study_scale_legends_<%= value %>" maxlength="120" value="<%= delphi_study.scale_legend_for(value) %>">
+              </div>
+            <% end %>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <%= form.label :consensus_threshold, t("journey.research.delphi.fields.consensus_threshold"), class: "form-label" %><%= render "shared/help_icon", key: "delphi_study_consensus_threshold" %>
+      <div class="input-group"><%= form.number_field :consensus_threshold, class: "form-control", min: 1, max: 100 %><span class="input-group-text">%</span></div>
+      <div class="form-text"><%= t("journey.research.delphi.fields.consensus_threshold_hint") %></div>
+    </div>
+    <div class="col-12"><%= form.label :stopping_criteria, t("journey.research.delphi.fields.stopping_criteria"), class: "form-label" %><%= render "shared/help_icon", key: "delphi_study_stopping_criteria" %><%= form.text_area :stopping_criteria, class: "form-control", rows: 2, data: { research_project_id: @research_project.id } %><div class="form-text"><%= t("journey.research.delphi.fields.stopping_criteria_hint") %></div></div>
+    <div class="col-12"><%= form.label :consent_terms, t("journey.research.delphi.fields.consent_terms"), class: "form-label" %><%= render "shared/help_icon", key: "delphi_study_consent_terms" %><%= form.text_area :consent_terms, class: "form-control", rows: 5, data: { research_project_id: @research_project.id } %><div class="form-text"><%= t("journey.research.delphi.fields.consent_terms_hint") %></div></div>
+  </div>
+  <div class="text-end mt-4"><%= form.submit t("app.common.save"), class: "btn btn-primary" %></div>
+<% end %>

@@ -1,0 +1,3 @@
+<%# locals: company: nil for the personal radar %>
+<% pinned = current_user.radar_pins.exists?(company_id: company&.id) %>
+<%= button_to radar_pin_path, method: (pinned ? :delete : :post), params: { company_id: company&.id }.compact, class: "btn btn-light border", aria: { pressed: pinned } do %><i class="fas <%= pinned ? "fa-house-circle-check" : "fa-house" %> me-2"></i><%= t(pinned ? "radar.pin.remove" : "radar.pin.add") %><% end %>

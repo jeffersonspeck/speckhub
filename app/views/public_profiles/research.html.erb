@@ -1,0 +1,18 @@
+<% content_for :title, @research_project.title %>
+<div class="public-profile-shell">
+  <div class="mb-3"><%= link_to public_profile_path(@profile.slug), class: "btn btn-sm btn-light border" do %><i class="fas fa-arrow-left me-2"></i><%= t("journey.public_profile.back_to_profile") %><% end %></div>
+  <article class="public-profile-section">
+    <div class="d-flex flex-column flex-md-row justify-content-between gap-3 mb-4">
+      <div><span class="page-eyebrow"><%= t("journey.public_profile.public_work") %></span><h1 class="h2 mt-2"><%= @research_project.title %></h1><p class="text-muted mb-0"><%= @user.name %></p></div>
+      <%= render "shared/report_button", reportable: @research_project, class_name: "btn btn-sm btn-outline-danger align-self-start", label: t("moderation.reports.report") %>
+    </div>
+    <div class="journey-meta mb-4"><span><i class="fas fa-tag"></i><%= t("journey.research.statuses.#{@research_project.status}") %></span><%= render "shared/institution_badges", institutions: @research_project.research_institutions.ordered, linkable: true %><% if @research_project.published_on %><span><i class="fas fa-calendar"></i><%= l(@research_project.published_on) %></span><% end %><span><i class="fas fa-eye"></i><%= t("journey.public_profile.views_count", count: @research_project.views_count) %></span></div>
+    <div class="journey-prose"><%= rich_text_content(@research_project.summary) %></div>
+    <% if @research_project.research_contributors.any? %><hr><h2 class="h5"><%= t("research_collaboration.title") %></h2><div class="d-flex flex-wrap gap-2"><% @research_project.research_contributors.ordered.each do |contributor| %><span class="public-profile-chip"><%= contributor.name %><% if contributor.contributor_role&.name.present? %> · <%= contributor.contributor_role.name %><% end %></span><% end %></div><% end %>
+    <% if @research_project.citation.present? %><hr><h2 class="h5"><%= t("journey.research.fields.citation") %></h2><div class="journey-prose"><%= rich_text_content(@research_project.citation) %></div><% end %>
+    <div class="d-flex flex-wrap gap-2 mt-4">
+      <% if @research_project.url.present? %><%= link_to @research_project.url, target: "_blank", rel: "noopener noreferrer", class: "btn btn-primary" do %><i class="fas fa-arrow-up-right-from-square me-2"></i><%= t("journey.public_profile.external_work") %><% end %><% end %>
+      <% @research_project.files.each do |file| %><%= link_to rails_blob_path(file, disposition: "attachment"), class: "btn btn-light border" do %><i class="fas fa-paperclip me-2"></i><%= file.filename %><% end %><% end %>
+    </div>
+  </article>
+</div>

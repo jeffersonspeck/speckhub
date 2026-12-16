@@ -1,0 +1,37 @@
+<% content_for :title, t("admin.profile_seo.title") %>
+<div class="container-fluid py-3">
+  <div class="page-heading">
+    <div class="page-heading-copy">
+      <span class="page-eyebrow"><%= t("admin.profile_seo.eyebrow") %></span>
+      <h1><%= t("admin.profile_seo.title") %><%= render "shared/help_icon", key: "profile_seo_settings" %></h1>
+      <p><%= t("admin.profile_seo.description") %></p>
+    </div>
+    <span class="badge rounded-pill text-bg-primary px-3 py-2"><i class="fab fa-google me-1"></i> <%= t("admin.profile_seo.google") %></span>
+  </div>
+
+  <% flash.each do |type, message| %><div class="alert <%= alert_class_for(type) %> alert-dismissible fade show" role="alert"><%= message %><button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button></div><% end %>
+
+  <div class="card border-0 shadow-sm">
+    <div class="card-body p-4 p-lg-5">
+      <%= form_with model: @profile_seo_setting, url: profile_seo_setting_path do |form| %>
+        <% if @profile_seo_setting.errors.any? %><div class="alert alert-danger"><%= @profile_seo_setting.errors.full_messages.to_sentence %></div><% end %>
+
+        <div class="row g-4">
+          <div class="col-md-6"><%= form.label :site_name, t("admin.profile_seo.site_name"), class: "form-label" %><%= form.text_field :site_name, class: "form-control", required: true %></div>
+          <div class="col-md-6"><%= form.label :google_site_verification, t("admin.profile_seo.verification"), class: "form-label" %><%= form.text_field :google_site_verification, class: "form-control" %><div class="form-text"><%= t("admin.profile_seo.verification_hint") %></div></div>
+          <div class="col-12"><%= form.label :title_template, t("admin.profile_seo.title_template"), class: "form-label" %><%= form.text_field :title_template, class: "form-control", required: true %></div>
+          <div class="col-12"><%= form.label :description_template, t("admin.profile_seo.description_template"), class: "form-label" %><%= form.text_area :description_template, class: "form-control", rows: 3, required: true %></div>
+          <div class="col-12"><div class="form-text"><%= t("admin.profile_seo.tokens") %>: <code>%{name}</code>, <code>%{headline}</code>, <code>%{bio}</code>, <code>%{site_name}</code>.</div></div>
+          <div class="col-md-6"><%= form.label :keywords, t("admin.profile_seo.keywords"), class: "form-label" %><%= form.text_area :keywords, class: "form-control", rows: 3 %></div>
+          <div class="col-md-6"><%= form.label :default_image_url, t("admin.profile_seo.image_url"), class: "form-label" %><%= form.url_field :default_image_url, class: "form-control" %><div class="form-text"><%= t("admin.profile_seo.image_hint") %></div></div>
+          <div class="col-12"><label class="journey-switch"><%= form.check_box :allow_indexing, class: "form-check-input" %><span><strong><%= t("admin.profile_seo.allow_indexing") %></strong><small><%= t("admin.profile_seo.allow_indexing_hint") %></small></span></label></div>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center gap-3 mt-4">
+          <div><%= link_to t("admin.profile_seo.open_sitemap"), sitemap_path(format: :xml), target: "_blank", class: "btn btn-light border" %> <%= link_to "robots.txt", robots_path(format: :text), target: "_blank", class: "btn btn-light border" %></div>
+          <%= form.submit t("app.common.save"), class: "btn btn-primary" %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>

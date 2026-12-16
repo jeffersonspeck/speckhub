@@ -1,0 +1,21 @@
+<div class="modal fade" id="message-composer-modal" tabindex="-1" aria-hidden="true" aria-labelledby="message-composer-modal-title" data-message-composer-target="modal">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <%= form_with url: messages_path, method: :post, local: true do %>
+        <div class="modal-header">
+          <h5 class="modal-title" id="message-composer-modal-title"><%= t("messages.composer.title") %> <span data-message-composer-target="recipientName"></span></h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="<%= t('app.common.close') %>"></button>
+        </div>
+        <div class="modal-body">
+          <%= hidden_field_tag "message[recipient_id]", "", data: { message_composer_target: "recipientId" } %>
+          <label class="form-label" for="message-composer-body"><%= t("messages.composer.body_label") %></label>
+          <textarea class="form-control" id="message-composer-body" name="message[body]" rows="5" maxlength="2000" required data-message-composer-target="body"></textarea>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-light" data-bs-dismiss="modal"><%= t("app.common.cancel") %></button>
+          <button type="submit" class="btn btn-primary"><i class="fas fa-paper-plane me-2"></i><%= t("messages.composer.send") %></button>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>

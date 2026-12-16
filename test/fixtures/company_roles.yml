@@ -1,0 +1,55 @@
+one_professor:
+  company: one
+  name: Professor
+  position: 0
+  active: true
+
+one_student:
+  company: one
+  name: Aluno
+  position: 1
+  active: true
+
+one_researcher:
+  company: one
+  name: Pesquisador
+  position: 2
+  active: true
+
+one_coordinator:
+  company: one
+  name: Coordenador
+  position: 3
+  active: true
+
+one_collaborator:
+  company: one
+  name: Colaborador
+  position: 4
+  active: true
+
+one_admin:
+  company: one
+  name: Administrador
+  position: 5
+  active: true
+  requestable: false
+
+one_organizer:
+  company: one
+  name: Organizador
+  position: 6
+  active: true
+
+two_professor:
+  company: two
+  name: Professor
+  position: 0
+  active: true
+
+two_admin:
+  company: two
+  name: Administrador
+  position: 5
+  active: true
+  requestable: false

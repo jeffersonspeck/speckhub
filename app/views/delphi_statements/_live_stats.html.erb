@@ -1,0 +1,27 @@
+<% id_prefix = local_assigns.fetch(:id_prefix, "delphi-responses") %>
+<% participant_ids = local_assigns[:participant_ids] %>
+<% stats = statement.statistics(participant_ids: participant_ids) %>
+<% answered_responses = statement.delphi_responses.real.where.not(score: nil).includes(:delphi_participant).order("delphi_participants.name") %>
+<% answered_responses = answered_responses.where(delphi_participant_id: participant_ids) if participant_ids %>
+<div class="small text-muted"><%= t("journey.research.delphi.statements.responses_received", count: answered_responses.size) %></div>
+<% if stats[:median] %>
+  <div class="row g-2 small text-muted mt-1">
+    <div class="col-auto"><%= t("journey.research.delphi.consolidation.fields.median") %>: <strong><%= stats[:median] %></strong></div>
+    <div class="col-auto"><%= t("journey.research.delphi.consolidation.fields.iqr") %>: <strong><%= stats[:iqr] %></strong></div>
+    <div class="col-auto"><%= t("journey.research.delphi.consolidation.fields.agreement") %>: <strong><%= stats[:percent_agreement] %>%</strong></div>
+  </div>
+  <div class="small text-muted fst-italic"><%= t("journey.research.delphi.statements.live_stats_note") %></div>
+<% end %>
+<% if answered_responses.any? %>
+  <button type="button" class="btn btn-link btn-sm p-0 mt-2" data-bs-toggle="collapse" data-bs-target="#<%= id_prefix %>-<%= statement.id %>"><%= t("journey.research.delphi.statements.view_individual_responses") %></button>
+  <div class="collapse mt-2" id="<%= id_prefix %>-<%= statement.id %>">
+    <ul class="list-group list-group-flush">
+      <% answered_responses.each do |response| %>
+        <li class="list-group-item px-0">
+          <div class="d-flex justify-content-between gap-2"><strong><%= response.delphi_participant.name %></strong><span class="badge text-bg-light text-dark border"><%= response.score %></span></div>
+          <% if response.comment.present? %><div class="text-muted small"><%= rich_text_content(response.comment) %></div><% end %>
+        </li>
+      <% end %>
+    </ul>
+  </div>
+<% end %>

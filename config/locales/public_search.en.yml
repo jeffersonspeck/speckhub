@@ -1,0 +1,15 @@
+en:
+  public_search:
+    global: "Global public search"
+    events: "Public events"
+    participants: "Participants with public profiles"
+    participant: "Participant"
+    public_profile: "Public profile"
+    finished: "Finished"
+    available: "Available"
+    no_events: "No public events found."
+    no_participants: "No participants with public profiles found."
+    privacy: "Only public profile information is displayed. Registration data remains private."
+  app:
+    events:
+      available_description: "Public events published by any institution on the platform."

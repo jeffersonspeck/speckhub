@@ -1,0 +1,3 @@
+<%= render layout: "devise/shared/auth_shell", locals: { title: t("app.auth.screens.unlock.title"), subtitle: t("app.auth.screens.unlock.subtitle"), icon: "fa-unlock-keyhole" } do %>
+  <%= render "devise/shared/email_request_form", url: unlock_path(resource_name), submit: t("app.auth.screens.unlock.submit") %>
+<% end %>

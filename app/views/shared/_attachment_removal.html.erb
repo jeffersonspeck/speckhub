@@ -1,0 +1,11 @@
+<%# locals: form:, field: — checkboxes to remove files already stored on the record %>
+<% stored = form.object.persisted? ? ActiveStorage::Attachment.where(record: form.object, name: field).includes(:blob).order(:id) : [] %>
+<% marked = Array(params.dig(form.object_name, "remove_#{field}")) %>
+<% if stored.any? %>
+  <div class="mb-3">
+    <div class="form-text mb-1"><%= t("app.attachments.removal_hint") %></div>
+    <% stored.each do |file| %>
+      <label class="d-block small"><%= check_box_tag "#{form.object_name}[remove_#{field}][]", file.id, marked.include?(file.id.to_s), id: "remove_#{field}_#{file.id}", class: "form-check-input me-2" %><%= t("app.attachments.remove_named", name: file.filename) %></label>
+    <% end %>
+  </div>
+<% end %>

@@ -1,0 +1,17 @@
+<div class="dropdown locale-switcher">
+  <button class="topbar-icon-button locale-switcher-button" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="<%= t('locales.choose') %>" title="<%= t('locales.choose') %>">
+    <i class="fas fa-language"></i>
+    <span class="locale-code"><%= I18n.locale == :'pt-BR' ? 'PT' : 'EN' %></span>
+  </button>
+  <div class="dropdown-menu dropdown-menu-end locale-menu">
+    <div class="dropdown-header"><%= t('locales.choose') %></div>
+    <% ApplicationController::SUPPORTED_LOCALES.each do |locale| %>
+      <%= button_to locale_path(locale), method: :patch,
+            class: ["dropdown-item", ("active" if I18n.locale.to_s == locale)],
+            form: { class: "locale-option-form" } do %>
+        <span><%= t("locales.names.#{locale}") %></span>
+        <% if I18n.locale.to_s == locale %><i class="fas fa-check"></i><% end %>
+      <% end %>
+    <% end %>
+  </div>
+</div>

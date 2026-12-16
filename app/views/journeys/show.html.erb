@@ -1,0 +1,48 @@
+<% content_for :title, t("journey.dashboard.title") %>
+
+<div class="page-heading">
+  <div class="page-heading-copy">
+    <span class="page-eyebrow"><%= t("journey.dashboard.eyebrow") %></span>
+    <h1><%= t("journey.dashboard.title") %><%= render "shared/help_icon", key: "journey" %></h1>
+    <p><%= t("journey.dashboard.subtitle") %></p>
+  </div>
+  <div class="d-flex gap-2 flex-wrap">
+    <%= link_to timeline_path, class: "btn btn-outline-primary" do %><i class="fas fa-stream me-2"></i><%= t("journey.actions.timeline") %><% end %>
+    <%= link_to edit_journey_profile_path, class: "btn btn-primary" do %><i class="fas fa-user-pen me-2"></i><%= t("journey.actions.configure_profile") %><% end %>
+  </div>
+</div>
+
+<div class="row g-4 mb-4">
+  <div class="col-md-6 col-xl-3"><%= link_to research_projects_path, class: "journey-stat-card" do %><span class="journey-stat-icon bg-primary-subtle text-primary"><i class="fas fa-microscope"></i></span><strong><%= current_user.research_projects.count %></strong><span><%= t("journey.dashboard.research") %></span><% end %></div>
+  <div class="col-md-6 col-xl-3"><%= link_to curriculum_items_path, class: "journey-stat-card" do %><span class="journey-stat-icon bg-success-subtle text-success"><i class="fas fa-id-card"></i></span><strong><%= current_user.curriculum_items.count %></strong><span><%= t("journey.dashboard.curriculum") %></span><% end %></div>
+  <div class="col-md-6 col-xl-3"><%= link_to journey_categories_path, class: "journey-stat-card" do %><span class="journey-stat-icon bg-warning-subtle text-warning"><i class="fas fa-tags"></i></span><strong><%= @categories.count %></strong><span><%= t("journey.dashboard.categories") %></span><% end %></div>
+  <div class="col-md-6 col-xl-3"><%= link_to discover_path, class: "journey-stat-card" do %><span class="journey-stat-icon bg-info-subtle text-info"><i class="fas fa-user-group"></i></span><strong><%= current_user.follows.count %></strong><span><%= t("journey.dashboard.following") %></span><% end %></div>
+</div>
+
+<div class="row g-4">
+  <div class="col-xl-7">
+    <section class="journey-panel">
+      <div class="journey-panel-header"><div><span><%= t("journey.dashboard.recent") %></span><h2><%= t("journey.dashboard.research") %></h2></div><%= link_to t("journey.actions.view_all"), research_projects_path %></div>
+      <% if @research_projects.any? %>
+        <div class="journey-list"><% @research_projects.each do |project| %><%= link_to project, class: "journey-list-item" do %><span class="journey-color-dot" style="background:<%= project.journey_category&.color || '#94a3b8' %>"></span><span class="flex-grow-1"><strong><%= project.title %></strong><small><%= t("journey.research.statuses.#{project.status}") %></small></span><span class="badge text-bg-light"><%= project.priority %></span><% end %><% end %></div>
+      <% else %><div class="journey-empty"><i class="fas fa-microscope"></i><p><%= t("journey.dashboard.no_research") %></p><%= link_to t("journey.actions.new_research"), new_research_project_path, class: "btn btn-sm btn-primary" %></div><% end %>
+    </section>
+  </div>
+  <div class="col-xl-5">
+    <section class="journey-panel h-100">
+      <div class="journey-panel-header"><div><span><%= t("journey.dashboard.profile") %></span><h2><%= @profile.public? ? t("journey.dashboard.profile_public") : t("journey.dashboard.profile_private") %></h2></div></div>
+      <div class="p-4">
+        <p class="text-muted"><%= @profile.headline.presence || t("journey.dashboard.profile_hint") %></p>
+        <% if @profile.persisted? && @profile.public? %><%= link_to public_profile_path(@profile.slug), target: "_blank", class: "btn btn-outline-primary w-100 mb-2" do %><i class="fas fa-arrow-up-right-from-square me-2"></i><%= t("journey.actions.open_public_profile") %><% end %><% end %>
+        <%= link_to edit_journey_profile_path, class: "btn btn-light border w-100" do %><i class="fas fa-sliders me-2"></i><%= t("journey.actions.privacy") %><% end %>
+      </div>
+    </section>
+  </div>
+</div>
+
+<% if @eligible_participants.any? %>
+  <section class="journey-panel mt-4">
+    <div class="journey-panel-header"><div><span><%= t("journey.dashboard.system_records") %></span><h2><%= t("journey.dashboard.add_to_curriculum") %></h2></div></div>
+    <div class="journey-list"><% @eligible_participants.each do |participant| %><div class="journey-list-item"><span class="journey-stat-icon bg-success-subtle text-success"><i class="fas fa-award"></i></span><span class="flex-grow-1"><strong><%= participant.event.name %></strong><small><%= participant.event.company.name %></small></span><%= button_to create_from_participant_curriculum_items_path(participant_id: participant.id), class: "btn btn-sm btn-outline-primary" do %><i class="fas fa-plus me-1"></i><%= t("journey.actions.add") %><% end %></div><% end %></div>
+  </section>
+<% end %>

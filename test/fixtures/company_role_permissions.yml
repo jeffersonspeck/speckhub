@@ -1,0 +1,15 @@
+<%
+role_fixture_names = %w[one_professor one_student one_researcher one_coordinator one_collaborator one_admin one_organizer two_professor two_admin]
+owner_fixture_names = %w[one_admin two_admin]
+%>
+<% role_fixture_names.each do |role_fixture_name| %>
+<% CompanyRolePermission::ROUTINES.each do |routine, defaults| %>
+<%= role_fixture_name %>_<%= routine %>:
+  company_role: <%= role_fixture_name %>
+  routine: <%= routine %>
+<% attrs = owner_fixture_names.include?(role_fixture_name) ? { can_view: true, can_list: true, can_edit: true, can_delete: true } : defaults %>
+<% attrs.each do |key, value| %>
+  <%= key %>: <%= value %>
+<% end %>
+<% end %>
+<% end %>

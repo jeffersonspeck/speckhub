@@ -1,0 +1,41 @@
+<% member = member_fields.object %>
+<% field_key = member_fields.object_name.gsub(/[^a-zA-Z0-9_-]/, "_") %>
+<div class="border rounded p-3 mb-3" data-nested-form-row data-curriculum-member-row>
+  <%= member_fields.hidden_field :_destroy, value: "0", data: { destroy_field: true } %>
+  <%= member_fields.hidden_field :position, data: { nested_form_target: "position" } %>
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <strong><%= t("journey.curriculum.members.member") %></strong>
+    <div class="btn-group">
+      <button type="button" class="btn btn-sm btn-outline-secondary" data-action="nested-form#moveUp" title="<%= t("app.common.move_up") %>" aria-label="<%= t("app.common.move_up") %>"><i class="fas fa-arrow-up"></i></button>
+      <button type="button" class="btn btn-sm btn-outline-secondary" data-action="nested-form#moveDown" title="<%= t("app.common.move_down") %>" aria-label="<%= t("app.common.move_down") %>"><i class="fas fa-arrow-down"></i></button>
+      <button type="button" class="btn btn-sm btn-outline-danger" data-action="nested-form#remove"><i class="fas fa-trash me-1"></i><%= t("journey.curriculum.members.remove") %></button>
+    </div>
+  </div>
+  <div class="row g-3">
+    <div class="col-lg-6">
+      <%= render "shared/autocomplete_field",
+                 id: "#{field_key}_user_id",
+                 name: member_fields.field_name(:user_id),
+                 label: t("research_collaboration.registered_user"),
+                 url: autocomplete_path(resource: "users", context: "contributors"),
+                 selected_id: member.user_id,
+                 selected_text: member.user&.name,
+                 placeholder: t("research_collaboration.search_user") %>
+    </div>
+    <div class="col-lg-6"><%= member_fields.label :name, t("research_collaboration.external_name"), class: "form-label" %><%= member_fields.text_field :name, class: "form-control", maxlength: 160, placeholder: t("research_collaboration.external_name_hint") %></div>
+    <div class="col-md-6"><%= member_fields.label :role, t("journey.curriculum.members.role"), class: "form-label" %><%= member_fields.text_field :role, class: "form-control", maxlength: 120, list: "curriculum_member_roles", placeholder: t("journey.curriculum.members.role_placeholder") %></div>
+    <div class="col-md-6">
+      <%= render "shared/autocomplete_field",
+                 id: "#{field_key}_company_id",
+                 name: member_fields.field_name(:company_id),
+                 label: t("journey.curriculum.members.institution"),
+                 url: autocomplete_path(resource: "companies", context: "research"),
+                 selected_id: member.company_id,
+                 selected_text: member.company&.name,
+                 placeholder: t("journey.fields.no_institution"),
+                 allow_create: true,
+                 create_url: quick_create_companies_path,
+                 create_label: t("app.companies.quick_create.button") %>
+    </div>
+  </div>
+</div>

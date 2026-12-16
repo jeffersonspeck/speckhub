@@ -1,0 +1,15 @@
+<%# locals: item:, milestone: nil, unlink_from: nil (a research project the item can be removed from) %>
+<% milestone = local_assigns[:milestone] %>
+<% unlink_from = local_assigns[:unlink_from] %>
+<div class="radar-row">
+  <%= render "radar_items/avatar", item: item %>
+  <div class="radar-row-body">
+    <%= link_to item.full_name, radar_entry_path(item) %>
+    <small><%= radar_summary(item) %></small>
+    <% radar_date_lines(item).each do |line| %><small><%= line %></small><% end %>
+  </div>
+  <% if milestone %><span class="radar-countdown <%= radar_urgency(milestone) %>"><%= radar_countdown(milestone) %></span><% end %>
+  <% if unlink_from %>
+    <%= button_to research_project_radar_link_path(unlink_from, item), method: :delete, class: "btn btn-sm btn-light border", title: t("radar.research.unlink"), aria: { label: t("radar.research.unlink") }, form: { data: { turbo_confirm: t("radar.research.unlink_confirm") } } do %><i class="fas fa-link-slash"></i><% end %>
+  <% end %>
+</div>

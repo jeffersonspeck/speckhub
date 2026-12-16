@@ -1,0 +1,3 @@
+<%= render layout: "devise/shared/auth_shell", locals: { title: t("app.auth.screens.password_new.title"), subtitle: t("app.auth.screens.password_new.subtitle"), icon: "fa-key" } do %>
+  <%= render "devise/shared/email_request_form", url: password_path(resource_name), submit: t("app.auth.send_reset_instructions") %>
+<% end %>

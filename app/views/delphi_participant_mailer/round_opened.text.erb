@@ -1,0 +1,9 @@
+<%= t("journey.research.delphi.mailer.round_opened.heading", number: @round.number) %>
+
+<%= t("journey.research.delphi.mailer.round_opened.greeting", name: @participant.name) %>
+
+<%= t("journey.research.delphi.mailer.round_opened.body", title: @delphi_study.title, number: @round.number) %>
+
+<%= t("journey.research.delphi.mailer.round_opened.button") %>: <%= delphi_participant_portal_url(@participant.token) %>
+
+<%= t("journey.research.delphi.mailer.round_opened.footer", app_name: t("app.name")) %>

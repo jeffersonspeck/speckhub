@@ -1,0 +1,18 @@
+pt-BR:
+  activerecord:
+    models:
+      curriculum_item_member:
+        one: "Membro"
+        other: "Membros"
+    attributes:
+      curriculum_item:
+        curriculum_item_members: "Membros"
+        document_note: "Aviso sobre o certificado"
+      curriculum_item/curriculum_item_members:
+        name: "Nome do membro"
+        role: "Função do membro"
+        company: "Instituição do membro"
+      curriculum_item_member:
+        name: "Nome"
+        role: "Função"
+        company: "Instituição"

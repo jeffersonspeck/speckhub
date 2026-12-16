@@ -1,0 +1,65 @@
+<div class="container-fluid">
+  <div class="shadow-sm p-3 mb-4 bg-white rounded">
+    <h1 class="mb-0 d-flex align-items-center"><%= CertificateElement.model_name.human %><%= render "shared/help_icon", key: "certificate_elements" %></h1>
+    <div class="shadow-sm p-3 mb-4 bg-white rounded">
+      <% if flash.any? %>
+        <% flash.each do |type, message| %>
+          <div class="alert <%= alert_class_for(type) %> alert-dismissible fade show" role="alert">
+            <%= message %>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+          </div>
+        <% end %>
+      <% end %>
+      <div class="table-responsive">
+        <table class="table">
+          <thead>
+            <tr>
+                              <th><%= CertificateElement.human_attribute_name(:code) %></th>
+                              <th><%= CertificateElement.human_attribute_name(:name) %></th>
+                              <th><%= CertificateElement.human_attribute_name(:description) %></th>
+                              <th><%= CertificateElement.human_attribute_name(:active) %></th>
+                              <th><%= CertificateElement.human_attribute_name(:is_textual) %></th>
+                              <th><%= CertificateElement.human_attribute_name(:example_text) %></th>
+                            <th class="col-1"></th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @certificate_elements.each do |certificate_element| %>
+            <tr>
+                              <td><%= certificate_element.code %></td>
+                              <td><%= certificate_element.name %></td>
+                              <td><%= rich_text_content(certificate_element.description) %></td>
+                              <td><%= certificate_element.active %></td>
+                              <td><%= certificate_element.is_textual %></td>
+                              <td><%= rich_text_content(certificate_element.example_text) %></td>
+                            <td class="col-1">
+                  <%= link_to certificate_element, title: t('actions.show'), class: "btn btn-primary" do %>
+                    <i class="fas fa-eye"></i>
+                  <% end %>
+                  <%= link_to edit_certificate_element_path(certificate_element), title: t('actions.edit'), class: "btn btn-warning" do %>
+                    <i class="fas fa-pen"></i>
+                  <% end %>
+                  <%= link_to certificate_element_path(certificate_element), class: 'btn btn-danger',
+                    data: { turbo_method: :delete, turbo_confirm: t('actions.confirm_destroy') }, title: t('actions.destroy'),
+                    id: "destroy_#{certificate_element.id}" do %>
+                    <i class="fas fa-trash-alt"></i>
+                  <% end %>
+              </td>
+            </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+      <div class="row">
+        <div class="col-md-6"><%= paginate @certificate_elements %></div>
+      </div>
+    </div>
+    <div class="mt-3">
+      <% if can?(:create, CertificateElement) %>
+      <%= link_to new_certificate_element_path, class: "btn btn-primary" do %>
+        <i class="fas fa-plus"></i> <%= t('actions.new', model: CertificateElement) %>
+      <% end %>
+      <% end %>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,80 @@
+en:
+  app:
+    common:
+      yes: "Yes"
+      no: "No"
+  journey:
+    research:
+      social_media_published: "Published on social media"
+      spreadsheet_data: "Spreadsheet data"
+      submission_event: "Submission and event"
+      open_event_site: "Open event website"
+      fields:
+        research_type: "Type"
+        submission_owner: "Submission owner"
+        coauthors: "Coauthors"
+        event_name: "Event name"
+        event_url: "Event website"
+        event_on: "Event date"
+        citation: "Proceedings citation"
+        citation_hint: "After publication in the proceedings, enter the citation using the standard format indicated on the GTIE website."
+        notes: "Notes"
+        published_social_media: "Published on social media"
+        published_social_media_hint: "Check this when the work has been shared on social media."
+      import:
+        help:
+          open: "What should the spreadsheet look like?"
+          eyebrow: "Import spreadsheet"
+          title: "Research spreadsheet template"
+          intro: "Send a .csv or .xlsx file. The first row holds the column names and each following row becomes one research item. Column order does not matter, case and accents are ignored, and unknown columns are skipped."
+          columns_caption: "Columns recognized by the import"
+          column: "Column"
+          content: "What to fill in"
+          example: "Example"
+          required: "required"
+          rules_title: "Import rules"
+          download: "Download CSV template"
+          columns:
+            - { name: "Title", content: "Title of the work.", example: "Generative AI in programming courses", required: true }
+            - { name: "Status", content: "idea, researching, writing, submitted, approved, published, rejected or archived (the Portuguese names also work). Blank becomes idea.", example: "Submitted" }
+            - { name: "Tipo", content: "Type of work, free text.", example: "Full paper" }
+            - { name: "Submission owner", content: "Who handles the submission.", example: "Ana Souza" }
+            - { name: "Coauthors", content: "Coauthors separated by semicolons or line breaks. They are added as coauthors of the research.", example: "Bruno Lima; Carla Dias" }
+            - { name: "Submission date", content: "Date as dd/mm/yyyy.", example: "15/03/2026" }
+            - { name: "Event name", content: "Event or journal it was submitted to.", example: "SBIE" }
+            - { name: "Website", content: "Address of the event or call.", example: "https://sbie.example.org" }
+            - { name: "Event date", content: "Date as dd/mm/yyyy.", example: "10/11/2026" }
+            - { name: "Published on social media", content: "Yes, X or 1 marks it as shared; any other value leaves it unchecked.", example: "Yes" }
+            - { name: "Proceedings citation", content: "Citation of the work once published in the proceedings.", example: "SOUZA, A. Title. In: WEI Proceedings, 2025." }
+            - { name: "Notes", content: "Free notes.", example: "Waiting for reviews" }
+          rules:
+            - "In CSV files the separator can be a semicolon or a comma. If a cell contains the separator itself (such as several coauthors), wrap it in quotes."
+            - "The Portuguese column names of the template are accepted as well."
+            - "Dates pasted from Excel as numbers are understood too."
+            - "A row with the same title, event and submission date as research you already have is skipped, to avoid duplicates."
+            - "Research is imported as private. On the import screen you can set category, institution and visibility for all rows at once."
+            - "Rows with errors (no title, invalid status or date) are listed at the end and the others are imported normally."
+        action: "Import spreadsheet"
+        title: "Import research and articles"
+        subtitle: "Import CSV or XLSX using your tracking spreadsheet structure."
+        file: "Spreadsheet file"
+        file_hint: "Accepted formats: .csv and .xlsx. The first row must contain the headers."
+        file_required: "Select a spreadsheet to import."
+        submit: "Import records"
+        privacy_notice: "Records are private by default. You can review and publish each one individually."
+        reference: "Automatic mapping"
+        expected_columns: "Recognized columns"
+        completed: "%{created} record(s) imported; %{skipped} duplicate(s) skipped."
+        columns:
+          - "Published on social media"
+          - "Proceedings citation"
+          - "Submission owner"
+          - "Coauthor"
+          - "Status"
+          - "Type"
+          - "Submission date"
+          - "Title"
+          - "Event name"
+          - "Website"
+          - "Event date"
+          - "Notes"

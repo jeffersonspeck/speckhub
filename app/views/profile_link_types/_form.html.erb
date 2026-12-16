@@ -1,0 +1,13 @@
+<%= form_with model: profile_link_type do |form| %>
+  <% if profile_link_type.errors.any? %><div class="alert alert-danger"><ul class="mb-0"><% profile_link_type.errors.full_messages.each do |message| %><li><%= message %></li><% end %></ul></div><% end %>
+
+  <div class="row g-4">
+    <div class="col-md-8"><%= form.label :name, t("admin.profile_link_types.name"), class: "form-label" %><%= form.text_field :name, class: "form-control", required: true, autofocus: true %></div>
+    <div class="col-md-4"><%= form.label :position, t("admin.profile_link_types.position"), class: "form-label" %><%= form.number_field :position, min: 0, class: "form-control", required: true %></div>
+    <div class="col-md-5"><%= form.label :icon_class, t("admin.profile_link_types.icon_class"), class: "form-label" %><%= form.text_field :icon_class, class: "form-control", placeholder: "fab fa-orcid" %><div class="form-text"><%= t("admin.profile_link_types.icon_hint") %></div></div>
+    <div class="col-md-7"><%= form.label :placeholder, t("admin.profile_link_types.example"), class: "form-label" %><%= form.url_field :placeholder, class: "form-control", placeholder: "https://..." %></div>
+    <div class="col-12"><div class="form-check form-switch"><%= form.check_box :active, class: "form-check-input" %><%= form.label :active, t("admin.profile_link_types.active_hint"), class: "form-check-label" %></div></div>
+  </div>
+
+  <div class="d-flex justify-content-end gap-2 mt-4"><%= link_to t("app.common.cancel"), profile_link_types_path, class: "btn btn-light border" %><%= form.submit t("app.common.save"), class: "btn btn-primary" %></div>
+<% end %>

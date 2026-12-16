@@ -1,0 +1,53 @@
+external_certificate:
+  name: Certificado externo
+  code: external_certificate
+  active: true
+  position: 0
+
+system_certificate:
+  name: Certificado do Speck Hub
+  code: system_certificate
+  active: true
+  position: 1
+
+event:
+  name: Evento
+  code: event
+  active: true
+  position: 2
+
+course:
+  name: Curso
+  code: course
+  active: true
+  position: 3
+
+education:
+  name: Formação acadêmica
+  code: education
+  active: true
+  position: 4
+
+experience:
+  name: Experiência
+  code: experience
+  active: true
+  position: 5
+
+award:
+  name: Prêmio ou reconhecimento
+  code: award
+  active: true
+  position: 6
+
+publication:
+  name: Publicação
+  code: publication
+  active: true
+  position: 7
+
+other:
+  name: Outro
+  code: other
+  active: true
+  position: 8

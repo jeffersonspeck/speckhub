@@ -1,0 +1,60 @@
+<% publication_tab_label = research_project.published? ? t("journey.research.tabs.publication_data") : t("journey.research.tabs.publication_planning") %>
+<%= form_with model: research_project do |form| %>
+  <% if research_project.errors.any? %><div class="alert alert-danger"><%= research_project.errors.full_messages.to_sentence %></div><% end %>
+
+  <ul class="nav nav-tabs" id="researchProjectTabs" role="tablist">
+    <li class="nav-item" role="presentation">
+      <a class="nav-link active" id="research-general-tab" data-bs-toggle="tab" href="#research-general" role="tab" aria-controls="research-general" aria-selected="true"><%= t("journey.research.tabs.general") %></a>
+    </li>
+    <li class="nav-item" role="presentation">
+      <a class="nav-link" id="research-publication-tab" data-bs-toggle="tab" href="#research-publication" role="tab" aria-controls="research-publication" aria-selected="false"><%= publication_tab_label %></a>
+    </li>
+  </ul>
+
+  <div class="tab-content mt-3" id="researchProjectTabsContent">
+    <div class="tab-pane fade show active" id="research-general" role="tabpanel" aria-labelledby="research-general-tab">
+      <div class="row g-4">
+        <div class="col-12"><%= form.label :title, t("journey.research.fields.title"), class: "form-label" %><%= form.text_field :title, class: "form-control", required: true %></div>
+        <div class="col-12"><%= form.label :summary, t("journey.research.fields.summary"), class: "form-label" %><%= form.text_area :summary, class: "form-control", rows: 5 %></div>
+        <div class="col-md-4"><%= form.label :research_type, t("journey.research.fields.research_type"), class: "form-label" %><%= form.text_field :research_type, class: "form-control" %></div>
+        <div class="col-md-4"><%= form.label :submission_owner, t("journey.research.fields.submission_owner"), class: "form-label" %><%= form.text_field :submission_owner, class: "form-control" %></div>
+        <div class="col-md-4"><%= form.label :started_on, t("journey.research.fields.started_on"), class: "form-label" %><%= form.date_field :started_on, class: "form-control" %></div>
+        <div class="col-md-6"><%= form.label :status, t("journey.research.fields.status"), class: "form-label" %><%= form.select :status, ResearchProject.statuses.keys.map { |value| [t("journey.research.statuses.#{value}"), value] }, {}, class: "form-select" %></div>
+        <div class="col-md-6"><%= form.label :visibility, t("journey.fields.visibility"), class: "form-label" %><%= form.select :visibility, ResearchProject.visibilities.keys.map { |value| [t("journey.visibility.#{value}"), value] }, {}, class: "form-select" %></div>
+        <div class="col-md-6"><%= render "shared/autocomplete_field", id: "research_project_journey_category_id", name: "research_project[journey_category_id]", label: t("journey.fields.category"), url: autocomplete_path(resource: "journey_categories"), selected_id: research_project.journey_category_id, selected_text: research_project.journey_category&.name, placeholder: t("journey.fields.no_category") %></div>
+        <div class="col-12">
+          <%= form.label :research_portfolio_id, t("journey.research.fields.research_portfolio"), class: "form-label" %>
+          <%= form.collection_select :research_portfolio_id,
+                                     @research_portfolios,
+                                     :id,
+                                     :name,
+                                     { include_blank: t("journey.research.fields.no_research_portfolio") },
+                                     class: "form-select" %>
+          <div class="form-text"><%= t("journey.research.fields.research_portfolio_hint") %></div>
+        </div>
+        <div class="col-12"><%= form.label :notes, t("journey.research.fields.notes"), class: "form-label" %><%= form.text_area :notes, class: "form-control", rows: 3 %></div>
+        <div class="col-12"><%= render "shared/attachment_dropzone", form: form, field: :files, label: t("journey.research.fields.files"), field_hint: t("journey.research.fields.files_hint") %><%= render "shared/attachment_removal", form: form, field: :files %></div>
+      </div>
+    </div>
+
+    <div class="tab-pane fade" id="research-publication" role="tabpanel" aria-labelledby="research-publication-tab">
+      <div class="row g-4">
+        <div class="col-md-6"><%= form.label :journal, t("journey.research.fields.journal"), class: "form-label" %><%= form.text_field :journal, class: "form-control" %></div>
+        <div class="col-md-6"><%= form.label :doi, "DOI", class: "form-label" %><%= form.text_field :doi, class: "form-control" %></div>
+        <div class="col-md-4"><%= form.label :event_name, t("journey.research.fields.event_name"), class: "form-label" %><%= form.text_field :event_name, class: "form-control" %></div>
+        <div class="col-md-4"><%= form.label :event_url, t("journey.research.fields.event_url"), class: "form-label" %><%= form.url_field :event_url, class: "form-control" %></div>
+        <div class="col-md-4"><%= form.label :event_on, t("journey.research.fields.event_on"), class: "form-label" %><%= form.date_field :event_on, class: "form-control" %></div>
+        <div class="col-md-6"><%= form.label :url, "URL", class: "form-label" %><%= form.url_field :url, class: "form-control" %></div>
+        <% %i[submitted_on approved_on published_on].each do |field| %><div class="col-md-3"><%= form.label field, t("journey.research.fields.#{field}"), class: "form-label" %><%= form.date_field field, class: "form-control" %></div><% end %>
+        <div class="col-12"><h3 class="h6 mb-0"><%= t("journey.research.after_acceptance.title") %></h3><div class="form-text mt-1"><%= t("journey.research.after_acceptance.hint") %></div></div>
+        <% %i[camera_ready_on presentation_on].each do |field| %><div class="col-md-3"><%= form.label field, t("journey.research.fields.#{field}"), class: "form-label" %><%= form.date_field field, class: "form-control" %></div><% end %>
+        <div class="col-12"><%= form.label :citation, t("journey.research.fields.citation"), class: "form-label" %><%= form.text_area :citation, class: "form-control", rows: 3 %><div class="form-text"><%= t("journey.research.fields.citation_hint") %></div></div>
+        <div class="col-12"><label class="journey-switch"><%= form.check_box :published_social_media, class: "form-check-input" %><span><strong><%= t("journey.research.fields.published_social_media") %></strong><small><%= t("journey.research.fields.published_social_media_hint") %></small></span></label></div>
+      </div>
+    </div>
+  </div>
+
+  <%= render "shared/research_institutions_form", form: form %>
+  <%= render "shared/research_contributors_form", form: form %>
+  <div class="d-flex justify-content-end gap-2 mt-4"><%= link_to t("app.common.cancel"), research_projects_path, class: "btn btn-light border" %><%= form.submit t("app.common.save"), class: "btn btn-primary" %></div>
+<% end %>

@@ -1,0 +1,112 @@
+en:
+  platform_organization:
+    navigation:
+      my_information: "My Information"
+      my_research: "My Research"
+      research_projects: "Projects"
+      community: "Community"
+      journey_categories: "Journey categories"
+    context:
+      institution: "Active institution"
+      working_in: "You are working in the institution"
+      current: "Current context"
+      choose: "Choose institution"
+    dashboard:
+      introduction: "Track your personal journey or switch to the institution's educational area."
+      sections: "Dashboard areas"
+      personal_tab: "Personal"
+      educational_tab: "Educational"
+      summary: "Summary"
+      personal_metrics: "Personal metrics"
+      my_registrations: "My registrations"
+      my_certificates: "My certificates"
+      my_research: "My research"
+      my_projects: "My projects"
+      my_information: "My information"
+      my_information_hint: "Profile, résumé, and certificates in one place."
+      profile_hint: "Review how your journey is presented."
+      curriculum_count: "%{count} résumé items registered."
+      certificates_hint: "View certificates you have earned."
+      my_research_area: "My research"
+      my_research_hint: "Organize related research inside projects."
+      projects_hint: "Create projects and group research by goal."
+      research_hint: "Register and track each research record."
+      educational_context: "Educational context"
+      select_institution: "Select an institution"
+      select_institution_hint: "Choose a linked institution to access its activities, members, events, and certificates."
+      favorites: "Favorites"
+      favorites_hint: "Quick access to the menus you starred."
+      no_favorites: "Star items in the sidebar menu to see them here."
+    master:
+      eyebrow: "Global administration"
+      title: "Platform master dashboard"
+      subtitle: "Manage data and settings across the entire site."
+      administration: "Master administration"
+      site_management: "Platform management"
+      institution_data: "Institution data"
+      personal_area_unavailable: "The master profile administers the platform and does not have personal routines."
+      active_count: "%{count} active"
+      data_management: "Data management"
+      data_management_hint: "Users, institutions, and global rules."
+      platform_settings: "Platform settings"
+      platform_settings_hint: "Registries reused throughout the site."
+      pending_memberships: "%{count} pending institutional memberships"
+  journey:
+    certificates:
+      title: "My certificates"
+      subtitle: "Certificates earned from completed activities."
+      open: "Open certificate"
+      empty: "You do not have any certificates available yet."
+    research_portfolios:
+      filters:
+        q: "Search by name"
+        q_placeholder: "Type part of the project name"
+        ownership_mine: "My projects"
+        created_between: "Created between"
+        results:
+          zero: "No project found"
+          one: "1 project"
+          other: "%{count} projects"
+      eyebrow: "Research organization"
+      title: "Projects"
+      subtitle: "Organize research, undergraduate, postgraduate, and other project categories configured on the platform."
+      new: "New project"
+      edit: "Edit project"
+      created: "Research project created successfully."
+      updated: "Research project updated successfully."
+      destroyed: "Research project deleted successfully."
+      empty: "You have not created any research projects yet."
+      no_description: "No description."
+      research_count:
+        one: "1 research item"
+        other: "%{count} research items"
+      contents: "Project contents"
+      linked_research: "Linked research"
+      no_research: "No research is linked to this project."
+      confirm_remove: "Delete this project? Research items will be kept without a project."
+      statuses:
+        planning: "Planning"
+        active: "Active"
+        completed: "Completed"
+        archived: "Archived"
+    research:
+      fields:
+        research_portfolio: "Research project"
+        no_research_portfolio: "No project"
+        research_portfolio_hint: "Optional: group this research under one of your projects."
+  activerecord:
+    models:
+      research_portfolio: "Research project"
+    attributes:
+      research_portfolio:
+        name: "Name"
+        description: "Description"
+        status: "Status"
+        started_on: "Start date"
+        ended_on: "End date"
+    errors:
+      models:
+        research_portfolio:
+          attributes:
+            ended_on:
+              before_start: "cannot be before the start date"

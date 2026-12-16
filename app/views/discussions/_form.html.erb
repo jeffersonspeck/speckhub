@@ -1,0 +1,10 @@
+<%= form_with model: discussion do |form| %>
+  <% if discussion.errors.any? %><div class="alert alert-danger"><ul class="mb-0"><% discussion.errors.full_messages.each do |message| %><li><%= message %></li><% end %></ul></div><% end %>
+  <div class="mb-3"><%= form.label :title, class: "form-label" %><%= form.text_field :title, class: "form-control", required: true, maxlength: 180 %></div>
+  <div class="mb-3"><%= form.label :body, class: "form-label" %><%= form.text_area :body, class: "form-control", rows: 10, required: true, maxlength: 20_000 %></div>
+  <%= render "shared/attachment_dropzone", form: form, field: :attachments, label: Discussion.human_attribute_name(:attachments), direct_upload: true, field_hint: t("community.attachments_hint") %>
+  <%= render "shared/attachment_removal", form: form, field: :attachments %>
+  <div class="form-check form-switch mb-3"><%= form.check_box :anonymous, class: "form-check-input" %><%= form.label :anonymous, t("community.discussions.publish_anonymously"), class: "form-check-label" %></div>
+  <% if current_user.admin? || current_user.master? %><div class="mb-3"><%= form.label :status, class: "form-label" %><%= form.select :status, Discussion.statuses.keys.map { |status| [t("community.discussions.statuses.#{status}"), status] }, {}, class: "form-select" %></div><% end %>
+  <div class="d-flex justify-content-end gap-2"><%= link_to t("app.common.cancel"), discussions_path, class: "btn btn-light border" %><%= form.submit class: "btn btn-primary" %></div>
+<% end %>

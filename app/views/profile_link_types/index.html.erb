@@ -1,0 +1,26 @@
+<% content_for :title, t("admin.profile_link_types.title") %>
+<div class="container-fluid py-3">
+  <div class="page-heading">
+    <div class="page-heading-copy"><span class="page-eyebrow"><%= t("admin.profile_link_types.eyebrow") %></span><h1><%= t("admin.profile_link_types.title") %><%= render "shared/help_icon", key: "profile_link_types" %></h1><p><%= t("admin.profile_link_types.description") %></p></div>
+    <%= link_to new_profile_link_type_path, class: "btn btn-primary" do %><i class="fas fa-plus me-2"></i><%= t("admin.profile_link_types.new") %><% end %>
+  </div>
+
+  <div class="card border-0 shadow-sm"><div class="table-responsive"><table class="table align-middle mb-0">
+    <thead><tr><th><%= t("admin.profile_link_types.name") %></th><th><%= t("admin.profile_link_types.code") %></th><th><%= t("admin.profile_link_types.example") %></th><th><%= t("admin.profile_link_types.position") %></th><th><%= t("admin.profile_link_types.status") %></th><th class="text-end"><%= t("app.common.actions") %></th></tr></thead>
+    <tbody>
+      <% @profile_link_types.each_with_index do |link_type, index| %><tr>
+        <td><i class="<%= link_type.icon_class.presence || 'fas fa-link' %> me-2 text-primary"></i><strong><%= link_type.name %></strong><% if link_type.system? %><span class="badge text-bg-light ms-2"><%= t("admin.profile_link_types.system") %></span><% end %></td>
+        <td><code><%= link_type.code %></code></td><td class="text-muted"><%= link_type.placeholder %></td><td><%= link_type.position %></td>
+        <td><span class="badge <%= link_type.active? ? 'text-bg-success' : 'text-bg-secondary' %>"><%= link_type.active? ? t("app.common.active") : t("app.common.inactive") %></span></td>
+        <td class="text-end text-nowrap">
+          <% if index.zero? %><button class="btn btn-sm btn-outline-secondary" type="button" disabled aria-label="<%= t("app.common.move_up") %>"><i class="fas fa-arrow-up"></i></button><% else %><%= button_to move_up_profile_link_type_path(link_type), method: :patch, class: "btn btn-sm btn-outline-secondary d-inline-block", form: { class: "d-inline-block" }, title: t("app.common.move_up"), aria: { label: t("app.common.move_up") } do %><i class="fas fa-arrow-up"></i><% end %><% end %>
+          <% if index == @profile_link_types.length - 1 %><button class="btn btn-sm btn-outline-secondary" type="button" disabled aria-label="<%= t("app.common.move_down") %>"><i class="fas fa-arrow-down"></i></button><% else %><%= button_to move_down_profile_link_type_path(link_type), method: :patch, class: "btn btn-sm btn-outline-secondary d-inline-block", form: { class: "d-inline-block" }, title: t("app.common.move_down"), aria: { label: t("app.common.move_down") } do %><i class="fas fa-arrow-down"></i><% end %><% end %>
+          <%= link_to edit_profile_link_type_path(link_type), class: "btn btn-sm btn-outline-primary", title: t("app.common.edit") do %><i class="fas fa-pen"></i><% end %>
+          <%= button_to toggle_profile_link_type_path(link_type), method: :patch, class: "btn btn-sm #{link_type.active? ? 'btn-outline-secondary' : 'btn-outline-success'} d-inline-block", title: t("admin.profile_link_types.toggle") do %><i class="fas <%= link_type.active? ? 'fa-pause' : 'fa-play' %>"></i><% end %>
+          <%= button_to link_type, method: :delete, class: "btn btn-sm btn-outline-danger d-inline-block", form: { data: { turbo_confirm: t("admin.profile_link_types.confirm_destroy") } }, title: t("app.common.delete") do %><i class="fas fa-trash"></i><% end %>
+        </td>
+      </tr><% end %>
+      <% if @profile_link_types.empty? %><tr><td colspan="6" class="text-center text-muted py-5"><%= t("admin.profile_link_types.empty") %></td></tr><% end %>
+    </tbody>
+  </table></div></div>
+</div>

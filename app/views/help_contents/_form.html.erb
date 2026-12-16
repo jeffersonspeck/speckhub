@@ -1,0 +1,34 @@
+<%= form_with model: @help_content, local: true do |form| %>
+  <% if @help_content.errors.any? %>
+    <div class="alert alert-danger">
+      <ul class="mb-0"><% @help_content.errors.full_messages.each do |message| %><li><%= message %></li><% end %></ul>
+    </div>
+  <% end %>
+  <div class="row">
+    <div class="col-md-6 form-group mb-3">
+      <%= form.label :key, t("help_content.routine"), class: "form-label" %>
+      <%= form.select :key, HelpContent::ROUTINE_KEYS.map { |routine_key| [HelpContent.new(key: routine_key).localized_key, routine_key] }, {}, class: "form-select", disabled: @help_content.persisted? %>
+      <%= form.hidden_field :key if @help_content.persisted? %>
+    </div>
+    <div class="col-md-6 form-group mb-3">
+      <%= form.label :locale, t("help_content.locale"), class: "form-label" %>
+      <%= form.select :locale, I18n.available_locales.map(&:to_s), {}, class: "form-select", disabled: @help_content.persisted? %>
+      <%= form.hidden_field :locale if @help_content.persisted? %>
+    </div>
+  </div>
+  <div class="form-group mb-3">
+    <%= form.label :title, class: "form-label" %>
+    <%= form.text_field :title, class: "form-control", required: true %>
+  </div>
+  <div class="form-group mb-3">
+    <%= form.label :body, t("help_content.body"), class: "form-label" %>
+    <%= form.rich_text_area :body, class: "form-control" %>
+    <small class="text-muted"><%= t("help_content.body_hint") %></small>
+  </div>
+  <div class="form-check form-switch mb-3">
+    <%= form.check_box :published, class: "form-check-input" %>
+    <%= form.label :published, t("help_content.published"), class: "form-check-label" %>
+  </div>
+  <%= form.submit t("app.common.save"), class: "btn btn-primary" %>
+  <%= link_to t("app.common.cancel"), help_contents_path, class: "btn btn-outline-secondary" %>
+<% end %>

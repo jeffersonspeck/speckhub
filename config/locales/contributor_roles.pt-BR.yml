@@ -1,0 +1,24 @@
+pt-BR:
+  app:
+    navigation:
+      contributor_roles: "Funções de colaborador"
+  admin:
+    contributor_roles:
+      eyebrow: "Administração do portal"
+      title: "Funções de colaborador"
+      description: "Defina as funções disponíveis para autores, coautores e demais participantes de pesquisas e projetos. Funções desativadas não aparecem em novos cadastros."
+      new: "Nova função"
+      edit: "Editar função"
+      name: "Nome"
+      code: "Código interno"
+      position: "Ordem"
+      status: "Situação"
+      active_hint: "Disponível para novos colaboradores"
+      system: "Padrão do sistema"
+      toggle: "Ativar ou desativar"
+      confirm_destroy: "Excluir esta função?"
+      empty: "Nenhuma função cadastrada."
+      created: "Função criada com sucesso."
+      updated: "Função atualizada com sucesso."
+      destroyed: "Função excluída com sucesso."
+      in_use: "Esta função já está em uso e não pode ser excluída. Desative-a para impedir novos cadastros."

@@ -1,0 +1,9 @@
+<div class="mb-2">
+  <% if local_assigns[:label].present? %><%= form.label field, label, class: "form-label" %><% end %>
+  <div class="attachment-dropzone" data-controller="attachment-dropzone" tabindex="0">
+    <%= form.file_field field, multiple: true, class: "form-control attachment-dropzone-input", accept: local_assigns[:accept], required: local_assigns[:required], direct_upload: local_assigns[:direct_upload], "data-attachment-dropzone-target": "input" %>
+    <div class="attachment-dropzone-hint" data-attachment-dropzone-target="hint"><i class="fas fa-cloud-upload-alt me-2"></i><%= local_assigns[:hint] || t("app.attachments.dropzone_hint") %></div>
+    <div class="attachment-dropzone-list" data-attachment-dropzone-target="list"></div>
+  </div>
+  <% if local_assigns[:field_hint].present? %><div class="form-text"><%= local_assigns[:field_hint] %></div><% end %>
+</div>

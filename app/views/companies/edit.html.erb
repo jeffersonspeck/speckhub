@@ -1,0 +1,15 @@
+<div class="container">
+  <div class="shadow-sm p-3 mb-4 bg-white rounded">
+    <%= render 'shared/head', form_name: t("app.companies.edit"), help_key: "company_settings" if current_user.present? %>
+    <br>
+    <%= render 'form', company: @company %>
+    <div class="mt-3">
+      <%= link_to @company, class: "btn btn-primary" do %>
+        <i class="fas fa-eye"></i> <%= t('actions.show') %>
+      <% end %>
+      <%= link_to request.referer || painel_path, class: "btn btn-secondary" do %>
+        <i class="fas fa-arrow-left"></i> <%= t('actions.back') %>
+      <% end %>
+    </div>
+  </div>
+</div>

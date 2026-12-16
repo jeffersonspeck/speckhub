@@ -1,0 +1,25 @@
+en:
+  app:
+    navigation:
+      administration: "Administration"
+      curriculum_item_types: "Résumé item types"
+  admin:
+    curriculum_item_types:
+      eyebrow: "Portal administration"
+      title: "Résumé item types"
+      description: "Define the types users can select when organizing their résumés. Inactive types are hidden from new records."
+      new: "New type"
+      edit: "Edit type"
+      name: "Name"
+      code: "Internal code"
+      position: "Order"
+      status: "Status"
+      active_hint: "Available for new résumé items"
+      system: "System default"
+      toggle: "Activate or deactivate"
+      confirm_destroy: "Delete this type?"
+      empty: "No types have been created."
+      created: "Item type created successfully."
+      updated: "Item type updated successfully."
+      destroyed: "Item type deleted successfully."
+      in_use: "This type is already in use and cannot be deleted. Deactivate it to prevent new records."

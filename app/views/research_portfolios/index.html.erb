@@ -1,0 +1,49 @@
+<% content_for :title, t("journey.research_portfolios.title") %>
+<%= render "shared/flash" %>
+<div class="page-heading"><div class="page-heading-copy"><span class="page-eyebrow"><%= t("journey.research_portfolios.eyebrow") %></span><h1><%= t("journey.research_portfolios.title") %><%= render "shared/help_icon", key: "research_portfolios" %></h1><p><%= t("journey.research_portfolios.subtitle") %></p></div><%= link_to new_research_portfolio_path, class: "btn btn-primary" do %><i class="fas fa-folder-plus me-2"></i><%= t("journey.research_portfolios.new") %><% end %></div>
+
+<% filters_open = @active_filter_count.positive? %>
+<%= form_with url: research_portfolios_path, method: :get, local: true, class: "journey-panel research-search mb-3", data: { turbo: false } do %>
+  <div class="research-search-bar">
+    <label class="visually-hidden" for="q"><%= t("journey.research_portfolios.filters.q") %></label>
+    <div class="research-search-input">
+      <i class="fas fa-magnifying-glass" aria-hidden="true"></i>
+      <%= search_field_tag :q, params[:q], class: "form-control", placeholder: t("journey.research_portfolios.filters.q_placeholder"), autocomplete: "off" %>
+    </div>
+    <label class="visually-hidden" for="status"><%= t("journey.research.filters.status") %></label>
+    <%= select_tag :status, options_for_select([[t("journey.research.filters.all_statuses"), "all"]] + ResearchPortfolio.statuses.keys.map { |status| [t("journey.research_portfolios.statuses.#{status}"), status] }, params[:status].presence || "all"), class: "form-select research-search-status", onchange: "this.form.requestSubmit()" %>
+    <button class="btn research-search-toggle <%= "is-active" if filters_open %>" type="button" data-bs-toggle="collapse" data-bs-target="#portfolioMoreFilters" aria-expanded="<%= filters_open %>" aria-controls="portfolioMoreFilters">
+      <i class="fas fa-sliders" aria-hidden="true"></i><span><%= t("journey.research.filters.more") %></span>
+      <% if filters_open %><span class="research-search-count" aria-label="<%= t("journey.research.filters.active_count", count: @active_filter_count) %>"><%= @active_filter_count %></span><% end %>
+    </button>
+    <button type="submit" class="btn btn-primary research-search-submit"><i class="fas fa-magnifying-glass" aria-hidden="true"></i><span><%= t("journey.research.filters.search") %></span></button>
+  </div>
+
+  <div class="collapse <%= "show" if filters_open %>" id="portfolioMoreFilters">
+    <div class="research-search-more">
+      <div><label class="form-label" for="author"><%= t("journey.research.filters.author") %></label><%= text_field_tag :author, params[:author], class: "form-control", placeholder: t("journey.research.filters.author_placeholder") %></div>
+      <div><label class="form-label" for="research_project_type_id"><%= t("journey.research.filters.type") %></label><%= select_tag :research_project_type_id, options_from_collection_for_select(@research_project_types, :id, :name, params[:research_project_type_id]), include_blank: t("journey.research.filters.any"), class: "form-select" %></div>
+      <div><label class="form-label" for="ownership"><%= t("journey.research.filters.ownership") %></label><%= select_tag :ownership, options_for_select([[t("journey.research_portfolios.filters.ownership_mine"), "mine"], [t("journey.research.filters.ownership_shared"), "shared"]], params[:ownership]), include_blank: t("journey.research.filters.any"), class: "form-select" %></div>
+      <fieldset class="research-search-dates">
+        <legend class="form-label"><%= t("journey.research_portfolios.filters.created_between") %></legend>
+        <div>
+          <label class="visually-hidden" for="date_from"><%= t("journey.research.filters.date_from") %></label><%= date_field_tag :date_from, params[:date_from], class: "form-control" %>
+          <span aria-hidden="true">–</span>
+          <label class="visually-hidden" for="date_to"><%= t("journey.research.filters.date_to") %></label><%= date_field_tag :date_to, params[:date_to], class: "form-control" %>
+        </div>
+      </fieldset>
+    </div>
+  </div>
+<% end %>
+
+<div class="research-search-summary">
+  <div class="research-search-result">
+    <span><%= t("journey.research_portfolios.filters.results", count: @research_portfolios.size) %></span>
+    <% if params.permit(*ResearchPortfoliosController::FILTER_KEYS).to_h.except("status").compact_blank.any? || ResearchPortfolio.statuses.key?(params[:status]) %>
+      <%= link_to research_portfolios_path(clear: 1), class: "research-search-clear" do %><i class="fas fa-xmark" aria-hidden="true"></i><%= t("journey.research.filters.clear") %><% end %>
+    <% end %>
+  </div>
+</div>
+
+<div class="row g-4"><% @research_portfolios.each do |portfolio| %><% mine = portfolio.user_id == current_user.id %><div class="col-lg-6"><article class="journey-card h-100"><div class="d-flex justify-content-between gap-3"><div><span class="badge bg-primary-subtle text-primary"><%= portfolio.research_project_type.name %></span> <span class="badge text-bg-light"><%= t("journey.research_portfolios.statuses.#{portfolio.status}") %></span> <% if mine %><span class="badge text-bg-light border"><%= t("journey.research.ownership.mine") %></span><% else %><span class="badge text-bg-info-subtle text-info-emphasis"><%= t("journey.research.ownership.collaboration", name: portfolio.user.name) %></span><% end %><h2 class="h5 mt-3"><%= link_to portfolio.name, portfolio, class: "text-decoration-none text-dark" %></h2><p class="text-muted journey-clamp"><%= rich_text_excerpt(portfolio.description.presence || t("journey.research_portfolios.no_description")) %></p></div><span class="journey-stat-icon bg-primary-subtle text-primary"><i class="fas fa-folder-tree"></i></span></div><div class="journey-meta"><span><i class="fas fa-microscope"></i><%= t("journey.research_portfolios.research_count", count: portfolio.research_projects.size) %></span><%= render "shared/institution_badges", institutions: portfolio.research_institutions.sort_by(&:position) %></div></article></div><% end %></div>
+<% if @research_portfolios.empty? %><div class="journey-panel journey-empty"><i class="fas fa-folder-open"></i><p><%= t("journey.research_portfolios.empty") %></p><%= link_to t("journey.research_portfolios.new"), new_research_portfolio_path, class: "btn btn-primary" %></div><% end %>

@@ -1,0 +1,24 @@
+en:
+  app:
+    navigation:
+      contributor_roles: "Contributor roles"
+  admin:
+    contributor_roles:
+      eyebrow: "Portal administration"
+      title: "Contributor roles"
+      description: "Define the roles available for authors, coauthors, and other participants in research and projects. Inactive roles are hidden from new records."
+      new: "New role"
+      edit: "Edit role"
+      name: "Name"
+      code: "Internal code"
+      position: "Order"
+      status: "Status"
+      active_hint: "Available for new contributors"
+      system: "System default"
+      toggle: "Activate or deactivate"
+      confirm_destroy: "Delete this role?"
+      empty: "No roles have been created."
+      created: "Role created successfully."
+      updated: "Role updated successfully."
+      destroyed: "Role deleted successfully."
+      in_use: "This role is already in use and cannot be deleted. Deactivate it to prevent new records."

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Confirmação de Conta</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f4f4f4;
+      margin: 0;
+      padding: 0;
+    }
+    .container {
+      max-width: 600px;
+      margin: 40px auto;
+      background: #ffffff;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.1);
+      text-align: center;
+    }
+    .logo {
+      width: 180px;
+      margin-bottom: 20px;
+    }
+    .title {
+      font-size: 22px;
+      color: #333;
+      font-weight: bold;
+    }
+    .content {
+      font-size: 16px;
+      color: #555;
+      margin: 20px 0;
+    }
+    .btn {
+      display: inline-block;
+      background-color: #007bff;
+      color: #ffffff;
+      text-decoration: none;
+      padding: 12px 20px;
+      border-radius: 5px;
+      font-size: 16px;
+      font-weight: bold;
+    }
+    .btn:hover {
+      background-color: #0056b3;
+    }
+    .footer {
+      font-size: 14px;
+      color: #888;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <img src="<%= Rails.application.config.base_url %>/img/speckhub_logo.png" alt="Speck Hub" class="logo" width="160">
+    <h2 class="title"><%= t("app.mailer.confirmation.title") %></h2>
+    <p class="content"><%= t("app.mailer.hello", name: @resource.name) %></p>
+
+    <p class="content">
+      <%= t("app.mailer.confirmation.instructions_html", app: t("app.name")) %>
+    </p>
+
+    <a href="<%= confirmation_url(@resource, confirmation_token: @token) %>" class="btn"><%= t("app.mailer.confirmation.button") %></a>
+
+    <p class="content">
+      <%= t("app.mailer.confirmation.ignore_html") %>
+    </p>
+
+    <p class="footer">
+      <%= t("app.mailer.regards") %>,<br>
+      <%= t("app.mailer.team_html", app: t("app.name")) %><br>
+      <a href="https://hub.speck.app.br" style="color: #007bff; text-decoration: none;">hub.speck.app.br</a>
+    </p>
+  </div>
+
+</body>
+</html>

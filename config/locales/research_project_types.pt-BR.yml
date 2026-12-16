@@ -1,0 +1,36 @@
+pt-BR:
+  app:
+    navigation:
+      research_project_types: "Tipos de projeto"
+  admin:
+    research_project_types:
+      eyebrow: "Configuração da plataforma"
+      title: "Tipos de projeto"
+      description: "Defina as categorias disponíveis para organizar os projetos dos usuários."
+      new: "Novo tipo de projeto"
+      edit: "Editar tipo de projeto"
+      name: "Nome"
+      code: "Código"
+      position: "Ordem"
+      status: "Status"
+      system: "Padrão"
+      active_hint: "Disponibilizar este tipo para novos projetos"
+      toggle: "Ativar ou desativar"
+      confirm_destroy: "Excluir este tipo de projeto?"
+      empty: "Nenhum tipo de projeto cadastrado."
+      created: "Tipo de projeto criado."
+      updated: "Tipo de projeto atualizado."
+      destroyed: "Tipo de projeto excluído."
+      in_use: "Este tipo é padrão ou está em uso e não pode ser excluído."
+  activerecord:
+    models:
+      research_project_type: "Tipo de projeto"
+    attributes:
+      research_project_type:
+        name: "Nome"
+        code: "Código"
+        position: "Ordem"
+        active: "Ativo"
+      research_portfolio:
+        research_project_type: "Tipo de projeto"
+        research_project_type_id: "Tipo de projeto"

@@ -1,0 +1,23 @@
+<% content_for :title, t("admin.about_content.title") %>
+<div class="container-fluid py-3">
+  <div class="page-heading">
+    <div class="page-heading-copy"><h1><%= t("admin.about_content.title") %></h1></div>
+    <%= link_to t("admin.about_content.view_page"), about_us_path, class: "btn btn-light border", target: "_blank" %>
+  </div>
+
+  <%= render "shared/flash" %>
+
+  <%= form_with url: about_content_path, method: :patch do |form| %>
+    <% @about_contents.each do |content| %>
+      <div class="card border-0 shadow-sm mb-4"><div class="card-body p-4">
+        <h2 class="h5 mb-3"><%= t("admin.about_content.languages.#{content.locale}") %></h2>
+        <% if content.errors.any? %><div class="alert alert-danger"><%= content.errors.full_messages.to_sentence %></div><% end %>
+        <%= fields_for "about_contents[#{content.locale}]", content do |fields| %>
+          <div class="mb-3"><%= fields.label :title, class: "form-label" %><%= fields.text_field :title, class: "form-control", required: true, maxlength: 160 %></div>
+          <div><%= fields.label :body, class: "form-label" %><%= fields.rich_text_area :body, class: "form-control" %></div>
+        <% end %>
+      </div></div>
+    <% end %>
+    <div class="d-flex justify-content-end"><%= form.submit t("app.common.save"), class: "btn btn-primary" %></div>
+  <% end %>
+</div>

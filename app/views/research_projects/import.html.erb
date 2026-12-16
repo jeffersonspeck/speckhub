@@ -1,0 +1,16 @@
+<% content_for :title, t("journey.research.import.title") %>
+<div class="page-heading"><div class="page-heading-copy"><span class="page-eyebrow"><%= t("journey.research.eyebrow") %></span><h1><%= t("journey.research.import.title") %></h1><p><%= t("journey.research.import.subtitle") %></p></div></div>
+
+<div class="row g-4">
+  <div class="col-xl-7"><section class="journey-panel"><div class="p-4 p-lg-5"><%= form_with url: import_research_projects_path, method: :post, multipart: true do |form| %>
+    <div class="mb-4"><%= form.label :file, t("journey.research.import.file"), class: "form-label" %><%= form.file_field :file, accept: ".csv,.xlsx", class: "form-control", required: true %><div class="form-text"><%= t("journey.research.import.file_hint") %></div></div>
+    <div class="row g-3">
+      <div class="col-md-6"><%= render "shared/autocomplete_field", id: "research_import_journey_category_id", name: "research_import[journey_category_id]", label: t("journey.fields.category"), url: autocomplete_path(resource: "journey_categories"), selected_id: params.dig(:research_import, :journey_category_id), selected_text: nil, placeholder: t("journey.fields.no_category") %></div>
+      <div class="col-md-6"><%= render "shared/autocomplete_field", id: "research_import_company_id", name: "research_import[company_id]", label: t("journey.fields.institution"), url: autocomplete_path(resource: "companies", context: "research"), selected_id: params.dig(:research_import, :company_id), selected_text: nil, placeholder: t("journey.fields.no_institution") %></div>
+      <div class="col-md-6"><%= label_tag "research_import_visibility", t("journey.fields.visibility"), class: "form-label" %><%= select_tag "research_import[visibility]", options_for_select(ResearchProject.visibilities.keys.map { |value| [t("journey.visibility.#{value}"), value] }, "private_record"), class: "form-select" %></div>
+    </div>
+    <div class="alert alert-info mt-4 mb-0"><i class="fas fa-shield-halved me-2"></i><%= t("journey.research.import.privacy_notice") %></div>
+    <div class="d-flex justify-content-end gap-2 mt-4"><%= link_to t("app.common.cancel"), research_projects_path, class: "btn btn-light border" %><%= form.submit t("journey.research.import.submit"), class: "btn btn-primary" %></div>
+  <% end %></div></section></div>
+  <div class="col-xl-5"><section class="journey-panel"><div class="journey-panel-header"><div><span><%= t("journey.research.import.reference") %></span><h2><%= t("journey.research.import.expected_columns") %></h2></div></div><ol class="journey-import-columns"><% t("journey.research.import.columns").each do |column| %><li><%= column %></li><% end %></ol></section></div>
+</div>

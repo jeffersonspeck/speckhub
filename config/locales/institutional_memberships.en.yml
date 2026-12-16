@@ -1,0 +1,109 @@
+en:
+  app:
+    navigation:
+      membership_requests: "Requests and invitations"
+      institution_roles: "Roles"
+      institution_structure: "Institution structure"
+    companies:
+      members: "Members"
+      no_members: "No accepted members."
+      institutional_structure: "Institution structure"
+      no_owner: "This institution has no owner yet. Anyone who links to it is accepted automatically, with no permissions, until someone requests and is granted ownership."
+      quick_create:
+        button: "Create institution without an owner"
+      form:
+        show_members: "Display member list"
+        show_members_hint: "When disabled, members are hidden from the institution details."
+    company_users:
+      members_title: "Institution members"
+      requests_title: "Requests and invitations"
+      requests_hint: "Accept or decline memberships before they grant access."
+      my_invitations: "My pending memberships"
+      institution_requests: "Requests received by my institutions"
+      no_personal_requests: "You have no pending invitations or requests."
+      no_institution_requests: "Your institutions have no pending requests."
+      request_title: "Request institution membership"
+      request_short: "Request membership"
+      request_role_hint: "The institution may change this role after accepting the membership."
+      institution_controls_role: "After acceptance, only the institution can change the role."
+      select_role: "Select a role"
+      send_request: "Send request"
+      invite: "Invite person"
+      accept: "Accept"
+      decline: "Decline"
+      cancel: "Cancel request"
+      remove: "Remove membership"
+      origin: "Origin"
+      awaiting_institution: "Awaiting institution"
+      invitation_sent: "Invitation sent. Access is granted only after the person accepts."
+      request_sent: "Request sent. Access is granted only after the institution accepts."
+      accepted: "Membership accepted."
+      declined: "Membership declined."
+      removed: "Membership removed."
+      role_updated: "Role updated by the institution."
+      not_found: "Membership not found."
+      already_exists: "An active or pending membership already exists with this institution."
+      no_owner_membership_hint: "This institution has no owner yet. Linking to it accepts you automatically, with no permissions, and you can later request ownership of it."
+      ownership_requests_title: "Ownership requests"
+      no_ownership_requests: "No pending ownership requests."
+      request_ownership: "Request ownership"
+      ownership_requested: "Ownership request sent. An admin or master will review it."
+      ownership_pending: "Ownership request sent, awaiting approval."
+      approve_ownership: "Approve as owner"
+      reject_ownership: "Reject"
+      ownership_approved: "Ownership approved."
+      ownership_rejected: "Ownership request rejected."
+      statuses: { pending: "Pending", accepted: "Accepted", declined: "Declined" }
+      origins: { user: "Person", institution: "Institution" }
+    company_roles:
+      title: "Institution roles"
+      new: "New role"
+      edit: "Edit role"
+      created: "Role created."
+      updated: "Role updated."
+      destroyed: "Role deleted."
+    company_relationships:
+      title: "Institution structure"
+      new: "New institution relationship"
+      direction: "Relationship type"
+      belongs_to: "This institution belongs to the selected one"
+      contains: "The selected institution belongs to this one"
+      institution: "Institution"
+      select_institution: "Select an institution"
+      send: "Send request"
+      relation: "Relationship"
+      status: "Status"
+      parent: "Parent institution"
+      child: "Linked institution"
+      remove: "Remove"
+      empty: "No institution relationship registered."
+      request_sent: "Request sent to the other institution."
+      accepted: "Institution relationship accepted."
+      declined: "Institution relationship declined."
+      removed: "Institution relationship removed."
+      statuses: { pending: "Pending", accepted: "Accepted", declined: "Declined" }
+  activerecord:
+    models:
+      company_role: "Institution role"
+      company_relationship: "Institution relationship"
+    attributes:
+      company: { show_members: "Display members" }
+      company_user: { company_role: "Role", company_role_id: "Role", status: "Status", initiated_by: "Origin" }
+      company_role: { name: "Name", position: "Order", active: "Active" }
+      company_relationship: { parent_company: "Parent institution", child_company: "Linked institution", requester_company: "Requesting institution" }
+    errors:
+      models:
+        company_user:
+          attributes:
+            company_role:
+              wrong_company: "must belong to the same institution"
+        company_relationship:
+          attributes:
+            child_company:
+              same_company: "cannot be the same institution"
+            requester_company:
+              not_participant: "must participate in the relationship"
+            base:
+              cycle: "The relationship would create a cycle in the institution structure."
+              already_exists: "This institution relationship already exists."
+          cycle: "The relationship would create a cycle in the institution structure."

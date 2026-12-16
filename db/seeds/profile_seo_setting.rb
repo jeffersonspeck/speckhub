@@ -1,0 +1,1 @@
+ProfileSeoSetting.current

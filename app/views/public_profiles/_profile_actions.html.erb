@@ -1,0 +1,15 @@
+<% unless user_signed_in? && current_user == @user %>
+  <div class="d-flex flex-wrap gap-2">
+    <% if user_signed_in? %>
+      <% if @follow %>
+        <%= button_to follow_path(@follow), method: :delete, class: "btn btn-light border" do %><i class="fas fa-user-check me-2"></i><%= t("journey.actions.following") %><% end %>
+      <% else %>
+        <%= button_to follows_path(followable_type: "User", followable_id: @user.id), class: "btn btn-light" do %><i class="fas fa-user-plus me-2"></i><%= t("journey.actions.follow") %><% end %>
+      <% end %>
+      <button type="button" class="btn btn-light" data-action="click->message-composer#open" data-message-composer-user-id-param="<%= @user.id %>" data-message-composer-user-name-param="<%= @user.name %>">
+        <i class="fas fa-paper-plane me-2"></i><%= t("messages.composer.send_message") %>
+      </button>
+    <% end %>
+    <%= render "shared/report_button", reportable: @profile, class_name: "btn btn-sm btn-outline-light", label: t("moderation.reports.report") %>
+  </div>
+<% end %>

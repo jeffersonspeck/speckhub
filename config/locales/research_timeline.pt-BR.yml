@@ -1,0 +1,61 @@
+pt-BR:
+  journey:
+    research:
+      timeline:
+        eyebrow: "Acompanhamento"
+        title: "Timeline de condução da pesquisa"
+        empty: "Nenhuma atualização registrada ainda."
+        new_update_placeholder: "Registre um andamento, decisão ou próximo passo..."
+        attachments_hint: "Anexe arquivos relacionados a esta atualização."
+        add_update: "Publicar atualização"
+        new_update: "Nova atualização"
+        filter_label: "Filtrar"
+        filter_all: "Todas"
+        filter_pending: "Não atendidas"
+        filter_addressed: "Atendidas"
+        statuses:
+          pending: "Não atendido"
+          addressed: "Atendido"
+        mark_addressed: "Marcar como atendido"
+        mark_pending: "Marcar como não atendido"
+        update_created: "Atualização publicada."
+        update_updated: "Atualização editada."
+        update_removed: "Atualização removida."
+        comment_created: "Comentário publicado."
+        comment_updated: "Comentário editado."
+        comment_removed: "Comentário removido."
+        confirm_remove_update: "Remover esta atualização e seus comentários?"
+        confirm_remove_comment: "Remover este comentário?"
+        notification_preference: "Receber e-mails desta pesquisa"
+        notification_preference_hint: "Avisamos por e-mail quando houver uma nova atualização ou comentário nesta pesquisa."
+        notification_preference_updated: "Preferência de notificação atualizada."
+        published_locked: "Esta pesquisa já foi publicada e não aceita mais comentários."
+        comments:
+          title: "Comentários"
+          empty: "Nenhum comentário ainda."
+          placeholder: "Escreva um comentário..."
+          attachments_hint: "Anexe arquivos relacionados a este comentário."
+          add: "Comentar"
+          disabled_published: "Esta pesquisa já foi publicada. Novos comentários não são mais aceitos."
+        mailer:
+          new_update:
+            subject: "Nova atualização em \"%{title}\""
+            heading: "Nova atualização"
+            greeting: "Olá, %{name}!"
+            body: "%{author} publicou uma nova atualização na pesquisa \"%{title}\"."
+            view_update: "Ver atualização"
+          new_comment:
+            subject: "Novo comentário em \"%{title}\""
+            heading: "Novo comentário"
+            greeting: "Olá, %{name}!"
+            body: "%{author} comentou em uma atualização da pesquisa \"%{title}\"."
+            view_comment: "Ver comentário"
+          unsubscribe_hint: "Para deixar de receber estes avisos, desative as notificações desta pesquisa na página do projeto."
+  activerecord:
+    attributes:
+      research_project_update:
+        body: "Conteúdo"
+        attachments: "Anexos"
+      research_project_update_comment:
+        body: "Conteúdo"
+        attachments: "Anexos"

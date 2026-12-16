@@ -1,0 +1,68 @@
+<% content_for :title, t("journey.research.delphi.mine.title") %>
+
+<section class="journey-panel">
+  <div class="journey-panel-header">
+    <div>
+      <span><%= t("journey.research.delphi.mine.eyebrow") %></span>
+      <h2><%= t("journey.research.delphi.mine.pending_title") %></h2>
+    </div>
+    <span class="badge text-bg-warning"><%= @pending_participations.size %></span>
+  </div>
+
+  <div class="journey-list">
+    <% @pending_participations.each do |participant| %>
+      <% study = participant.delphi_study %>
+      <% round = study.current_round %>
+      <div class="journey-list-item">
+        <span class="flex-grow-1">
+          <strong><%= study.title %></strong>
+          <small>
+            <%= t("journey.research.delphi.rounds.number_label", number: round.number) %>
+            <% if round.estimated_end_date.present? %> · <%= t("journey.research.delphi.mine.deadline", date: l(round.estimated_end_date, format: :default)) %><% end %>
+          </small>
+        </span>
+        <%= link_to t("journey.research.delphi.mine.respond"), delphi_participant_portal_path(participant.token), class: "btn btn-sm btn-primary" %>
+      </div>
+    <% end %>
+
+    <% if @pending_participations.empty? %>
+      <div class="journey-empty">
+        <i class="fas fa-circle-check"></i>
+        <p><%= t("journey.research.delphi.mine.no_pending") %></p>
+      </div>
+    <% end %>
+  </div>
+</section>
+
+<section class="journey-panel mt-4">
+  <div class="journey-panel-header">
+    <div>
+      <span><%= t("journey.research.delphi.mine.eyebrow") %></span>
+      <h2><%= t("journey.research.delphi.mine.open_title") %></h2>
+    </div>
+  </div>
+
+  <div class="journey-list">
+    <% @open_studies.each do |study| %>
+      <% round = study.current_round %>
+      <div class="journey-list-item">
+        <span class="flex-grow-1">
+          <strong><%= study.title %></strong>
+          <small>
+            <%= study.research_project.title %>
+            <% if round %> · <%= t("journey.research.delphi.rounds.number_label", number: round.number) %> — <%= t("journey.research.delphi.rounds.statuses.#{round.status}") %><% end %>
+            <% if study.estimated_end_date.present? %> · <%= t("journey.research.delphi.mine.deadline", date: l(study.estimated_end_date, format: :default)) %><% end %>
+          </small>
+        </span>
+        <%= link_to t("journey.research.delphi.mine.manage"), research_project_delphi_study_path(study.research_project, study), class: "btn btn-sm btn-outline-primary" %>
+      </div>
+    <% end %>
+
+    <% if @open_studies.empty? %>
+      <div class="journey-empty">
+        <i class="fas fa-diagram-project"></i>
+        <p><%= t("journey.research.delphi.mine.no_open") %></p>
+      </div>
+    <% end %>
+  </div>
+</section>

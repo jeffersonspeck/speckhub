@@ -1,0 +1,14 @@
+pt-BR:
+  public_company_profile:
+    eyebrow: "Perfil público"
+    contact: "Contato"
+    address: "Endereço"
+    website: "Site"
+    document: "Documento"
+    members: "Membros com perfil público"
+    no_public_members: "Nenhum membro com perfil público no momento."
+    public_research: "Pesquisas públicas"
+    views: "Visualizações"
+    research_eyebrow: "Produção científica"
+    research: "Pesquisas vinculadas"
+    no_public_research: "Nenhuma pesquisa pública vinculada a esta instituição no momento."

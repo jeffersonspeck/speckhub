@@ -1,0 +1,364 @@
+<% content_for :title, @delphi_study.title %>
+<% round_status_badge = { draft: "light text-dark border", open: "primary", closed: "secondary" } %>
+<% participant_status_badge = { invited: "secondary", active: "success", declined: "danger", removed: "light text-dark border" } %>
+<div class="page-heading">
+  <div class="page-heading-copy">
+    <span class="page-eyebrow"><%= link_to @research_project.title, @research_project %> &middot; <%= t("journey.research.delphi.variants.#{@delphi_study.variant}") %></span>
+    <h1><%= @delphi_study.title %></h1>
+    <% if @delphi_study.estimated_start_date.present? || @delphi_study.estimated_end_date.present? %>
+      <p class="text-muted small mb-0"><i class="fas fa-calendar-days me-1"></i><%= t("journey.research.delphi.fields.estimated_period", start: @delphi_study.estimated_start_date ? l(@delphi_study.estimated_start_date, format: :default) : "—", end: @delphi_study.estimated_end_date ? l(@delphi_study.estimated_end_date, format: :default) : "—") %></p>
+    <% end %>
+  </div>
+  <div class="d-flex gap-2 align-items-start">
+    <span class="badge text-bg-<%= @delphi_study.completed? ? "success" : "secondary" %> align-self-center"><%= t("journey.research.delphi.statuses.#{@delphi_study.status}") %></span>
+    <%= link_to research_project_path(@research_project), class: "btn btn-light border" do %><i class="fas fa-arrow-left me-2"></i><%= t("app.common.back") %><% end %>
+    <%= link_to report_pdf_research_project_delphi_study_path(@research_project, @delphi_study), class: "btn btn-light border", target: "_blank", rel: "noopener" do %><i class="fas fa-file-pdf me-2"></i><%= t("journey.research.delphi.export_pdf") %><% end %>
+    <%= link_to edit_research_project_delphi_study_path(@research_project, @delphi_study), class: "btn btn-light border" do %><i class="fas fa-pen me-2"></i><%= t("app.common.edit") %><% end %>
+    <%= button_to research_project_delphi_study_path(@research_project, @delphi_study), method: :delete, class: "btn btn-outline-danger", form: { data: { turbo_confirm: t("journey.research.delphi.confirm_remove") } } do %><i class="fas fa-trash me-2"></i><%= t("app.common.delete") %><% end %>
+  </div>
+</div>
+
+<% if @delphi_study.objective.present? %>
+  <section class="journey-panel mb-4">
+    <div class="journey-panel-header">
+      <h2 class="mb-0"><%= t("journey.research.delphi.fields.objective") %></h2>
+    </div>
+    <div class="p-4"><div class="journey-prose"><%= rich_text_content(@delphi_study.objective) %></div></div>
+  </section>
+<% end %>
+
+<section class="journey-panel mb-4" id="resultados-publicos">
+  <div class="journey-panel-header">
+    <div><span><%= t("journey.research.delphi.public_results.eyebrow") %></span><h2><%= t("journey.research.delphi.public_results.title") %></h2></div>
+    <%= button_to toggle_public_results_research_project_delphi_study_path(@research_project, @delphi_study), method: :patch, class: "btn btn-sm #{@delphi_study.results_public? ? "btn-outline-secondary" : "btn-primary"}" do %>
+      <i class="fas <%= @delphi_study.results_public? ? "fa-eye-slash" : "fa-eye" %> me-1"></i><%= @delphi_study.results_public? ? t("journey.research.delphi.public_results.make_private") : t("journey.research.delphi.public_results.make_public") %>
+    <% end %>
+  </div>
+  <div class="p-4">
+    <% if @delphi_study.results_public? %>
+      <p class="text-muted small mb-2"><%= t("journey.research.delphi.public_results.hint") %></p>
+      <div class="input-group mb-3">
+        <input type="text" class="form-control" readonly value="<%= delphi_public_results_url(@delphi_study.public_token) %>">
+        <%= link_to t("journey.research.delphi.public_results.open"), delphi_public_results_path(@delphi_study.public_token), target: "_blank", rel: "noopener", class: "btn btn-outline-primary" %>
+      </div>
+      <div class="d-flex align-items-center gap-2">
+        <%= button_to toggle_participant_names_research_project_delphi_study_path(@research_project, @delphi_study), method: :patch, class: "btn btn-sm #{@delphi_study.show_registered_participant_names? ? "btn-outline-secondary" : "btn-outline-primary"}" do %>
+          <i class="fas <%= @delphi_study.show_registered_participant_names? ? "fa-user-slash" : "fa-id-badge" %> me-1"></i><%= @delphi_study.show_registered_participant_names? ? t("journey.research.delphi.public_results.hide_names_action") : t("journey.research.delphi.public_results.show_names_action") %>
+        <% end %>
+        <span class="small text-muted"><%= t("journey.research.delphi.public_results.show_names_hint") %></span>
+      </div>
+    <% else %>
+      <p class="text-muted small mb-0"><%= t("journey.research.delphi.public_results.disabled_hint") %></p>
+    <% end %>
+  </div>
+</section>
+
+<% if @delphi_study.description.present? %>
+  <div class="journey-panel mb-4"><div class="p-4"><div class="journey-prose"><%= rich_text_content(@delphi_study.description) %></div></div></div>
+<% end %>
+
+<%= render "shared/delphi_methodology_help" %>
+
+<section class="journey-panel mt-4" id="participantes">
+  <div class="journey-panel-header">
+    <div><span><%= t("journey.research.delphi.participants.eyebrow") %></span><h2><%= t("journey.research.delphi.participants.title") %></h2></div>
+    <div class="d-flex gap-2">
+      <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-toggle="modal" data-bs-target="#manage-groups-modal"><i class="fas fa-layer-group me-1"></i><%= t("journey.research.delphi.groups.manage") %></button>
+      <button type="button" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#invite-participant-modal"><i class="fas fa-user-plus me-1"></i><%= t("journey.research.delphi.participants.invite") %></button>
+    </div>
+  </div>
+  <div class="p-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
+      <p class="text-muted small mb-2"><i class="fas fa-circle-info me-1"></i><%= t("journey.research.delphi.participants.anonymity_hint") %></p>
+      <% participants_toggle_params = request.query_parameters.except("show_all_participants") %>
+      <% participants_toggle_params["show_all_participants"] = "1" unless @show_all_participants %>
+      <%= link_to (@show_all_participants ? t("journey.research.delphi.participants.hide_declined_removed") : t("journey.research.delphi.participants.show_all")),
+            "#{research_project_delphi_study_path(@research_project, @delphi_study, participants_toggle_params)}#participantes",
+            class: "btn btn-sm btn-link text-muted flex-shrink-0 p-0" %>
+    </div>
+    <% if @delphi_participants.any? %>
+      <div class="table-responsive">
+        <table class="table align-middle">
+          <thead>
+            <tr>
+              <th><%= t("journey.research.delphi.participants.fields.name") %></th>
+              <th><%= t("journey.research.delphi.participants.fields.qualifications") %></th>
+              <th><%= t("journey.research.delphi.participants.fields.origin") %></th>
+              <th><%= t("journey.research.delphi.participants.fields.status") %></th>
+              <th><%= t("journey.research.delphi.groups.column") %></th>
+              <th class="text-end"></th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @delphi_participants.each do |participant| %>
+              <tr>
+                <td><strong><%= participant.name %></strong><div class="text-muted small"><%= participant.email %></div></td>
+                <td class="small text-muted">
+                  <% if participant.qualifications.present? %>
+                    <span class="d-inline-block text-truncate" style="max-width: 260px;" title="<%= participant.qualifications %>"><%= participant.qualifications %></span>
+                  <% else %>
+                    <span class="fst-italic"><%= t("journey.research.delphi.participants.qualifications_pending") %></span>
+                  <% end %>
+                </td>
+                <td><span class="badge text-bg-<%= participant.registered? ? "primary" : "light text-dark border" %>"><%= participant.registered? ? t("journey.research.delphi.participants.registered") : t("journey.research.delphi.participants.guest") %></span></td>
+                <td>
+                  <% if @current_round && participant.completed_current_round?(@current_round) %>
+                    <span class="badge text-bg-primary"><%= t("journey.research.delphi.participants.statuses.completed_round") %></span>
+                  <% else %>
+                    <span class="badge text-bg-<%= participant_status_badge[participant.status.to_sym] %>"><%= t("journey.research.delphi.participants.statuses.#{participant.status}") %></span>
+                  <% end %>
+                </td>
+                <td>
+                  <% if @delphi_participant_groups.any? %>
+                    <%= form_with model: participant, url: research_project_delphi_study_delphi_participant_path(@research_project, @delphi_study, participant), method: :patch do |form| %>
+                      <%= form.select :delphi_participant_group_id,
+                            options_for_select([[t("journey.research.delphi.groups.none"), ""]] + @delphi_participant_groups.map { |group| [group.name, group.id] }, participant.delphi_participant_group_id),
+                            {}, class: "form-select form-select-sm", "aria-label": t("journey.research.delphi.groups.column"), onchange: "this.form.requestSubmit()" %>
+                    <% end %>
+                  <% else %>
+                    <span class="text-muted">—</span>
+                  <% end %>
+                </td>
+                <td class="text-end">
+                  <div class="btn-group">
+                    <% if participant.delphi_responses.where.not(score: nil).exists? %>
+                      <%= link_to t("journey.research.delphi.participants.view_answers"), research_project_delphi_study_delphi_participant_path(@research_project, @delphi_study, participant), class: "btn btn-sm btn-outline-primary" %>
+                    <% end %>
+                    <% unless @current_round && participant.completed_current_round?(@current_round) %>
+                      <%= button_to t("journey.research.delphi.participants.resend"), resend_invite_research_project_delphi_study_delphi_participant_path(@research_project, @delphi_study, participant), method: :post, class: "btn btn-sm btn-outline-secondary" %>
+                    <% end %>
+                    <%= button_to t("app.common.delete"), research_project_delphi_study_delphi_participant_path(@research_project, @delphi_study, participant), method: :delete, class: "btn btn-sm btn-outline-danger", form: { data: { turbo_confirm: t("journey.research.delphi.participants.confirm_remove") } } %>
+                  </div>
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    <% else %>
+      <p class="text-muted mb-0"><%= t("journey.research.delphi.participants.empty") %></p>
+    <% end %>
+  </div>
+</section>
+
+<section class="journey-panel mt-4" id="rodadas">
+  <div class="journey-panel-header">
+    <div><span><%= t("journey.research.delphi.rounds.eyebrow") %></span><h2><%= t("journey.research.delphi.rounds.title") %></h2></div>
+    <% if !@delphi_study.max_rounds_reached? && !@delphi_study.completed? %>
+      <button type="button" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#new-round-modal"><i class="fas fa-plus me-1"></i><%= t("journey.research.delphi.rounds.new") %></button>
+    <% end %>
+  </div>
+  <div class="p-4">
+    <% if @delphi_rounds.any? %>
+      <div class="table-responsive">
+        <table class="table align-middle">
+          <thead>
+            <tr>
+              <th><%= t("journey.research.delphi.rounds.fields.number") %></th>
+              <th><%= t("journey.research.delphi.rounds.fields.status") %></th>
+              <th><%= t("journey.research.delphi.fields.estimated_period_short") %></th>
+              <th><%= t("journey.research.delphi.rounds.fields.consensus") %></th>
+              <th class="text-end"></th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @delphi_rounds.each do |round| %>
+              <tr>
+                <td><%= t("journey.research.delphi.rounds.number_label", number: round.number) %></td>
+                <td><span class="badge text-bg-<%= round_status_badge[round.status.to_sym] %>"><%= t("journey.research.delphi.rounds.statuses.#{round.status}") %></span></td>
+                <td class="small text-muted">
+                  <% if round.estimated_start_date.present? || round.estimated_end_date.present? %>
+                    <%= round.estimated_start_date ? l(round.estimated_start_date, format: :default) : "—" %> – <%= round.estimated_end_date ? l(round.estimated_end_date, format: :default) : "—" %>
+                  <% else %>
+                    —
+                  <% end %>
+                </td>
+                <td>
+                  <% if round.closed? %>
+                    <span class="badge text-bg-<%= round.consensus_reached? ? "success" : "warning" %>"><%= round.consensus_reached? ? t("journey.research.delphi.rounds.consensus_reached") : t("journey.research.delphi.rounds.consensus_not_reached") %></span>
+                  <% else %>
+                    <span class="text-muted">—</span>
+                  <% end %>
+                </td>
+                <td class="text-end"><%= link_to t("journey.research.delphi.rounds.manage"), research_project_delphi_study_delphi_round_path(@research_project, @delphi_study, round), class: "btn btn-sm btn-outline-primary" %></td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    <% else %>
+      <p class="text-muted mb-0"><%= t("journey.research.delphi.rounds.empty") %></p>
+    <% end %>
+  </div>
+</section>
+
+<% if @delphi_participant_groups.any? && (@current_round&.open? || @delphi_rounds.any?(&:closed?)) %>
+  <%= render "shared/delphi_group_filter", groups: @delphi_participant_groups, selected_group: @selected_group,
+        path_for: ->(group_id) { research_project_delphi_study_path(@research_project, @delphi_study, delphi_group_id: group_id, anchor: "filtro-grupos") } %>
+<% end %>
+
+<% if @current_round&.open? %>
+  <section class="journey-panel mt-4" id="resultados-parciais">
+    <div class="journey-panel-header">
+      <div><span><%= t("journey.research.delphi.live_results.eyebrow") %></span><h2><%= t("journey.research.delphi.live_results.title", number: @current_round.number) %></h2></div>
+      <%= link_to t("journey.research.delphi.rounds.manage"), research_project_delphi_study_delphi_round_path(@research_project, @delphi_study, @current_round), class: "btn btn-sm btn-outline-primary" %>
+    </div>
+    <div class="p-4">
+      <p class="text-muted small"><%= t("journey.research.delphi.live_results.hint") %></p>
+      <% responded, expected = @current_round.response_progress(participant_ids: @group_participant_ids) %>
+      <div class="d-flex justify-content-between mb-2 small"><span><%= t("journey.research.delphi.rounds.response_progress") %></span><strong><%= responded %>/<%= expected %></strong></div>
+      <div class="progress mb-3"><div class="progress-bar" style="width: <%= expected.zero? ? 0 : (responded.to_f / expected * 100).round %>%"></div></div>
+
+      <% if @current_round.delphi_statements.any? %>
+        <% @current_round.delphi_statements.ordered.each_with_index do |statement, index| %>
+          <% answered_responses_scope = statement.delphi_responses.real.where.not(score: nil) %>
+          <% answered_responses_scope = answered_responses_scope.where(delphi_participant_id: @group_participant_ids) if @group_participant_ids %>
+          <% answered_count = answered_responses_scope.count %>
+          <% collapse_id = "live-result-#{statement.id}-collapse" %>
+          <section class="journey-panel mb-3">
+            <div class="journey-panel-header statement-toggle" role="button" tabindex="0" data-bs-toggle="collapse" data-bs-target="#<%= collapse_id %>" aria-expanded="false" aria-controls="<%= collapse_id %>">
+              <h3 class="h6 mb-0"><%= statement.title.presence || t("journey.research.delphi.portal.statement_label", number: index + 1) %></h3>
+              <div class="d-flex align-items-center gap-2">
+                <span class="badge text-bg-light text-dark border"><%= t("journey.research.delphi.statements.responses_received", count: answered_count) %></span>
+                <i class="fas fa-chevron-down statement-toggle-chevron"></i>
+              </div>
+            </div>
+            <div class="collapse" id="<%= collapse_id %>">
+              <div class="p-3">
+                <p class="mb-2"><%= rich_text_content(statement.body) %></p>
+                <%= render "delphi_statements/live_stats", statement: statement, id_prefix: "study-live-responses", participant_ids: @group_participant_ids %>
+              </div>
+            </div>
+          </section>
+        <% end %>
+      <% else %>
+        <p class="text-muted mb-0"><%= t("journey.research.delphi.statements.empty") %></p>
+      <% end %>
+    </div>
+  </section>
+<% end %>
+
+<% last_closed_round = @delphi_rounds.select(&:closed?).last %>
+<% if last_closed_round %>
+  <section class="journey-panel mt-4" id="consolidacao">
+    <div class="journey-panel-header">
+      <div><span><%= t("journey.research.delphi.consolidation.eyebrow") %></span><h2><%= t("journey.research.delphi.consolidation.title") %></h2></div>
+      <% if @delphi_study.in_progress? %>
+        <%= button_to t("journey.research.delphi.consolidation.complete"), complete_research_project_delphi_study_path(@research_project, @delphi_study), method: :patch, class: "btn btn-outline-success btn-sm", form: { data: { turbo_confirm: t("journey.research.delphi.consolidation.confirm_complete") } } %>
+      <% end %>
+    </div>
+    <div class="p-4">
+      <p class="text-muted small"><%= t("journey.research.delphi.consolidation.hint", number: last_closed_round.number) %></p>
+      <div class="table-responsive">
+        <table class="table align-middle">
+          <thead>
+            <tr>
+              <th><%= t("journey.research.delphi.consolidation.fields.statement") %></th>
+              <th><%= t("journey.research.delphi.consolidation.fields.median") %></th>
+              <th><%= t("journey.research.delphi.consolidation.fields.iqr") %></th>
+              <th><%= t("journey.research.delphi.consolidation.fields.agreement") %></th>
+              <th><%= t("journey.research.delphi.consolidation.fields.consensus") %></th>
+            </tr>
+          </thead>
+          <tbody>
+            <% last_closed_round.delphi_statements.ordered.each do |statement| %>
+              <% group_stats = statement.statistics(participant_ids: @group_participant_ids) %>
+              <tr>
+                <td><%= rich_text_content(statement.body) %></td>
+                <td><%= group_stats[:median] || "—" %></td>
+                <td><%= group_stats[:iqr] || "—" %></td>
+                <td><%= group_stats[:percent_agreement] ? "#{group_stats[:percent_agreement]}%" : "—" %></td>
+                <td><span class="badge text-bg-<%= group_stats[:consensus_reached] ? "success" : "warning" %>"><%= group_stats[:consensus_reached] ? t("journey.research.delphi.consolidation.yes") : t("journey.research.delphi.consolidation.no") %></span></td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+<% end %>
+
+<div class="modal fade" id="invite-participant-modal" tabindex="-1" aria-hidden="true" data-open-on-load="<%= @new_delphi_participant.errors.any? %>">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title"><%= t("journey.research.delphi.participants.invite") %></h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="<%= t('app.common.close') %>"></button>
+      </div>
+      <div class="modal-body" data-controller="delphi-participant-form">
+        <%= form_with model: @new_delphi_participant, url: research_project_delphi_study_delphi_participants_path(@research_project, @delphi_study) do |form| %>
+          <div class="mb-3">
+            <%= render "shared/autocomplete_field",
+                       id: "delphi_participant_user_id",
+                       name: "delphi_participant[user_id]",
+                       label: t("journey.research.delphi.participants.registered_user"),
+                       url: autocomplete_path(resource: "users", context: "contributors"),
+                       placeholder: t("journey.research.delphi.participants.search_user"),
+                       extra_data: { action: "change->delphi-participant-form#fillFromUser" } %>
+            <%= render "shared/help_icon", key: "delphi_participant_registered_user" %>
+            <div class="form-text"><%= t("journey.research.delphi.participants.registered_user_hint") %></div>
+          </div>
+          <div class="mb-3"><%= form.label :name, t("journey.research.delphi.participants.fields.name"), class: "form-label" %><%= render "shared/help_icon", key: "delphi_participant_name" %><%= form.text_field :name, class: "form-control", required: true, maxlength: 160, data: { delphi_participant_form_target: "name" } %></div>
+          <div class="mb-3"><%= form.label :email, t("journey.research.delphi.participants.fields.email"), class: "form-label" %><%= render "shared/help_icon", key: "delphi_participant_email" %><%= form.email_field :email, class: "form-control", required: true, data: { delphi_participant_form_target: "email" } %></div>
+          <div class="text-end"><%= form.submit t("journey.research.delphi.participants.invite"), class: "btn btn-primary" %></div>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="manage-groups-modal" tabindex="-1" aria-hidden="true" data-open-on-load="<%= @new_delphi_participant_group.errors.any? %>">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title"><%= t("journey.research.delphi.groups.manage") %></h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="<%= t('app.common.close') %>"></button>
+      </div>
+      <div class="modal-body">
+        <p class="text-muted small"><%= t("journey.research.delphi.groups.hint") %></p>
+        <% if @delphi_participant_groups.any? %>
+          <ul class="list-group list-group-flush mb-3">
+            <% @delphi_participant_groups.each do |group| %>
+              <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                <span><%= group.name %></span>
+                <%= button_to t("app.common.delete"), research_project_delphi_study_delphi_participant_group_path(@research_project, @delphi_study, group), method: :delete, class: "btn btn-sm btn-outline-danger", form: { data: { turbo_confirm: t("journey.research.delphi.groups.confirm_remove") } } %>
+              </li>
+            <% end %>
+          </ul>
+        <% end %>
+        <%= form_with model: @new_delphi_participant_group, url: research_project_delphi_study_delphi_participant_groups_path(@research_project, @delphi_study) do |form| %>
+          <div class="input-group">
+            <%= form.text_field :name, class: "form-control", placeholder: t("journey.research.delphi.groups.name_placeholder"), maxlength: 160, required: true %>
+            <%= form.submit t("journey.research.delphi.groups.add"), class: "btn btn-primary" %>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>
+
+<% if !@delphi_study.max_rounds_reached? && !@delphi_study.completed? %>
+  <div class="modal fade" id="new-round-modal" tabindex="-1" aria-hidden="true" data-open-on-load="<%= @new_delphi_round.errors.any? %>">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title"><%= t("journey.research.delphi.rounds.new") %></h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="<%= t('app.common.close') %>"></button>
+        </div>
+        <div class="modal-body">
+          <p class="text-muted small"><%= t("journey.research.delphi.rounds.new_hint") %></p>
+          <%= form_with model: @new_delphi_round, url: research_project_delphi_study_delphi_rounds_path(@research_project, @delphi_study) do |form| %>
+            <div class="mb-3"><%= form.label :title, t("journey.research.delphi.rounds.fields.title"), class: "form-label" %><%= form.text_field :title, class: "form-control" %></div>
+            <div class="mb-3"><%= form.label :instructions, t("journey.research.delphi.rounds.fields.instructions"), class: "form-label" %><%= render "shared/help_icon", key: "delphi_round_instructions" %><%= form.text_area :instructions, class: "form-control", rows: 5, data: { research_project_id: @research_project.id } %></div>
+            <div class="mb-3">
+              <%= form.label :judgment_question, t("journey.research.delphi.rounds.fields.judgment_question"), class: "form-label" %><%= render "shared/help_icon", key: "delphi_round_judgment_question" %>
+              <%= form.text_field :judgment_question, class: "form-control", maxlength: 300, placeholder: t("journey.research.delphi.portal.rate_prompt") %>
+              <div class="form-text"><%= t("journey.research.delphi.rounds.fields.judgment_question_hint") %></div>
+            </div>
+            <div class="text-end"><%= form.submit t("journey.research.delphi.rounds.create"), class: "btn btn-primary" %></div>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  </div>
+<% end %>

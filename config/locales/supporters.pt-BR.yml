@@ -1,0 +1,52 @@
+pt-BR:
+  app:
+    navigation:
+      supporters: "Apoiadores"
+      about_content: "Sobre nós"
+  about_us:
+    default_title: "Sobre nós"
+    default_body: "<p>Nosso objetivo é que as ferramentas de pesquisa estejam sempre disponíveis e sejam gratuitas para todos os pesquisadores.</p><p>Perfis pessoais, grupos de pesquisa, instituições públicas e organizações sem fins lucrativos podem usar a plataforma sem limites.</p>"
+  admin:
+    supporters:
+      title: "Apoiadores"
+      new: "Novo apoiador"
+      edit: "Editar apoiador"
+      logo_hint: "PNG, JPG, WebP ou GIF de até 5 MB. Sem logo, a home mostra o nome."
+      remove_logo: "Remover logo"
+      show_on_home: "Exibir na home"
+      toggle: "Ativar ou desativar"
+      confirm_destroy: "Excluir este apoiador?"
+      empty: "Nenhum apoiador cadastrado."
+      created: "Apoiador cadastrado."
+      updated: "Apoiador atualizado."
+      destroyed: "Apoiador excluído."
+    about_content:
+      title: "Sobre nós"
+      view_page: "Ver página"
+      updated: "Texto atualizado."
+      languages:
+        pt-BR: "Português"
+        en: "English"
+  activerecord:
+    models:
+      supporter: "Apoiador"
+      about_content: "Sobre nós"
+    attributes:
+      supporter:
+        name: "Nome"
+        url: "Site"
+        logo: "Logo"
+        position: "Ordem"
+        active: "Ativo"
+      about_content:
+        title: "Título"
+        body: "Texto"
+    errors:
+      models:
+        supporter:
+          attributes:
+            url:
+              invalid: "deve ser um endereço completo, começando com http:// ou https://"
+            logo:
+              unsupported_image: "deve ser PNG, JPG, WebP ou GIF"
+              image_too_large: "deve ter no máximo 5 MB"

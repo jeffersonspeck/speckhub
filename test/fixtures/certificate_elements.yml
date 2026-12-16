@@ -1,0 +1,15 @@
+one:
+  code: element_one
+  name: Elemento Um
+  description: Primeiro elemento
+  active: true
+  is_textual: true
+  example_text: Exemplo um
+
+two:
+  code: element_two
+  name: Elemento Dois
+  description: Segundo elemento
+  active: true
+  is_textual: false
+  example_text: Exemplo dois

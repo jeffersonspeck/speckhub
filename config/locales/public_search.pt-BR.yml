@@ -1,0 +1,15 @@
+pt-BR:
+  public_search:
+    global: "Busca global pública"
+    events: "Eventos públicos"
+    participants: "Participantes com perfil público"
+    participant: "Participante"
+    public_profile: "Perfil público"
+    finished: "Encerrado"
+    available: "Disponível"
+    no_events: "Nenhum evento público encontrado."
+    no_participants: "Nenhum participante com perfil público encontrado."
+    privacy: "Somente informações do perfil público são exibidas. Dados da inscrição permanecem privados."
+  app:
+    events:
+      available_description: "Eventos p\u00fablicos publicados por qualquer institui\u00e7\u00e3o da plataforma."

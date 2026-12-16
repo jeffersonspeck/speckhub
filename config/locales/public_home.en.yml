@@ -1,0 +1,30 @@
+en:
+  public_home:
+    title: "Free tools for research"
+    subtitle: "For researchers, research groups, and public or nonprofit institutions."
+    access: "Sign in"
+    about: "About us"
+    read_more: "Read more"
+    products_title: "What's on the platform"
+    products:
+      research: { title: "Research support tools", description: "Projects, collaboration, and data collection." }
+      publishing: { title: "Publishing opportunities", description: "Events, journals, and submission deadlines." }
+      profile: { title: "Academic profile", description: "Résumé, publications, and links on a public page." }
+      community: { title: "Scientific community", description: "Researchers, discussions, and updates." }
+      institutions: { title: "Groups and institutions", description: "Teams, memberships, and permissions." }
+      events: { title: "Academic events", description: "Registration, participants, and certificates." }
+    supporters_title: "Supporters"
+    events:
+      title: "Event calendar"
+      description: "Events open to the public."
+      open: "View calendar"
+    validation:
+      title: "Validate certificate"
+      key: "Certificate key"
+      document: "Participant document"
+      document_placeholder: "Tax ID or passport"
+      submit: "Look up"
+  app:
+    certificates:
+      lookup_invalid: "We could not find a valid certificate matching that key and document."
+      try_again: "Run another lookup"

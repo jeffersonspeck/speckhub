@@ -1,0 +1,10 @@
+<%= t("research_collaboration.mailer.invitation_pending.greeting", name: @contributor.name) %>
+
+<%= t("research_collaboration.mailer.invitation_pending.invited_by", owner: @owner&.name.presence || @owner&.email, title: @title) %>
+<% if @contributor.contributor_role&.name.present? %>
+<%= t("research_collaboration.mailer.invitation_pending.role", role: @contributor.contributor_role.name) %>
+<% end %>
+
+<%= t("research_collaboration.mailer.invitation_pending.button") %>: <%= mine_research_contributors_url %>
+
+<%= t("research_collaboration.mailer.invitation_pending.footer", app_name: t("app.name")) %>

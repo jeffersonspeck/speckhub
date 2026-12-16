@@ -1,0 +1,105 @@
+<% content_for :title, @company.name %>
+<div class="public-profile-shell">
+  <header class="public-profile-hero">
+    <div class="public-profile-avatar"><% if @company.logo? %><img src="<%= @company.logo %>" alt=""><% else %><%= @company.name.to_s.split.first(2).filter_map { |part| part.first }.join.upcase.presence || "I" %><% end %></div>
+    <div class="flex-grow-1">
+      <span class="page-eyebrow"><%= t("public_company_profile.eyebrow") %></span>
+      <h1><%= @company.name %></h1>
+      <div class="journey-meta">
+        <% if @company.email.present? %><span><i class="fas fa-envelope"></i><%= @company.email %></span><% end %>
+        <% if @company.phone.present? %><span><i class="fas fa-phone"></i><%= @company.phone %></span><% end %>
+        <% if @company.website.present? %><span><i class="fas fa-globe"></i><%= @company.website %></span><% end %>
+        <% if @company.city.present? %><span><i class="fas fa-location-dot"></i><%= [@company.city, @company.province].compact_blank.join(", ") %></span><% end %>
+      </div>
+      <div class="public-profile-stats">
+        <div class="public-profile-stat"><strong><%= @members.size %></strong><span><%= t("public_company_profile.members") %></span></div>
+        <div class="public-profile-stat"><strong><%= @public_research_count %></strong><span><%= t("public_company_profile.public_research") %></span></div>
+        <div class="public-profile-stat"><strong><%= @company.views_count %></strong><span><%= t("public_company_profile.views") %></span></div>
+      </div>
+    </div>
+  </header>
+
+  <section class="public-profile-section">
+    <h2><i class="fas fa-id-card me-2"></i><%= t("public_company_profile.contact") %></h2>
+    <p><strong><%= t("public_company_profile.document") %>:</strong> <%= @company.document %></p>
+    <p class="mb-0"><strong><%= t("public_company_profile.address") %>:</strong>
+      <%= [
+        [@company.address, @company.address_number].compact_blank.join(", "),
+        @company.address_obs,
+        @company.neighborhood,
+        @company.city,
+        @company.province,
+        @company.country,
+        @company.zip_code
+      ].compact_blank.join(" · ") %>
+    </p>
+  </section>
+
+  <% if @company.show_members? %>
+    <section class="public-profile-section">
+      <h2><i class="fas fa-user-group me-2"></i><%= t("public_company_profile.members") %></h2>
+      <% if @members.any? %>
+        <div class="journey-list">
+          <% @members.each do |membership| %>
+            <%= link_to public_profile_path(membership.user.public_journey_profile.slug), class: "journey-list-item" do %>
+              <span class="user-avatar user-avatar-small"><% if membership.user.photo? %><img src="<%= membership.user.photo %>" alt=""><% else %><%= membership.user.name.to_s.split.first(2).filter_map { |part| part.first }.join.upcase.presence || "U" %><% end %></span>
+              <span class="flex-grow-1"><%= membership.user.name %><small><%= membership.role %></small></span>
+              <i class="fas fa-chevron-right text-muted"></i>
+            <% end %>
+          <% end %>
+        </div>
+      <% else %>
+        <p class="text-muted mb-0"><%= t("public_company_profile.no_public_members") %></p>
+      <% end %>
+    </section>
+  <% end %>
+
+  <section class="public-profile-section public-profile-journey">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-4">
+      <div><span class="page-eyebrow"><%= t("public_company_profile.research_eyebrow") %></span><h2 class="mb-0"><%= t("public_company_profile.research") %></h2></div>
+    </div>
+
+    <%= form_with url: public_company_profile_path(@company.slug), method: :get, local: true, class: "journey-panel p-3 p-lg-4 mb-4" do %>
+      <div class="row g-3 align-items-end">
+        <div class="col-md-9"><label class="form-label"><%= t("journey.research.filters.q") %></label><%= text_field_tag :q, params[:q], class: "form-control", placeholder: t("journey.research.filters.q_placeholder") %></div>
+        <div class="col-md-3 d-flex gap-2"><%= hidden_field_tag :status, params[:status] %><button type="submit" class="btn btn-primary flex-grow-1"><i class="fas fa-search me-2"></i><%= t("app.common.search") %></button></div>
+      </div>
+      <% if params[:q].present? %><div class="mt-3"><%= link_to t("journey.research.filters.clear"), public_company_profile_path(@company.slug, status: params[:status]), class: "btn btn-sm btn-light border" %></div><% end %>
+    <% end %>
+
+    <div class="d-flex gap-2 flex-wrap mb-4">
+      <% base_params = { q: params[:q] }.compact_blank %>
+      <%= link_to t("journey.research.all"), public_company_profile_path(@company.slug, base_params), class: ["btn btn-sm", @research_status_filter.blank? ? "btn-primary" : "btn-light border"] %>
+      <% ResearchProject.statuses.each_key do |status| %>
+        <%= link_to t("journey.research.statuses.#{status}"), public_company_profile_path(@company.slug, base_params.merge(status: status)), class: ["btn btn-sm", @research_status_filter == status ? "btn-primary" : "btn-light border"] %>
+      <% end %>
+    </div>
+
+    <% if @research_projects.any? %>
+      <div class="row g-4">
+        <% @research_projects.each do |project| %>
+          <% profile_slug = project.user.public_journey_profile&.slug %>
+          <div class="col-lg-4 col-md-6">
+            <article class="journey-card h-100 d-flex flex-column">
+              <span class="badge bg-primary-subtle text-primary align-self-start"><%= t("journey.research.statuses.#{project.status}") %></span>
+              <h3 class="h6 mt-3">
+                <% if profile_slug %><%= link_to project.title, public_profile_research_path(profile_slug, project), class: "text-decoration-none text-dark" %><% else %><%= project.title %><% end %>
+              </h3>
+              <p class="text-muted journey-clamp"><%= rich_text_excerpt(project.summary.presence || t("journey.research.no_summary")) %></p>
+              <div class="journey-meta mt-auto pt-2">
+                <% if profile_slug %><span><i class="fas fa-user"></i><%= link_to project.user.name, public_profile_path(profile_slug), class: "text-reset" %></span><% end %>
+                <% if project.journey_category %><span><i class="fas fa-tag"></i><%= project.journey_category.name %></span><% end %>
+              </div>
+            </article>
+          </div>
+        <% end %>
+      </div>
+      <div class="d-flex justify-content-center mt-4"><%= paginate @research_projects %></div>
+    <% else %>
+      <div class="journey-panel journey-empty">
+        <i class="fas fa-microscope"></i>
+        <p><%= t("public_company_profile.no_public_research") %></p>
+      </div>
+    <% end %>
+  </section>
+</div>

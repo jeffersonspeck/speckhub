@@ -1,0 +1,5 @@
+one:
+  event: two
+  certificate_template: two
+  issued_at: <%= Time.current %>
+  name: Certificado de Participação

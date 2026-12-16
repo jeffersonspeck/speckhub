@@ -1,0 +1,10 @@
+<div data-help-title="<%= @title_text %>">
+  <% if @help_content %>
+    <%= @help_content.body %>
+  <% else %>
+    <p class="text-muted mb-0"><%= t("help_content.missing") %></p>
+    <% if @can_manage %>
+      <%= link_to t("help_content.register"), new_help_content_path(key: @key, locale: I18n.locale), class: "btn btn-sm btn-outline-primary mt-2" %>
+    <% end %>
+  <% end %>
+</div>

@@ -2,11 +2,124 @@
 <% content_for :head do %>
   <meta name="description" content="<%= @about_content.body.to_plain_text.squish.truncate(160, separator: " ") %>">
 <% end %>
+<%
+  repo_url = "https://github.com/jeffersonspeck/speckhub"
+  pt = I18n.locale.to_s == "pt-BR"
+  values = { open_science: "fa-lock-open", free: "fa-hand-holding-heart", collaborative: "fa-people-group", control: "fa-user-shield" }
+  uses = {
+    web: ["fa-globe", new_user_registration_path, false],
+    self_host: ["fa-server", "#{repo_url}/blob/main/#{pt ? 'README.pt-BR.md#como-rodar' : 'README.md#getting-started'}", true],
+    contribute: ["fa-code-branch", "#{repo_url}/blob/main/CONTRIBUTING.md", true]
+  }
+%>
 
-<div class="container py-5" style="max-width:820px">
-  <%= link_to hub_home_path, class: "d-inline-block mb-4" do %><i class="fas fa-arrow-left me-2"></i>Speck Hub<% end %>
-  <h1 class="fw-bold mb-4"><%= @about_content.title %></h1>
-  <div class="about-us-text fs-5 lh-lg"><%= @about_content.body %></div>
+<div class="about-page">
+  <section class="about-hero">
+    <div class="container about-narrow">
+      <%= link_to hub_home_path, class: "about-back" do %><i class="fas fa-arrow-left me-2"></i>Speck Hub<% end %>
+      <div class="about-hero-grid">
+        <div>
+          <h1><%= @about_content.title %></h1>
+          <div class="about-us-text"><%= @about_content.body %></div>
+        </div>
+        <img class="about-hero-logo" src="/img/speckhub_logo.svg" alt="Speck Hub">
+      </div>
+    </div>
+  </section>
+
+  <section class="about-section">
+    <div class="container about-narrow">
+      <h2><%= t("about_us.page.values_title") %></h2>
+      <div class="about-values">
+        <% values.each_with_index do |(key, icon), index| %>
+          <article class="about-value about-value-<%= index + 1 %>">
+            <span class="about-icon"><i class="fas <%= icon %>"></i></span>
+            <h3><%= t("about_us.page.values.#{key}.title") %></h3>
+            <p><%= t("about_us.page.values.#{key}.description") %></p>
+          </article>
+        <% end %>
+      </div>
+    </div>
+  </section>
+
+  <section class="about-section about-open">
+    <div class="container about-narrow">
+      <div class="about-open-card">
+        <div>
+          <h2><%= t("about_us.page.open_title") %></h2>
+          <p class="about-open-lead"><%= t("about_us.page.open_lead") %></p>
+          <ul class="about-open-points">
+            <% Array(t("about_us.page.open_points")).each do |point| %>
+              <li><i class="fas fa-check"></i><span><%= point %></span></li>
+            <% end %>
+          </ul>
+        </div>
+        <%= link_to repo_url, class: "about-github", target: "_blank", rel: "noopener" do %>
+          <i class="fab fa-github" aria-hidden="true"></i>
+          <span><%= t("about_us.page.github") %></span>
+          <small>github.com/jeffersonspeck/speckhub</small>
+        <% end %>
+      </div>
+    </div>
+  </section>
+
+  <section class="about-section">
+    <div class="container about-narrow">
+      <h2><%= t("about_us.page.use_title") %></h2>
+      <div class="about-uses">
+        <% uses.each do |key, (icon, url, external)| %>
+          <article class="about-use">
+            <span class="about-icon"><i class="fas <%= icon %>"></i></span>
+            <h3><%= t("about_us.page.use.#{key}.title") %></h3>
+            <p><%= t("about_us.page.use.#{key}.description") %></p>
+            <%= link_to url, class: "about-use-link", **(external ? { target: "_blank", rel: "noopener" } : {}) do %>
+              <%= t("about_us.page.use.#{key}.action") %><i class="fas <%= external ? "fa-arrow-up-right-from-square" : "fa-arrow-right" %> ms-2 small"></i>
+            <% end %>
+          </article>
+        <% end %>
+      </div>
+    </div>
+  </section>
+
+  <section class="about-section about-maintainers">
+    <div class="container about-narrow">
+      <h2><%= t("about_us.page.maintainers_title") %></h2>
+      <p><%= t("about_us.page.maintainers") %></p>
+    </div>
+  </section>
 </div>
 
-<style>.about-us-text p{margin-bottom:1rem}</style>
+<style>
+  .about-page{--about-ink:#172033;--about-muted:#5b6579;color:var(--about-ink);background:#fff}
+  .about-narrow{max-width:1080px}
+  .about-hero{padding:48px 0 64px;background:radial-gradient(circle at 88% 15%,#dbeafe 0,transparent 30%),linear-gradient(145deg,#f8faff,#f4f1ff)}
+  .about-back{display:inline-block;margin-bottom:28px;font-weight:600;text-decoration:none}
+  .about-hero-grid{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:48px;align-items:center}
+  .about-hero h1{margin:0 0 20px;font-size:clamp(2.2rem,4.4vw,3.6rem);font-weight:900;letter-spacing:-.05em}
+  .about-us-text{color:#3d4760;font-size:1.12rem;line-height:1.8}.about-us-text p{margin-bottom:1rem}
+  .about-hero-logo{width:100%;padding:22px;border-radius:28px;background:#fff;box-shadow:0 26px 70px rgba(52,60,110,.16)}
+  .about-section{padding:64px 0}
+  .about-section h2{margin:0 0 28px;font-size:clamp(1.7rem,3vw,2.4rem);font-weight:850;letter-spacing:-.04em}
+  .about-values{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+  .about-value,.about-use{display:flex;flex-direction:column;padding:26px;border:1px solid #e6eaf2;border-radius:22px;background:#fff;box-shadow:0 14px 35px rgba(31,41,55,.06)}
+  .about-value h3,.about-use h3{margin:0 0 10px;font-size:1.08rem;font-weight:800}
+  .about-value p,.about-use p{margin:0;color:var(--about-muted);font-size:.92rem;line-height:1.65}
+  .about-icon{display:grid;width:48px;height:48px;place-items:center;margin-bottom:20px;border-radius:15px;color:var(--c,#4f46e5);background:var(--s,#eef2ff);font-size:1.15rem}
+  .about-value-2{--c:#dc2626;--s:#fee2e2}.about-value-3{--c:#059669;--s:#d1fae5}.about-value-4{--c:#0284c7;--s:#e0f2fe}
+  .about-open{background:#f7f8fc}
+  .about-open-card{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:40px;align-items:center;padding:40px;border-radius:26px;color:#fff;background:linear-gradient(135deg,#111827,#1f2a44 60%,#312e81);box-shadow:0 24px 60px rgba(17,24,39,.2)}
+  .about-open-card h2{color:#fff;margin-bottom:14px}
+  .about-open-lead{color:#cbd5e1;font-size:1.05rem;line-height:1.75}
+  .about-open-points{display:grid;gap:10px;margin:20px 0 0;padding:0;list-style:none}
+  .about-open-points li{display:flex;gap:10px;color:#e2e8f0;line-height:1.55}.about-open-points i{margin-top:5px;color:#a5b4fc;font-size:.75rem}
+  .about-github{display:grid;gap:8px;justify-items:center;padding:30px 20px;border:1px solid rgba(255,255,255,.14);border-radius:22px;color:#fff;text-align:center;text-decoration:none;background:rgba(255,255,255,.06);transition:.2s ease}
+  .about-github:hover{color:#fff;background:rgba(255,255,255,.12);transform:translateY(-3px)}
+  .about-github i{font-size:4rem}.about-github span{font-weight:800;font-size:1.05rem}.about-github small{color:#94a3b8}
+  .about-uses{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+  .about-use p{flex:1}
+  .about-use-link{margin-top:18px;font-weight:750;text-decoration:none}
+  .about-maintainers{background:#eef2ff;text-align:center}
+  .about-maintainers p{max-width:760px;margin:0 auto;color:#46516a;font-size:1.08rem;line-height:1.75}
+  @media(max-width:991px){.about-values{grid-template-columns:repeat(2,minmax(0,1fr))}.about-uses,.about-open-card{grid-template-columns:1fr}.about-hero-grid{grid-template-columns:1fr}.about-hero-logo{display:none}}
+  @media(max-width:575px){.about-values{grid-template-columns:1fr}.about-open-card{padding:28px 22px}.about-section{padding:48px 0}}
+</style>

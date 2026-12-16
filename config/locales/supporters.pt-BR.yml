@@ -5,7 +5,7 @@ pt-BR:
       about_content: "Sobre nós"
   about_us:
     default_title: "Sobre nós"
-    default_body: "<p>Nosso objetivo é que as ferramentas de pesquisa estejam sempre disponíveis e sejam gratuitas para todos os pesquisadores.</p><p>Perfis pessoais, grupos de pesquisa, instituições públicas e organizações sem fins lucrativos podem usar a plataforma sem limites.</p>"
+    default_body: "<p>O Speck Hub nasceu de uma ideia simples: as ferramentas de pesquisa devem estar sempre disponíveis e ser gratuitas para todos os pesquisadores.</p><p>Aqui você organiza seus projetos, acompanha prazos, monta seu currículo, conduz estudos e divulga sua produção, sozinho ou com seu grupo. Perfis pessoais, grupos de pesquisa, instituições públicas e organizações sem fins lucrativos usam a plataforma sem limites.</p>"
   admin:
     supporters:
       title: "Apoiadores"

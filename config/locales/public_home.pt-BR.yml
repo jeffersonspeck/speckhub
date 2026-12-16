@@ -98,7 +98,7 @@ pt-BR:
           - "QR code pronto para cartazes e apresentações"
     open_source:
       title: "Código aberto"
-      description: "O Speck Hub é software livre para fins não comerciais. Veja o código, rode na sua instituição, reporte problemas e contribua com melhorias."
+      description: "O Speck Hub tem código aberto e é gratuito para uso não comercial. Veja o código, rode na sua instituição, reporte problemas e contribua com melhorias."
       button: "Ver o projeto no GitHub"
       image_alt: "Repositório do Speck Hub no GitHub"
     supporters_title: "Apoiadores"

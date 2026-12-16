@@ -98,7 +98,7 @@ en:
           - "QR codes ready for posters and slides"
     open_source:
       title: "Open source"
-      description: "Speck Hub is free software for non-commercial use. Read the code, run it at your institution, report issues and contribute improvements."
+      description: "Speck Hub is open code and free for non-commercial use. Read the code, run it at your institution, report issues and contribute improvements."
       button: "See the project on GitHub"
       image_alt: "Speck Hub repository on GitHub"
     supporters_title: "Supporters"

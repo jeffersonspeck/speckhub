@@ -1,0 +1,41 @@
+en:
+  about_us:
+    page:
+      values_title: "Our values"
+      values:
+        open_science:
+          title: "Open science"
+          description: "Knowledge grows when it is shared. The platform helps you publish your work, with a public page, permanent links and a CV anyone can find."
+        free:
+          title: "Free, always"
+          description: "No feature sits behind a subscription. Researchers, groups and public or nonprofit institutions use everything, with no limits and no ads."
+        collaborative:
+          title: "Collaborative"
+          description: "Research is done in networks. Projects with co-authors, groups with roles, open discussions and Delphi studies with expert panels."
+        control:
+          title: "Your data, your rules"
+          description: "You decide what stays private, what only your followers see and what is public. We do not sell data and we use no advertising cookies."
+      open_title: "An open project"
+      open_lead: "All of Speck Hub's code is public. Anyone can read it, check how data is handled, point out flaws and suggest improvements."
+      open_points:
+        - "Source code on GitHub, open to anyone for review and audit"
+        - "Security issues can be reported privately through GitHub"
+        - "Documentation for every module in English and Portuguese"
+        - "PolyForm Noncommercial 1.0.0 licence: free to use, study, modify and share, as long as it is not for commercial purposes"
+      use_title: "How to use it"
+      use:
+        web:
+          title: "Use the web version"
+          description: "Create your free account and start now, with nothing to install. We take care of the server, updates and backups."
+          action: "Create account"
+        self_host:
+          title: "Run your own instance"
+          description: "Universities, labs and groups can install Speck Hub on their own servers, with their own data, domain and rules. The installation guide is in the repository."
+          action: "See installation guide"
+        contribute:
+          title: "Contribute"
+          description: "Developers, designers, translators and researchers are welcome. Report issues, suggest ideas or send code."
+          action: "How to contribute"
+      maintainers_title: "Who maintains it"
+      maintainers: "Speck Hub was created by Jefferson Rodrigo Speck, PhD candidate in Computer Science at UFPR, professor and developer, and is maintained by TechCoop as a way of supporting research."
+      github: "See the project on GitHub"

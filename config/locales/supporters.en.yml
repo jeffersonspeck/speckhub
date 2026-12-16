@@ -5,7 +5,7 @@ en:
       about_content: "About us"
   about_us:
     default_title: "About us"
-    default_body: "<p>Our goal is to keep research tools always available and free for all researchers.</p><p>Personal profiles, research groups, public institutions, and nonprofit organizations can use the platform without limits.</p>"
+    default_body: "<p>Speck Hub started from a simple idea: research tools should always be available and free for all researchers.</p><p>Here you organise your projects, track deadlines, build your CV, run studies and share your work, alone or with your group. Personal profiles, research groups, public institutions and nonprofit organisations use the platform without limits.</p>"
   admin:
     supporters:
       title: "Supporters"

@@ -2,10 +2,14 @@ class JourneyProfilesController < ApplicationController
   before_action :set_profile
   before_action :set_profile_link_types
 
-  def edit; end
+  def edit
+    build_links_found_in_bio
+  end
 
   def update
-    if @profile.update(profile_params)
+    attributes = profile_params
+    attributes[:bio] = bio_without_moved_links(attributes)
+    if @profile.update(attributes)
       redirect_to journey_path, notice: t("journey.flashes.profile_updated")
     else
       render :edit, status: :unprocessable_entity
@@ -24,7 +28,7 @@ class JourneyProfilesController < ApplicationController
     profile_attributes.permit(
       :slug, :headline, :bio, :research_areas, :public, :show_email, :show_institutions, :show_research, :show_curriculum,
       :show_links,
-      profile_links_attributes: %i[id profile_link_type_id label url position _destroy]
+      profile_links_attributes: %i[id profile_link_type_id label url position _destroy from_bio]
     )
   end
 
@@ -35,6 +39,36 @@ class JourneyProfilesController < ApplicationController
     profile_attributes[:profile_links_attributes] = link_attributes.each_value.with_index.to_h do |attributes, index|
       [index.to_s, attributes]
     end
+  end
+
+  # Links written in the bio show on the public profile but were not in the list, so they could not be
+  # removed. They now appear as rows of the list, marked as found in the bio.
+  def build_links_found_in_bio
+    position = @profile.profile_links.map(&:position).compact.max.to_i
+    PublicProfiles::ExternalLinks.unsaved_bio_links(@profile.profile_links, @profile.bio).each do |url, known|
+      type = ProfileLinkType.find_by(code: known[:code], active: true)
+      next unless type
+
+      position += 1
+      @profile.profile_links.build(profile_link_type: type, url: url, position: position, from_bio: url)
+    end
+  end
+
+  # Whether the person kept or removed a link found in the bio, its address leaves the bio: from now on
+  # it is managed only in the list.
+  def bio_without_moved_links(attributes)
+    bio = attributes.key?(:bio) ? attributes[:bio] : @profile.bio
+    moved = Array(attributes[:profile_links_attributes]&.values).filter_map { |link| link[:from_bio].presence }
+    return bio if moved.empty? || bio.blank?
+
+    bio.to_s.lines.filter_map do |line|
+      cleaned = moved.reduce(line) { |text, url| text.gsub(url, "") }
+      next line if cleaned == line
+      rest = cleaned.strip
+      next if rest.empty? || rest.match?(/\A[[:alpha:] ]{0,30}:\z/) || rest.match?(/\A(curr[ií]culo )?(lattes|orcid|google scholar)\z/i)
+
+      cleaned.gsub(/[ \t]{2,}/, " ")
+    end.join.strip
   end
 
   def set_profile_link_types

@@ -2,6 +2,10 @@
   <% if fields.object.errors.any? %><div class="alert alert-danger py-2"><%= fields.object.errors.full_messages.to_sentence %></div><% end %>
   <%= fields.hidden_field :id if fields.object.persisted? %>
   <%= fields.hidden_field :_destroy, value: "0", data: { destroy_field: true } %>
+  <% if fields.object.from_bio.present? %>
+    <%= fields.hidden_field :from_bio %>
+    <div class="alert alert-info py-2 small"><i class="fas fa-circle-info me-1"></i><%= t("journey.profile.links.from_bio") %></div>
+  <% end %>
   <div class="row g-3 align-items-end">
     <div class="col-lg-3">
       <%= fields.label :profile_link_type_id, t("journey.profile.links.type"), class: "form-label" %>

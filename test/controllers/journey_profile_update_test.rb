@@ -96,4 +96,45 @@ class JourneyProfileUpdateTest < ActionDispatch::IntegrationTest
     assert_equal "Título atualizado", profile.headline
     assert_equal "Nova apresentação", profile.bio
   end
+
+  test "saved links are listed in the form and can be removed" do
+    user = users(:no_company)
+    profile = user.create_journey_profile!(slug: "perfil-com-links")
+    link = profile.profile_links.create!(profile_link_type: profile_link_types(:orcid), url: "https://orcid.org/0000-0002", position: 0)
+    sign_in user
+
+    get edit_journey_profile_url
+
+    assert_response :success
+    assert_select "[data-nested-form-target='container'] input[name*='[profile_links_attributes]'][name$='[url]'][value='https://orcid.org/0000-0002']"
+    assert_select "[data-nested-form-target='container'] [data-action='nested-form#remove']", 1
+
+    patch journey_profile_url, params: { journey_profile: { slug: profile.slug,
+      profile_links_attributes: { "0" => { id: link.id, profile_link_type_id: link.profile_link_type_id, url: link.url, position: 0, _destroy: "1" } } } }
+
+    assert_redirected_to journey_url
+    assert_empty profile.reload.profile_links
+  end
+
+  test "links written in the bio are listed and leave the bio when saved" do
+    user = users(:no_company)
+    profile = user.create_journey_profile!(slug: "perfil-bio", bio: "Pesquisadora.\nORCID: https://orcid.org/0000-0003\nLattes http://lattes.cnpq.br/123 atualizado")
+    sign_in user
+
+    get edit_journey_profile_url
+
+    assert_response :success
+    assert_select "[data-nested-form-target='container'] input[name$='[from_bio]']", 2
+    assert_select "[data-nested-form-target='container'] input[name$='[url]'][value='https://orcid.org/0000-0003']"
+
+    patch journey_profile_url, params: { journey_profile: { slug: profile.slug, bio: profile.bio, profile_links_attributes: {
+      "0" => { profile_link_type_id: profile_link_types(:orcid).id, url: "https://orcid.org/0000-0003", position: 1, from_bio: "https://orcid.org/0000-0003" },
+      "1" => { profile_link_type_id: profile_link_types(:lattes).id, url: "http://lattes.cnpq.br/123", position: 2, from_bio: "http://lattes.cnpq.br/123", _destroy: "1" }
+    } } }
+
+    assert_redirected_to journey_url
+    profile.reload
+    assert_equal ["https://orcid.org/0000-0003"], profile.profile_links.map(&:url)
+    assert_equal "Pesquisadora.\nLattes atualizado", profile.bio
+  end
 end

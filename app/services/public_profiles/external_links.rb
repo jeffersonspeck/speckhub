@@ -5,9 +5,9 @@ module PublicProfiles
     Link = Struct.new(:url, :label, :icon, keyword_init: true)
 
     KNOWN = [
-      { host: /(\A|\.)lattes\.cnpq\.br\z/, label: "Lattes", icon: "fas fa-graduation-cap" },
-      { host: /(\A|\.)orcid\.org\z/, label: "ORCID", icon: "fab fa-orcid" },
-      { host: /\Ascholar\.google\./, label: "Google Scholar", icon: "fas fa-book-open" }
+      { host: /(\A|\.)lattes\.cnpq\.br\z/, label: "Lattes", icon: "fas fa-graduation-cap", code: "lattes" },
+      { host: /(\A|\.)orcid\.org\z/, label: "ORCID", icon: "fab fa-orcid", code: "orcid" },
+      { host: /\Ascholar\.google\./, label: "Google Scholar", icon: "fas fa-book-open", code: "google_scholar" }
     ].freeze
     URL = %r{https?://[^\s<>"']+}i
 
@@ -42,6 +42,13 @@ module PublicProfiles
       known[:label] == "Lattes" ? path.match?(%r{\A/\d+\z}) : path.match?(%r{\A/[\d-]+\z}) || known[:label] == "Google Scholar"
     rescue URI::InvalidURIError
       false
+    end
+
+    # Lattes, ORCID and Google Scholar addresses written in the biography that are not saved as links,
+    # as [url, known] pairs. The profile form offers them as links so they can be kept or removed.
+    def self.unsaved_bio_links(profile_links, bio)
+      saved = profile_links.map { |link| known(link.url) }.compact
+      new(profile_links, bio).send(:from_bio).reject { |_url, known| saved.include?(known) }.uniq { |_url, known| known }
     end
 
     def self.known(url)

@@ -16,6 +16,7 @@ pt-BR:
         label: "Nome personalizado"
         label_placeholder: "Opcional"
         url: "Endereço do link"
+        from_bio: "Este link estava escrito na sua bio. Ao salvar, ele sai da bio e passa a ser gerenciado aqui: mantenha ou exclua."
         position: "Ordem"
     public_profile:
       journey_eyebrow: "Minha jornada"

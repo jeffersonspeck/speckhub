@@ -2,6 +2,9 @@ class JourneyProfileLink < ApplicationRecord
   belongs_to :journey_profile
   belongs_to :profile_link_type
 
+  # Set on links that were found written in the biography; on save their address is taken out of it.
+  attr_accessor :from_bio
+
   before_validation :normalize_url
 
   validates :profile_link_type_id, uniqueness: { scope: :journey_profile_id }

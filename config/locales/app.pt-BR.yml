@@ -15,6 +15,7 @@ pt-BR:
     footer:
       home: "Página inicial"
       credit_html: "Elaborado por <strong>%{author}</strong> by TechCoop"
+      author_profile: "Ver perfil do autor"
     common:
       actions: "Ações"
       active: "Ativo"

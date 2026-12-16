@@ -6,5 +6,11 @@
     <p class="site-footer-credit">
       <%= t("app.footer.credit_html", author: "Jefferson Rodrigo Speck") %>
     </p>
+    <% author_slug = ENV.fetch("AUTHOR_PROFILE_SLUG", "jeffersonspeck") %>
+    <% if Rails.cache.fetch(["footer-author-profile", author_slug], expires_in: 1.hour) { JourneyProfile.exists?(slug: author_slug, public: true) } %>
+      <%= link_to public_profile_path(author_slug), class: "site-footer-profile" do %>
+        <i class="fas fa-user-graduate"></i><span><%= t("app.footer.author_profile") %></span>
+      <% end %>
+    <% end %>
   </div>
 </footer>

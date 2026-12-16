@@ -3,14 +3,11 @@
     <%= link_to home_path, class: "site-footer-home", title: t("app.footer.home"), aria: { label: t("app.footer.home") } do %>
       <i class="fas fa-house"></i>
     <% end %>
-    <p class="site-footer-credit">
-      <%= t("app.footer.credit_html", author: "Jefferson Rodrigo Speck") %>
-    </p>
+    <% author_name = "Jefferson Rodrigo Speck" %>
     <% author_slug = ENV.fetch("AUTHOR_PROFILE_SLUG", "jeffersonspeck") %>
-    <% if Rails.cache.fetch(["footer-author-profile", author_slug], expires_in: 1.hour) { JourneyProfile.exists?(slug: author_slug, public: true) } %>
-      <%= link_to public_profile_path(author_slug), class: "site-footer-profile" do %>
-        <i class="fas fa-user-graduate"></i><span><%= t("app.footer.author_profile") %></span>
-      <% end %>
-    <% end %>
+    <% author_public = Rails.cache.fetch(["footer-author-profile", author_slug], expires_in: 1.hour) { JourneyProfile.exists?(slug: author_slug, public: true) } %>
+    <p class="site-footer-credit">
+      <%= t("app.footer.credit_html", author: author_public ? link_to(author_name, public_profile_path(author_slug), title: t("app.footer.author_profile")) : author_name) %>
+    </p>
   </div>
 </footer>

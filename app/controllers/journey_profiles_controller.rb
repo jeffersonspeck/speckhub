@@ -61,14 +61,18 @@ class JourneyProfilesController < ApplicationController
     moved = Array(attributes[:profile_links_attributes]&.values).filter_map { |link| link[:from_bio].presence }
     return bio if moved.empty? || bio.blank?
 
-    bio.to_s.lines.filter_map do |line|
-      cleaned = moved.reduce(line) { |text, url| text.gsub(url, "") }
-      next line if cleaned == line
-      rest = cleaned.strip
-      next if rest.empty? || rest.match?(/\A[[:alpha:] ]{0,30}:\z/) || rest.match?(/\A(curr[ií]culo )?(lattes|orcid|google scholar)\z/i)
+    fragment = Nokogiri::HTML::DocumentFragment.parse(bio.to_s)
+    fragment.css("a").each { |link| link.remove if moved.include?(link["href"].to_s.strip) || moved.include?(link.text.strip) }
+    label = /(curr[ií]culo\s+)?(lattes|orcid|google\s+scholar|google\s+acad[eê]mico)\s*:\s*[.,;]?/i
+    fragment.xpath(".//text()").each do |node|
+      text = moved.reduce(node.text) { |value, url| value.gsub(url, "") }
+      next if text == node.text
 
-      cleaned.gsub(/[ \t]{2,}/, " ")
-    end.join.strip
+      text = text.gsub(label, "").gsub(/[ \t]{2,}/, " ").gsub(/ *\n */, "\n").gsub(/\n{2,}/, "\n").gsub(/\A\s*[.,;]\s*/, "")
+      node.content = text
+    end
+    fragment.css("p, div").each { |block| block.remove if block.text.gsub(/[[:space:]]/, "").empty? }
+    fragment.to_html.strip
   end
 
   def set_profile_link_types

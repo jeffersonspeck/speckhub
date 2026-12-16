@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="public/img/speckhub_logo.svg" alt="Speck Hub" width="280">
+  <img src="public/img/speckhub_logo_card.svg" alt="Speck Hub" width="280">
 </p>
 
 # Speck Hub

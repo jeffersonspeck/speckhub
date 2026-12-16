@@ -137,4 +137,20 @@ class JourneyProfileUpdateTest < ActionDispatch::IntegrationTest
     assert_equal ["https://orcid.org/0000-0003"], profile.profile_links.map(&:url)
     assert_equal "Pesquisadora.\nLattes atualizado", profile.bio
   end
+
+  test "links in a bio written in the editor leave no leftovers" do
+    user = users(:no_company)
+    bio = "<p>Pesquisador.</p>\n<p> </p>\n<p>Lattes: http://lattes.cnpq.br/123. ORCID: https://orcid.org/0000-0004.</p>"
+    profile = user.create_journey_profile!(slug: "perfil-html", bio: bio)
+    sign_in user
+
+    patch journey_profile_url, params: { journey_profile: { slug: profile.slug, bio: bio, profile_links_attributes: {
+      "0" => { profile_link_type_id: profile_link_types(:lattes).id, url: "http://lattes.cnpq.br/123", position: 1, from_bio: "http://lattes.cnpq.br/123" },
+      "1" => { profile_link_type_id: profile_link_types(:orcid).id, url: "https://orcid.org/0000-0004", position: 2, from_bio: "https://orcid.org/0000-0004" }
+    } } }
+
+    assert_redirected_to journey_url
+    assert_equal "<p>Pesquisador.</p>", profile.reload.bio.gsub(/\s+/, " ").strip
+    assert_equal 2, profile.profile_links.count
+  end
 end

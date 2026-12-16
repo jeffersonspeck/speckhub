@@ -6,13 +6,101 @@ pt-BR:
     about: "Sobre nós"
     read_more: "Leia mais"
     products_title: "O que tem na plataforma"
+    products_subtitle: "Tudo é gratuito e funciona em português e inglês. Você escolhe o que fica privado, o que vê só quem te segue e o que é público."
     products:
-      research: { title: "Ferramentas para apoio à pesquisa", description: "Projetos, colaboração e coleta de dados." }
-      publishing: { title: "Oportunidades de publicação", description: "Eventos, revistas e prazos de submissão." }
-      profile: { title: "Perfil acadêmico", description: "Currículo, produção e links em uma página pública." }
-      community: { title: "Comunidade científica", description: "Pesquisadores, discussões e novidades." }
-      institutions: { title: "Grupos e instituições", description: "Equipes, vínculos e permissões." }
-      events: { title: "Eventos acadêmicos", description: "Inscrições, participantes e certificados." }
+      journey:
+        title: "Jornada do pesquisador"
+        description: "Seu painel pessoal, que junta pesquisas, currículo e prazos em um só lugar."
+        features:
+          - "Categorias próprias, como doutorado, docência ou projetos paralelos"
+          - "Apresentação com foto, bio e links para Lattes, ORCID, Google Scholar e GitHub"
+          - "Atalhos favoritos no menu"
+      research:
+        title: "Projetos de pesquisa"
+        description: "Acompanhe cada trabalho da ideia à publicação."
+        features:
+          - "Etapas: ideia, pesquisa, escrita, submissão, aprovação e publicação"
+          - "Autores em ordem, papéis de contribuição e instituições envolvidas"
+          - "Arquivos, imagens e diário de atualizações com comentários"
+          - "Portfólios para agrupar trabalhos, como uma tese em vários artigos"
+          - "Importação em lote por CSV ou XLSX e filtros que ficam salvos"
+      delphi:
+        title: "Estudos Delphi"
+        description: "Conduza estudos de consenso com painéis de especialistas, rodada a rodada."
+        features:
+          - "Variantes clássica, modificada, política, tempo real e fuzzy"
+          - "Portal do participante sem cadastro, com termo de consentimento"
+          - "Mediana, intervalo interquartil e consenso calculados automaticamente"
+          - "Resultados em PDF e página pública opcional"
+      radar:
+        title: "Radar de publicação"
+        description: "Agenda de congressos e revistas para onde enviar seus trabalhos."
+        features:
+          - "Prazos de submissão, notificação e versão final em destaque"
+          - "Links, templates e impacto de cada evento ou revista"
+          - "Itens pessoais, da instituição ou compartilhados com todos"
+          - "Fixe itens e receba lembretes dos prazos"
+      curriculum:
+        title: "Currículo acadêmico"
+        description: "Monte seu currículo item a item e escolha o que mostrar."
+        features:
+          - "Cursos, titulações, prêmios, palestras, bancas, docência e certificados"
+          - "Documentos anexados e participantes de cada item"
+          - "Participações em eventos da plataforma viram itens com um clique"
+      profile:
+        title: "Perfil público"
+        description: "Uma página sua, pronta para buscadores, só com o que você publicou."
+        features:
+          - "Bio, links e produção com autores, veículo e instituição"
+          - "Página própria para cada trabalho publicado"
+          - "Páginas públicas também para instituições"
+      discussions:
+        title: "Discussões"
+        description: "Debata ideias e tire dúvidas com outros pesquisadores."
+        features:
+          - "Tópicos com comentários e anexos"
+          - "Comentários anônimos quando o tema pede"
+          - "Denúncia de conteúdo e moderação"
+      network:
+        title: "Rede científica"
+        description: "Encontre pessoas e acompanhe o que estão produzindo."
+        features:
+          - "Siga pesquisadores e instituições"
+          - "Linha do tempo com a atividade de quem você segue"
+          - "Mensagens diretas e central de notificações"
+          - "Página de descoberta de pessoas, instituições e trabalhos"
+      institutions:
+        title: "Grupos e instituições"
+        description: "Universidades, laboratórios e grupos de pesquisa com sua equipe."
+        features:
+          - "Membros com pedidos de entrada e aprovação"
+          - "Papéis com permissões detalhadas por área"
+          - "Hierarquia, como universidade, departamento e laboratório"
+      events:
+        title: "Eventos acadêmicos"
+        description: "Publique eventos e organize os participantes."
+        features:
+          - "Eventos com subeventos, mapa e página pública"
+          - "Inscrições, presença e anexos dos participantes"
+          - "Agenda pública de eventos abertos"
+      certificates:
+        title: "Certificados"
+        description: "Emita certificados em PDF com o seu próprio layout."
+        features:
+          - "Editor visual com imagem de fundo e elementos posicionados"
+          - "QR code e chave para qualquer pessoa validar"
+          - "Área com todos os certificados que você recebeu"
+      links:
+        title: "Links curtos e QR codes"
+        description: "Divulgue páginas, formulários e materiais com links fáceis de lembrar."
+        features:
+          - "Links curtos gerenciados pela instituição"
+          - "QR code pronto para cartazes e apresentações"
+    open_source:
+      title: "Código aberto"
+      description: "O Speck Hub é software livre para fins não comerciais. Veja o código, rode na sua instituição, reporte problemas e contribua com melhorias."
+      button: "Ver o projeto no GitHub"
+      image_alt: "Repositório do Speck Hub no GitHub"
     supporters_title: "Apoiadores"
     events:
       title: "Agenda de eventos"

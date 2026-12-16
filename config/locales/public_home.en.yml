@@ -6,13 +6,101 @@ en:
     about: "About us"
     read_more: "Read more"
     products_title: "What's on the platform"
+    products_subtitle: "Everything is free and works in Portuguese and English. You choose what stays private, what only your followers see and what is public."
     products:
-      research: { title: "Research support tools", description: "Projects, collaboration, and data collection." }
-      publishing: { title: "Publishing opportunities", description: "Events, journals, and submission deadlines." }
-      profile: { title: "Academic profile", description: "Résumé, publications, and links on a public page." }
-      community: { title: "Scientific community", description: "Researchers, discussions, and updates." }
-      institutions: { title: "Groups and institutions", description: "Teams, memberships, and permissions." }
-      events: { title: "Academic events", description: "Registration, participants, and certificates." }
+      journey:
+        title: "Researcher journey"
+        description: "Your personal dashboard, bringing research, CV and deadlines together."
+        features:
+          - "Your own categories, such as PhD, teaching or side projects"
+          - "Introduction with photo, bio and links to Lattes, ORCID, Google Scholar and GitHub"
+          - "Favourite shortcuts in the menu"
+      research:
+        title: "Research projects"
+        description: "Follow each piece of work from idea to publication."
+        features:
+          - "Stages: idea, research, writing, submission, approval and publication"
+          - "Authors in order, contributor roles and institutions involved"
+          - "Files, images and an update log with comments"
+          - "Portfolios to group work, such as a thesis made of several papers"
+          - "Bulk import from CSV or XLSX, and filters that are remembered"
+      delphi:
+        title: "Delphi studies"
+        description: "Run consensus studies with expert panels, round by round."
+        features:
+          - "Classic, modified, policy, real-time and fuzzy variants"
+          - "Participant portal with no sign-up, including a consent form"
+          - "Median, interquartile range and consensus calculated automatically"
+          - "PDF results and an optional public page"
+      radar:
+        title: "Publishing radar"
+        description: "A calendar of conferences and journals to submit your work to."
+        features:
+          - "Submission, notification and camera-ready deadlines highlighted"
+          - "Links, templates and impact of each event or journal"
+          - "Personal items, institution items or items shared with everyone"
+          - "Pin items and get deadline reminders"
+      curriculum:
+        title: "Academic CV"
+        description: "Build your CV item by item and choose what to show."
+        features:
+          - "Courses, degrees, awards, talks, examination boards, teaching and certificates"
+          - "Attached documents and the people involved in each item"
+          - "Event participations on the platform become items in one click"
+      profile:
+        title: "Public profile"
+        description: "A search-engine friendly page that shows only what you published."
+        features:
+          - "Bio, links and publications with authors, venue and institution"
+          - "A page of its own for each published work"
+          - "Public pages for institutions too"
+      discussions:
+        title: "Discussions"
+        description: "Debate ideas and ask questions with other researchers."
+        features:
+          - "Topics with comments and attachments"
+          - "Anonymous comments when the subject calls for it"
+          - "Content reporting and moderation"
+      network:
+        title: "Scientific network"
+        description: "Find people and follow what they are working on."
+        features:
+          - "Follow researchers and institutions"
+          - "A timeline with the activity of the people you follow"
+          - "Direct messages and a notification centre"
+          - "A discover page for people, institutions and work"
+      institutions:
+        title: "Groups and institutions"
+        description: "Universities, labs and research groups with their teams."
+        features:
+          - "Members, with join requests and approval"
+          - "Roles with detailed permissions for each area"
+          - "Hierarchy, such as university, department and lab"
+      events:
+        title: "Academic events"
+        description: "Publish events and organise participants."
+        features:
+          - "Events with sub-events, a map and a public page"
+          - "Registration, attendance and participant attachments"
+          - "A public calendar of open events"
+      certificates:
+        title: "Certificates"
+        description: "Issue PDF certificates with your own layout."
+        features:
+          - "Visual editor with a background image and positioned elements"
+          - "QR code and key so anyone can validate them"
+          - "A page with every certificate you have received"
+      links:
+        title: "Short links and QR codes"
+        description: "Share pages, forms and materials with links that are easy to remember."
+        features:
+          - "Short links managed by the institution"
+          - "QR codes ready for posters and slides"
+    open_source:
+      title: "Open source"
+      description: "Speck Hub is free software for non-commercial use. Read the code, run it at your institution, report issues and contribute improvements."
+      button: "See the project on GitHub"
+      image_alt: "Speck Hub repository on GitHub"
     supporters_title: "Supporters"
     events:
       title: "Event calendar"

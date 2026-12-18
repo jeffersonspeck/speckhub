@@ -5,7 +5,7 @@ class ApplicationController < ActionController::Base
   PERSONAL_AREA_CONTROLLERS = %w[
     journeys journey_profiles journey_categories research_projects research_portfolios
     research_project_updates research_project_update_comments research_contributors
-    curriculum_items timeline discover public_profiles follows
+    curriculum_items lattes_imports timeline discover public_profiles follows
     delphi_studies delphi_participants delphi_rounds delphi_statements
     radar_items radar_subscriptions research_project_radar_links
   ].freeze

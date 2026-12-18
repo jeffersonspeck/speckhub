@@ -51,3 +51,15 @@ other:
   code: other
   active: true
   position: 8
+
+examining_board:
+  name: Participação em banca
+  code: examining_board
+  active: true
+  position: 9
+
+supervision:
+  name: Orientação
+  code: supervision
+  active: true
+  position: 10

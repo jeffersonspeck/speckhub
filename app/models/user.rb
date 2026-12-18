@@ -24,6 +24,7 @@ class User < ApplicationRecord
   has_many :journey_categories, dependent: :destroy
   has_many :research_projects, dependent: :destroy
   has_many :curriculum_items, dependent: :destroy
+  has_many :lattes_imports, dependent: :destroy
   has_many :curriculum_item_memberships, class_name: "CurriculumItemMember", dependent: :nullify
   has_many :research_portfolios, dependent: :destroy
   has_many :radar_items, -> { personal }, dependent: :destroy, inverse_of: :user

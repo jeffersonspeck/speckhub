@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_15_140000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_18_100000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -614,6 +614,20 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_140000) do
     t.index ["user_id"], name: "index_journey_profiles_on_user_id", unique: true
   end
 
+  create_table "lattes_imports", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "lattes_id", limit: 16, null: false
+    t.string "person_name"
+    t.date "lattes_updated_on"
+    t.jsonb "entries", default: [], null: false
+    t.datetime "fetched_at"
+    t.datetime "imported_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id", "lattes_id"], name: "index_lattes_imports_on_user_id_and_lattes_id", unique: true
+    t.index ["user_id"], name: "index_lattes_imports_on_user_id"
+  end
+
   create_table "links", force: :cascade do |t|
     t.integer "access_count"
     t.bigint "company_id", null: false
@@ -1040,6 +1054,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_140000) do
   add_foreign_key "journey_profile_links", "journey_profiles"
   add_foreign_key "journey_profile_links", "profile_link_types"
   add_foreign_key "journey_profiles", "users"
+  add_foreign_key "lattes_imports", "users"
   add_foreign_key "links", "companies"
   add_foreign_key "messages", "users", column: "recipient_id"
   add_foreign_key "messages", "users", column: "sender_id"

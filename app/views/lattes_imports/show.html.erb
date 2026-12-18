@@ -1,0 +1,130 @@
+<% content_for :title, t("lattes_import.title") %>
+<%= render "shared/flash" %>
+<% all_entries = Array(@lattes_import.entries) %>
+<% similar_count = all_entries.count { |entry| entry["match"] && !entry["result"] } %>
+
+<div class="page-heading">
+  <div class="page-heading-copy">
+    <span class="page-eyebrow"><%= t("lattes_import.curation.eyebrow") %></span>
+    <h1><%= @lattes_import.person_name.presence || t("lattes_import.title") %></h1>
+    <p>
+      <%= link_to "LattesID #{@lattes_import.lattes_id}", @lattes_import.lattes_url, target: "_blank", rel: "noopener" %>
+      <% if @lattes_import.lattes_updated_on %> &middot; <%= t("lattes_import.curation.updated_on", date: l(@lattes_import.lattes_updated_on)) %><% end %>
+      <% if @lattes_import.fetched_at %> &middot; <%= t("lattes_import.curation.fetched_at", date: l(@lattes_import.fetched_at, format: :short)) %><% end %>
+    </p>
+  </div>
+  <div class="d-flex gap-2 flex-wrap">
+    <%= link_to curriculum_items_path, class: "btn btn-light border" do %><i class="fas fa-arrow-left me-2"></i><%= t("lattes_import.curation.back") %><% end %>
+    <%= button_to refresh_lattes_import_path(@lattes_import), class: "btn btn-outline-primary", title: t("lattes_import.curation.refresh_hint"), form: { data: { turbo_submits_with: t("lattes_import.form.reading") } } do %><i class="fas fa-rotate me-2"></i><%= t("lattes_import.curation.refresh") %><% end %>
+  </div>
+</div>
+
+<%= form_with model: @lattes_import, url: lattes_import_path(@lattes_import), method: :patch, html: { class: "lattes-curation" },
+              data: { controller: "lattes-curation", lattes_curation_skip_value: LattesImport::SKIP } do |form| %>
+
+  <div class="lattes-stats mb-3">
+    <div class="lattes-stat"><strong><%= all_entries.size %></strong><span><%= t("lattes_import.curation.stats.total") %></span></div>
+    <div class="lattes-stat is-primary"><strong data-lattes-curation-target="count">0</strong><span><%= t("lattes_import.curation.stats.to_import") %></span></div>
+    <div class="lattes-stat is-warning"><strong><%= similar_count %></strong><span><%= t("lattes_import.curation.stats.similar") %></span></div>
+    <div class="lattes-stat is-success"><strong><%= @lattes_import.imported_entries.size %></strong><span><%= t("lattes_import.curation.stats.imported") %></span></div>
+  </div>
+
+  <div class="alert alert-info d-flex gap-2 align-items-start"><i class="fas fa-shield-halved mt-1"></i><div><%= t("lattes_import.privacy_notice") %> <%= t("lattes_import.curation.similar_hint") %></div></div>
+
+  <section class="journey-panel lattes-toolbar p-3 mb-4">
+    <div class="row g-2 align-items-end">
+      <div class="col-lg-3 col-md-6">
+        <label class="form-label small mb-1" for="lattes_filter"><%= t("lattes_import.curation.search") %></label>
+        <input id="lattes_filter" type="search" class="form-control" data-action="input->lattes-curation#filter keydown->lattes-curation#ignoreEnter" data-lattes-curation-target="query">
+      </div>
+      <div class="col-lg-3 col-md-6">
+        <label class="form-label small mb-1" for="lattes_view"><%= t("lattes_import.curation.show") %></label>
+        <select id="lattes_view" class="form-select" data-action="lattes-curation#filter" data-lattes-curation-target="view">
+          <% %w[all pending similar imported].each do |view| %><option value="<%= view %>"><%= t("lattes_import.curation.views.#{view}") %></option><% end %>
+        </select>
+      </div>
+      <div class="col-lg-3 col-md-6">
+        <label class="form-label small mb-1" for="lattes_bulk_destination"><%= t("lattes_import.curation.bulk_scope_all") %></label>
+        <select id="lattes_bulk_destination" class="form-select" data-action="lattes-curation#bulkDestination">
+          <option value=""><%= t("lattes_import.curation.bulk_destination") %></option>
+          <%= options_for_select(@destination_options) %>
+        </select>
+      </div>
+      <div class="col-lg-3 col-md-6">
+        <label class="form-label small mb-1 d-none d-lg-block">&nbsp;</label>
+        <select class="form-select" data-action="lattes-curation#bulkVisibility" aria-label="<%= t("lattes_import.curation.bulk_visibility") %>">
+          <option value=""><%= t("lattes_import.curation.bulk_visibility") %></option>
+          <%= options_for_select(@visibility_options) %>
+        </select>
+      </div>
+    </div>
+  </section>
+
+  <% @sections.each do |section, entries| %>
+    <section class="journey-panel mb-4" data-lattes-curation-target="section">
+      <div class="journey-panel-header flex-wrap">
+        <div class="d-flex align-items-center gap-3">
+          <span class="journey-stat-icon bg-primary-subtle text-primary"><i class="fas <%= lattes_section_icon(section) %>"></i></span>
+          <div><h2 class="mt-0"><%= t("lattes_import.sections.#{section}") %> <small class="text-muted fw-normal">(<%= entries.size %>)</small></h2></div>
+        </div>
+        <div class="d-flex gap-2 flex-wrap">
+          <select class="form-select form-select-sm lattes-bulk-select" data-action="lattes-curation#bulkDestination" aria-label="<%= t("lattes_import.curation.bulk_destination") %>">
+            <option value=""><%= t("lattes_import.curation.bulk_destination") %></option>
+            <%= options_for_select(@destination_options) %>
+          </select>
+          <select class="form-select form-select-sm lattes-bulk-select" data-action="lattes-curation#bulkVisibility" aria-label="<%= t("lattes_import.curation.bulk_visibility") %>">
+            <option value=""><%= t("lattes_import.curation.bulk_visibility") %></option>
+            <%= options_for_select(@visibility_options) %>
+          </select>
+        </div>
+      </div>
+
+      <ul class="lattes-list">
+        <% entries.each do |entry| %>
+          <% key = entry["key"] %>
+          <% match = entry["match"] %>
+          <% result = entry["result"] %>
+          <li class="lattes-row<%= ' is-imported' if result %>" data-lattes-curation-target="row"
+              data-state="<%= result ? 'imported' : (match ? 'similar' : 'new') %>">
+            <div class="lattes-row-body">
+              <div class="lattes-row-kind"><%= entry["kind"] %></div>
+              <div class="lattes-row-title"><%= entry["title"] %></div>
+              <div class="lattes-row-meta">
+                <%= [entry["institution"], lattes_entry_period(entry).presence, (t("lattes_import.curation.members", count: entry["members"].size) if entry["members"].present?)].compact_blank.join(" · ") %>
+              </div>
+              <% if result %>
+                <div class="lattes-badge is-success"><i class="fas fa-circle-check"></i><%= t("lattes_import.curation.imported", where: t("lattes_import.curation.where.#{result['type']}")) %> &middot; <%= link_to t("lattes_import.curation.open_record"), lattes_record_path(result) %></div>
+              <% elsif match %>
+                <div class="lattes-badge is-warning"><i class="fas fa-clone"></i><span><%= t("lattes_import.curation.similar", title: match["title"].to_s.truncate(90), where: t("lattes_import.curation.where.#{match['type']}"), score: (match["score"].to_f * 100).round) %></span> &middot; <%= link_to t("lattes_import.curation.open_record"), lattes_record_path(match), target: "_blank", rel: "noopener" %></div>
+              <% end %>
+            </div>
+            <% unless result %>
+              <div class="lattes-row-actions">
+                <label class="visually-hidden" for="<%= "dest_#{key}" %>"><%= t("lattes_import.curation.destination") %></label>
+                <%= select_tag "entries[#{key}][destination]", options_for_select(@destination_options, entry["destination"]),
+                               id: "dest_#{key}", class: "form-select form-select-sm lattes-destination",
+                               data: { action: "lattes-curation#refresh", lattes_curation_target: "destination" } %>
+                <label class="visually-hidden" for="<%= "vis_#{key}" %>"><%= t("lattes_import.curation.visibility") %></label>
+                <%= select_tag "entries[#{key}][visibility]", options_for_select(@visibility_options, entry["visibility"]),
+                               id: "vis_#{key}", class: "form-select form-select-sm lattes-visibility",
+                               data: { lattes_curation_target: "visibility" } %>
+              </div>
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+    </section>
+  <% end %>
+
+  <div class="lattes-footer">
+    <span class="text-muted small" data-lattes-curation-target="summary"></span>
+    <div class="d-flex gap-2">
+      <%= form.button t("lattes_import.curation.save"), type: :submit, name: "save", value: "1", class: "btn btn-light border" %>
+      <%= form.button type: :submit, name: "apply", value: "1", class: "btn btn-primary", data: { turbo_confirm: t("lattes_import.curation.confirm_apply"), lattes_curation_target: "applyButton" } do %>
+        <i class="fas fa-file-import me-2"></i><%= t("lattes_import.curation.apply") %>
+      <% end %>
+    </div>
+  </div>
+<% end %>
+
+<template id="lattes-counter-labels" data-one="<%= t("lattes_import.curation.counter.one") %>" data-other="<%= t("lattes_import.curation.counter.other", count: "__COUNT__") %>"></template>

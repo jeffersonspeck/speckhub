@@ -143,6 +143,9 @@ Rails.application.routes.draw do
     patch :move_up, on: :member
     patch :move_down, on: :member
   end
+  resources :lattes_imports, path: "importar-lattes", only: %i[index create show update destroy] do
+    post :refresh, on: :member
+  end
   get "autocomplete/:resource", to: "autocomplete#show", as: :autocomplete,
       constraints: { resource: /users|companies|journey_categories|research_portfolios|research_projects|certificate_templates|contributor_roles|radar_events/ }
   post "navigation_favorites/toggle", to: "navigation_favorites#toggle", as: :toggle_navigation_favorite

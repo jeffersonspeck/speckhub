@@ -6,9 +6,14 @@
     <h1><%= t("journey.curriculum.title") %><%= render "shared/help_icon", key: "curriculum" %></h1>
     <p><%= t("journey.curriculum.subtitle") %></p>
   </div>
-  <%= link_to new_curriculum_item_path, class: "btn btn-primary" do %>
-    <i class="fas fa-plus me-2"></i><%= t("journey.actions.new_curriculum_item") %>
-  <% end %>
+  <div class="d-flex gap-2 flex-wrap">
+    <%= link_to lattes_imports_path, class: "btn btn-outline-primary" do %>
+      <i class="fas fa-cloud-arrow-down me-2"></i><%= t("lattes_import.open_action") %>
+    <% end %>
+    <%= link_to new_curriculum_item_path, class: "btn btn-primary" do %>
+      <i class="fas fa-plus me-2"></i><%= t("journey.actions.new_curriculum_item") %>
+    <% end %>
+  </div>
 </div>
 
 <%= form_with url: curriculum_items_path, method: :get, local: true, class: "journey-panel p-3 p-lg-4 mb-4" do %>

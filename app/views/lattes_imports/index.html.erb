@@ -1,0 +1,57 @@
+<% content_for :title, t("lattes_import.title") %>
+<%= render "shared/flash" %>
+
+<div class="page-heading">
+  <div class="page-heading-copy">
+    <span class="page-eyebrow"><%= t("lattes_import.eyebrow") %></span>
+    <h1><%= t("lattes_import.title") %></h1>
+    <p><%= t("lattes_import.subtitle") %></p>
+  </div>
+  <%= link_to curriculum_items_path, class: "btn btn-light border" do %>
+    <i class="fas fa-arrow-left me-2"></i><%= t("lattes_import.curation.back") %>
+  <% end %>
+</div>
+
+<div class="row g-4">
+  <div class="col-xl-7">
+    <section class="journey-panel">
+      <div class="p-4 p-lg-5">
+        <%= form_with url: lattes_imports_path, method: :post, data: { turbo_submits_with: t("lattes_import.form.reading") } do |form| %>
+          <%= form.label :lattes, t("lattes_import.form.label"), class: "form-label" %>
+          <div class="input-group">
+            <span class="input-group-text"><i class="fas fa-id-card"></i></span>
+            <%= form.text_field :lattes, value: @suggested_lattes_id && "https://lattes.cnpq.br/#{@suggested_lattes_id}", class: "form-control", placeholder: t("lattes_import.form.placeholder"), required: true, autocomplete: "off" %>
+            <%= form.button type: :submit, class: "btn btn-primary", data: { turbo_submits_with: t("lattes_import.form.reading") } do %>
+              <i class="fas fa-cloud-arrow-down me-2"></i><%= t("lattes_import.form.submit") %>
+            <% end %>
+          </div>
+          <div class="form-text"><%= @suggested_lattes_id ? t("lattes_import.form.from_profile") : t("lattes_import.form.hint") %></div>
+        <% end %>
+        <div class="alert alert-info mt-4 mb-0"><i class="fas fa-shield-halved me-2"></i><%= t("lattes_import.privacy_notice") %></div>
+      </div>
+    </section>
+  </div>
+
+  <div class="col-xl-5">
+    <section class="journey-panel">
+      <div class="journey-panel-header"><div><span><%= t("lattes_import.eyebrow") %></span><h2><%= t("lattes_import.previous") %></h2></div></div>
+      <% if @lattes_imports.any? %>
+        <div class="journey-list">
+          <% @lattes_imports.each do |lattes_import| %>
+            <div class="journey-list-item">
+              <span class="journey-stat-icon bg-primary-subtle text-primary"><i class="fas fa-id-card"></i></span>
+              <span class="flex-grow-1">
+                <%= link_to (lattes_import.person_name.presence || lattes_import.lattes_id), lattes_import_path(lattes_import), class: "fw-semibold text-reset" %>
+                <small><%= t("lattes_import.summary", total: lattes_import.entries.size, imported: lattes_import.imported_entries.size) %><% if lattes_import.fetched_at %> &middot; <%= l(lattes_import.fetched_at.to_date) %><% end %></small>
+              </span>
+              <%= link_to t("lattes_import.open"), lattes_import_path(lattes_import), class: "btn btn-sm btn-outline-primary" %>
+              <%= button_to lattes_import_path(lattes_import), method: :delete, class: "curriculum-icon-btn is-danger", title: t("lattes_import.remove"), aria: { label: t("lattes_import.remove") }, form: { data: { turbo_confirm: t("lattes_import.confirm_remove") } } do %><i class="fas fa-trash"></i><% end %>
+            </div>
+          <% end %>
+        </div>
+      <% else %>
+        <p class="text-muted p-4 mb-0"><%= t("lattes_import.no_previous") %></p>
+      <% end %>
+    </section>
+  </div>
+</div>

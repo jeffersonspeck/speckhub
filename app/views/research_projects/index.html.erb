@@ -17,6 +17,9 @@
       <% end %>
       <button type="button" class="btn btn-light border" data-bs-toggle="modal" data-bs-target="#researchImportHelp" title="<%= t("journey.research.import.help.open") %>" aria-label="<%= t("journey.research.import.help.open") %>"><i class="fas fa-circle-question" aria-hidden="true"></i></button>
     </div>
+    <%= link_to lattes_imports_path, class: "btn btn-light border" do %>
+      <i class="fas fa-cloud-arrow-down me-2" aria-hidden="true"></i><%= t("lattes_import.open_action") %>
+    <% end %>
     <%= link_to new_research_project_path, class: "btn btn-primary" do %>
       <i class="fas fa-plus me-2"></i><%= t("journey.actions.new_research") %>
     <% end %>

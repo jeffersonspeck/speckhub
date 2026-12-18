@@ -280,7 +280,6 @@ pt-BR:
           already_declined: "Você optou por não participar deste estudo."
           estimated_end_date: "Previsão de encerramento desta rodada: %{date}"
           no_open_round: "Não há nenhuma rodada aberta para resposta no momento. Avisaremos por e-mail quando uma nova rodada estiver disponível."
-          your_answers_title: "Suas respostas na rodada %{number}"
           comment_label: "Seu comentário"
           last_round_results: "Resultado da rodada %{number}"
           round_label: "Rodada %{number}"

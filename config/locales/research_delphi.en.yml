@@ -280,7 +280,6 @@ en:
           already_declined: "You chose not to take part in this study."
           estimated_end_date: "Estimated closing date for this round: %{date}"
           no_open_round: "There is no round open for responses right now. We'll email you when a new round is available."
-          your_answers_title: "Your answers for round %{number}"
           comment_label: "Your comment"
           last_round_results: "Round %{number} results"
           round_label: "Round %{number}"

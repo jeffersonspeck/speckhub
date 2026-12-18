@@ -5,7 +5,6 @@ class DelphiResponsesController < ApplicationController
   def show
     @delphi_study = @delphi_participant.delphi_study
     @current_round = current_round_for(@delphi_participant)
-    @finalized_round = @delphi_participant.last_finalized_round
     @completed_round = @current_round if @delphi_participant.finalized_round?(@current_round)
     @current_round = nil if @completed_round
     @delphi_participant.track_round_access!(@current_round) if @current_round

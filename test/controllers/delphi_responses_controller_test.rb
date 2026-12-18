@@ -233,7 +233,7 @@ class DelphiResponsesControllerTest < ActionDispatch::IntegrationTest
     assert_equal "Respostas registradas. Obrigado por participar!", flash[:notice]
   end
 
-  test "once a round is finalized, the participant sees a read-only summary of their own answers instead of the form" do
+  test "once a round is finalized, the participant sees a closed notice instead of the form or their own answers" do
     patch delphi_participant_portal_url(@participant.token), params: {
       mode: "final",
       responses: { @statement.id.to_s => { score: "5", comment: "Fechado" } }
@@ -245,8 +245,8 @@ class DelphiResponsesControllerTest < ActionDispatch::IntegrationTest
     assert_select "form[data-controller=?]", "delphi-response-autosave", count: 0
     assert_match I18n.t("journey.research.delphi.portal.completed.nothing_else"), @response.body
     assert_no_match I18n.t("journey.research.delphi.portal.no_open_round"), @response.body
-    assert_match "Proposição pública", @response.body
-    assert_match "5", @response.body
+    assert_no_match "Proposição pública", @response.body
+    assert_no_match "Fechado", @response.body
   end
 
   test "submitting for good with a statement left unscored is rejected, but what was filled is still saved as a draft" do

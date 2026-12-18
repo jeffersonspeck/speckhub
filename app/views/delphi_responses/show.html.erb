@@ -57,30 +57,6 @@
         <% else %>
           <p class="text-muted"><%= t("journey.research.delphi.portal.no_open_round") %></p>
         <% end %>
-        <% if @finalized_round %>
-          <hr>
-          <h2 class="h6"><%= t("journey.research.delphi.portal.your_answers_title", number: @finalized_round.number) %></h2>
-          <% @finalized_round.delphi_statements.ordered.each_with_index do |statement, index| %>
-            <% response = @responses_by_statement[statement.id] %>
-            <div class="journey-panel mb-3">
-              <div class="journey-panel-header">
-                <h3 class="h6 mb-0"><%= statement.title.presence || t("journey.research.delphi.portal.statement_label", number: index + 1) %></h3>
-                <% if response&.score %>
-                  <span class="badge text-bg-light border text-dark">
-                    <%= response.score %><% if (legend = @delphi_study.scale_legend_for(response.score)) %> — <%= legend %><% end %>
-                  </span>
-                <% end %>
-              </div>
-              <div class="p-3">
-                <div class="journey-prose small mb-2"><%= rich_text_content(statement.body) %></div>
-                <% if response&.comment.present? %>
-                  <p class="text-muted small mb-0"><strong><%= t("journey.research.delphi.portal.comment_label") %>:</strong></p>
-                  <div class="journey-prose small"><%= rich_text_content(response.comment) %></div>
-                <% end %>
-              </div>
-            </div>
-          <% end %>
-        <% end %>
         <% if @last_closed_round %>
           <hr>
           <h2 class="h6"><%= t("journey.research.delphi.portal.last_round_results", number: @last_closed_round.number) %></h2>

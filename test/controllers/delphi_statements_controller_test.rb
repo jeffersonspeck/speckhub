@@ -86,7 +86,7 @@ class DelphiStatementsControllerTest < ActionDispatch::IntegrationTest
     @round.open!
     DelphiResponse.create!(delphi_statement: @statement, delphi_participant: participant, score: 5)
 
-    get research_project_delphi_study_delphi_round_url(@research_project, @study, @round, format: :turbo_stream)
+    get research_project_delphi_study_delphi_round_url(@research_project, @study, @round, format: :turbo_stream, live: 1)
 
     assert_response :success
     assert_match "delphi-round-statements", @response.body

@@ -2393,3 +2393,7 @@ a.public-profile-institution:hover, a.public-profile-institution:focus-visible {
   .lattes-row-actions { flex-direction: row; width: 100%; }
   .lattes-bulk-select { min-width: 0; flex: 1 1 0; }
 }
+
+// Delphi portal: confirmation that the participant already answered the round
+.delphi-completed-card { border: 1px solid #bbf7d0; border-radius: 16px; background: #f0fdf4; color: #14532d; }
+.delphi-completed-icon { display: inline-grid; width: 56px; height: 56px; place-items: center; border-radius: 50%; color: #fff; background: #16a34a; font-size: 1.5rem; }

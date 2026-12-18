@@ -1,0 +1,66 @@
+pt-BR:
+  journey:
+    research:
+      delphi:
+        hidden_mode:
+          field: "Acompanhamento das respostas"
+          open_label: "Aberto (padrão)"
+          open_hint: "Você acompanha respostas, comentários e estatísticas enquanto a rodada está aberta."
+          hidden_label: "Oculto ao pesquisador"
+          hidden_hint: "Os convites saem e os participantes respondem normalmente, mas você só vê respostas, comentários e resultados depois de encerrar cada rodada. Durante a rodada aparece apenas quem já concluiu. Assim ninguém escolhe ou direciona o painel enquanto ele responde."
+          locked_hint: "Este estudo já abriu uma rodada no modo oculto; ele não pode mais voltar a ser aberto."
+          notice_title: "Modo oculto ao pesquisador"
+          notice_body: "As respostas desta rodada só ficam visíveis depois que você encerrá-la. Por enquanto você vê apenas o andamento e quem já concluiu."
+          statement_hidden: "Notas, comentários e estatísticas aparecem quando a rodada for encerrada."
+          participant_hidden: "Rodada ainda não encerrada: as respostas deste participante ficam ocultas até lá."
+          pdf_hidden: "Rodada ainda não encerrada: respostas e estatísticas ocultas (modo oculto ao pesquisador)."
+        reminders:
+          pending:
+            zero: "Todos os participantes concluíram esta rodada"
+            one: "1 participante ainda não concluiu esta rodada"
+            other: "%{count} participantes ainda não concluíram esta rodada"
+          deadline_included: "O lembrete informa o prazo: até %{date}."
+          no_deadline: "Sem data de término definida na rodada nem no estudo; o lembrete vai sem prazo."
+          last_sent:
+            one: "Último lembrete em %{date}, para 1 participante."
+            other: "Último lembrete em %{date}, para %{count} participantes."
+          button: "Notificar quem não concluiu"
+          confirm:
+            one: "Enviar um lembrete por e-mail para 1 participante que ainda não concluiu?"
+            other: "Enviar um lembrete por e-mail para os %{count} participantes que ainda não concluíram?"
+          everyone_done: "Todos concluíram"
+          sent:
+            zero: "Ninguém precisava de lembrete: todos já concluíram."
+            one: "Lembrete enviado para 1 participante."
+            other: "Lembrete enviado para %{count} participantes."
+          round_not_open: "Só é possível enviar lembretes enquanto a rodada está aberta."
+          failed:
+            one: "1 lembrete não pôde ser enviado. Tente de novo em alguns minutos."
+            other: "%{count} lembretes não puderam ser enviados. Tente de novo em alguns minutos."
+        mailer:
+          round_reminder:
+            subject: "Lembrete: rodada %{number} de \"%{title}\" aguarda sua resposta"
+            heading: "Sua resposta ainda está pendente — rodada %{number}"
+            greeting: "Olá, %{name}!"
+            body_not_started: "A rodada %{number} do estudo Delphi \"%{title}\" está aberta e ainda não recebemos suas respostas."
+            body_started: "Você já começou a rodada %{number} do estudo Delphi \"%{title}\", mas ainda não concluiu o envio das respostas."
+            deadline: "A rodada fica aberta até %{date}."
+            saved_note: "O que você já preencheu está salvo; é só continuar de onde parou e clicar em concluir."
+            button: "Continuar respondendo"
+            footer: "Você recebeu este e-mail porque participa deste estudo em %{app_name}."
+        portal:
+          completed:
+            title: "Você já respondeu a rodada %{number}"
+            sent_at: "Suas respostas foram enviadas em %{date}."
+            sent: "Suas respostas foram enviadas."
+            nothing_else: "Não é preciso fazer mais nada nesta rodada. Avisaremos por e-mail quando a próxima rodada abrir."
+  activerecord:
+    attributes:
+      delphi_study:
+        hidden_from_researcher: "Acompanhamento das respostas"
+    errors:
+      models:
+        delphi_study:
+          attributes:
+            hidden_from_researcher:
+              locked: "não pode voltar a ser aberto depois que uma rodada foi aberta no modo oculto"

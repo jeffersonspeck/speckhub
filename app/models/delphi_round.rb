@@ -44,6 +44,11 @@ class DelphiRound < ApplicationRecord
     end
   end
 
+  # Participants still expected to answer this round: invited or active, not test, and not finalized here.
+  def pending_participants
+    delphi_study.active_participants.where("last_finalized_round_id IS NULL OR last_finalized_round_id <> ?", id)
+  end
+
   def close!
     transaction do
       delphi_statements.find_each(&:compute_statistics!)

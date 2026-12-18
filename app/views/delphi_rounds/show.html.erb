@@ -1,4 +1,5 @@
 <% content_for :title, t("journey.research.delphi.rounds.number_label", number: @delphi_round.number) %>
+<%= render "shared/flash" %>
 <% round_status_badge = { draft: "light text-dark border", open: "primary", closed: "secondary" } %>
 <div class="page-heading">
   <div class="page-heading-copy">
@@ -60,7 +61,9 @@
 </div>
 
 <% if @delphi_round.open? %>
+  <%= render "delphi_rounds/hidden_notice", round: @delphi_round if @delphi_study.responses_hidden_for?(@delphi_round) %>
   <%= render "delphi_rounds/progress" %>
+  <%= render "delphi_rounds/reminder", round: @delphi_round %>
   <%= render "delphi_rounds/participant_responses" %>
 <% end %>
 
@@ -100,7 +103,7 @@
 
 <% if @delphi_round.open? %>
   <div data-controller="delphi-round-live"
-       data-delphi-round-live-url-value="<%= research_project_delphi_study_delphi_round_path(@research_project, @delphi_study, @delphi_round, format: :turbo_stream, delphi_group_id: @selected_group&.id) %>"></div>
+       data-delphi-round-live-url-value="<%= research_project_delphi_study_delphi_round_path(@research_project, @delphi_study, @delphi_round, format: :turbo_stream, live: 1, delphi_group_id: @selected_group&.id) %>"></div>
 <% end %>
 
 <% if @delphi_round.draft? %>

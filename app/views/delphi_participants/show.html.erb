@@ -33,6 +33,9 @@
         <span class="badge text-bg-<%= round.open? ? "success" : "secondary" %>"><%= t("journey.research.delphi.rounds.statuses.#{round.status}") %></span>
       </div>
       <div class="p-4">
+        <% if @delphi_study.responses_hidden_for?(round) %>
+          <p class="text-muted mb-0"><i class="fas fa-eye-slash me-2"></i><%= t("journey.research.delphi.hidden_mode.participant_hidden") %></p>
+        <% else %>
         <% statements.each_with_index do |statement, index| %>
           <% response = @delphi_participant.response_for(statement) %>
           <div class="journey-panel mb-3">
@@ -54,6 +57,7 @@
               <% end %>
             </div>
           </div>
+        <% end %>
         <% end %>
       </div>
     </section>

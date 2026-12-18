@@ -10,6 +10,28 @@
       <div class="form-text"><%= t("journey.research.delphi.fields.variant_hint") %></div>
     </div>
     <div class="col-md-6"><%= form.label :max_rounds, t("journey.research.delphi.fields.max_rounds"), class: "form-label" %><%= render "shared/help_icon", key: "delphi_study_max_rounds" %><%= form.number_field :max_rounds, class: "form-control", min: 1 %><div class="form-text"><%= t("journey.research.delphi.fields.max_rounds_hint") %></div></div>
+    <div class="col-12">
+      <% hidden_scope = "journey.research.delphi.hidden_mode" %>
+      <% locked = delphi_study.hidden_mode_locked? %>
+      <fieldset>
+        <legend class="form-label fs-6 mb-2"><%= t("#{hidden_scope}.field") %></legend>
+        <div class="row g-2">
+          <div class="col-md-6">
+            <label class="border rounded p-3 d-flex gap-2 h-100<%= ' opacity-50' if locked %>">
+              <%= form.radio_button :hidden_from_researcher, false, class: "form-check-input mt-1", disabled: locked %>
+              <span><strong><%= t("#{hidden_scope}.open_label") %></strong><span class="d-block small text-muted"><%= t("#{hidden_scope}.open_hint") %></span></span>
+            </label>
+          </div>
+          <div class="col-md-6">
+            <label class="border rounded p-3 d-flex gap-2 h-100">
+              <%= form.radio_button :hidden_from_researcher, true, class: "form-check-input mt-1" %>
+              <span><strong><i class="fas fa-eye-slash me-1"></i><%= t("#{hidden_scope}.hidden_label") %></strong><span class="d-block small text-muted"><%= t("#{hidden_scope}.hidden_hint") %></span></span>
+            </label>
+          </div>
+        </div>
+        <% if locked %><div class="form-text"><i class="fas fa-lock me-1"></i><%= t("#{hidden_scope}.locked_hint") %></div><% end %>
+      </fieldset>
+    </div>
     <div class="col-md-6"><%= form.label :estimated_start_date, t("journey.research.delphi.fields.estimated_start_date"), class: "form-label" %><%= form.date_field :estimated_start_date, class: "form-control" %></div>
     <div class="col-md-6"><%= form.label :estimated_end_date, t("journey.research.delphi.fields.estimated_end_date"), class: "form-label" %><%= form.date_field :estimated_end_date, class: "form-control" %><div class="form-text"><%= t("journey.research.delphi.fields.estimated_end_date_hint") %></div></div>
     <div class="col-12" data-controller="delphi-scale-legends" data-delphi-scale-legends-legends-value="<%= delphi_study.scale_legends.to_json %>">

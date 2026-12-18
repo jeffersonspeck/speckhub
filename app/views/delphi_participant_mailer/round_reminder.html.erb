@@ -1,0 +1,10 @@
+<% scope = "journey.research.delphi.mailer.round_reminder" %>
+<h2 class="title"><%= t("#{scope}.heading", number: @round.number) %></h2>
+<p class="content"><%= t("#{scope}.greeting", name: @participant.name) %></p>
+<p class="content"><%= t(@started ? "#{scope}.body_started" : "#{scope}.body_not_started", title: @delphi_study.title, number: @round.number) %></p>
+<% if @deadline %>
+<p class="content"><strong><%= t("#{scope}.deadline", date: l(@deadline, format: :default)) %></strong></p>
+<% end %>
+<p class="content"><%= t("#{scope}.saved_note") %></p>
+<p><%= link_to t("#{scope}.button"), delphi_participant_portal_url(@participant.token), class: "btn" %></p>
+<p class="footer"><%= t("#{scope}.footer", app_name: t("app.name")) %></p>

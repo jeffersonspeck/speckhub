@@ -27,8 +27,31 @@ class DelphiStudy < ApplicationRecord
   validates :public_token, presence: true, uniqueness: true
   validate :scale_range_valid
   validate :estimated_date_range_valid
+  validate :hidden_mode_kept_once_started
 
   scope :ordered, -> { order(created_at: :desc) }
+
+  # In hidden mode the researcher only sees answers, comments and statistics of a round after closing it,
+  # so nobody can follow (and steer) the panel while it answers. Who already finished is still shown.
+  def responses_hidden_for?(round)
+    hidden_from_researcher? && round.present? && !round.closed?
+  end
+
+  # Rounds whose answers the researcher may look at right now.
+  def researcher_visible_round_ids
+    rounds = hidden_from_researcher? ? delphi_rounds.where(status: DelphiRound.statuses[:closed]) : delphi_rounds
+    rounds.pluck(:id)
+  end
+
+  # Hidden mode cannot be switched off once a round was opened: that would reveal what was meant to stay hidden.
+  def hidden_mode_locked?
+    persisted? && hidden_from_researcher_in_database && delphi_rounds.where.not(status: DelphiRound.statuses[:draft]).exists?
+  end
+
+  # The date shown to participants as the deadline: the round's, or else the study's.
+  def response_deadline_for(round)
+    round&.estimated_end_date || estimated_end_date
+  end
 
   def current_round
     delphi_rounds.find_by(status: DelphiRound.statuses[:open]) || delphi_rounds.order(:number).last
@@ -88,6 +111,12 @@ class DelphiStudy < ApplicationRecord
     return if estimated_start_date.blank? || estimated_end_date.blank?
 
     errors.add(:estimated_end_date, :before_start) if estimated_end_date < estimated_start_date
+  end
+
+  def hidden_mode_kept_once_started
+    return unless will_save_change_to_hidden_from_researcher? && !hidden_from_researcher? && hidden_mode_locked?
+
+    errors.add(:hidden_from_researcher, :locked)
   end
 
   def normalize_scale_legends

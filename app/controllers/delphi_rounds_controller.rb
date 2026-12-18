@@ -1,9 +1,18 @@
 class DelphiRoundsController < ApplicationController
   before_action :ensure_personal_area!
   before_action :set_accessible_delphi_study
-  before_action :set_delphi_round, only: %i[show update open close start_pretest reset_pretest]
+  before_action :set_delphi_round, only: %i[show update open close start_pretest reset_pretest remind_pending]
 
   def show
+    # Only the live refresh (which sends live=1) gets the partial stream, and it must not eat a message meant
+    # for the next page. Anything else, such as Turbo following a redirect here, gets the whole page.
+    if request.format.turbo_stream?
+      if params[:live].present?
+        flash.keep
+      else
+        self.formats = [ :html ]
+      end
+    end
     @delphi_statements = @delphi_round.delphi_statements.includes(:delphi_responses, delphi_statement_edits: :user).ordered
     @new_delphi_statement = @delphi_round.delphi_statements.new
     @pretest_participant = @delphi_study.delphi_participants.test_participants.first
@@ -39,6 +48,28 @@ class DelphiRoundsController < ApplicationController
   def close
     @delphi_round.close!
     redirect_to research_project_delphi_study_delphi_round_path(@research_project, @delphi_study, @delphi_round), notice: t("journey.research.delphi.flashes.round_closed")
+  end
+
+  # Reminds everyone who has not finished this round yet, with the deadline when there is one.
+  def remind_pending
+    back = research_project_delphi_study_delphi_round_path(@research_project, @delphi_study, @delphi_round)
+    return redirect_back_or_to(back, alert: t("journey.research.delphi.reminders.round_not_open")) unless @delphi_round.open?
+
+    deadline = @delphi_study.response_deadline_for(@delphi_round)
+    sent = 0
+    failed = 0
+    @delphi_round.pending_participants.find_each do |participant|
+      DelphiParticipantMailer.round_reminder(participant, @delphi_round, deadline).deliver_now
+      sent += 1
+    rescue StandardError => e
+      failed += 1
+      Rails.logger.error("DelphiParticipant##{participant.id} round_reminder failed: #{e.message}")
+    end
+
+    @delphi_round.update!(last_reminder_sent_at: Time.current, last_reminder_count: sent) if sent.positive?
+    flash[:alert] = t("journey.research.delphi.reminders.failed", count: failed) if failed.positive?
+    flash[:notice] = t("journey.research.delphi.reminders.sent", count: sent) if sent.positive? || failed.zero?
+    redirect_back_or_to back
   end
 
   def start_pretest

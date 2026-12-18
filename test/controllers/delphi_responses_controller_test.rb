@@ -243,7 +243,8 @@ class DelphiResponsesControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "form[data-controller=?]", "delphi-response-autosave", count: 0
-    assert_match I18n.t("journey.research.delphi.portal.no_open_round"), @response.body
+    assert_match I18n.t("journey.research.delphi.portal.completed.nothing_else"), @response.body
+    assert_no_match I18n.t("journey.research.delphi.portal.no_open_round"), @response.body
     assert_match "Proposição pública", @response.body
     assert_match "5", @response.body
   end

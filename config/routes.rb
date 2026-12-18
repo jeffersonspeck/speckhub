@@ -118,7 +118,7 @@ Rails.application.routes.draw do
       end
       resources :delphi_participant_groups, only: %i[create update destroy]
       resources :delphi_rounds, only: %i[create show update] do
-        member { patch :open; patch :close; post :start_pretest; delete :reset_pretest }
+        member { patch :open; patch :close; post :start_pretest; delete :reset_pretest; post :remind_pending }
         resources :delphi_statements, only: %i[create update destroy]
       end
     end

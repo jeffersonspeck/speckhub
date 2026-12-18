@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_18_100000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_18_130000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -348,6 +348,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_100000) do
     t.integer "status", default: 0, null: false
     t.string "title"
     t.datetime "updated_at", null: false
+    t.datetime "last_reminder_sent_at"
+    t.integer "last_reminder_count"
     t.index ["delphi_study_id", "number"], name: "index_delphi_rounds_on_delphi_study_id_and_number", unique: true
     t.index ["delphi_study_id"], name: "index_delphi_rounds_on_delphi_study_id"
   end
@@ -407,6 +409,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_100000) do
     t.datetime "updated_at", null: false
     t.bigint "user_id", null: false
     t.integer "variant", default: 0, null: false
+    t.boolean "hidden_from_researcher", default: false, null: false
     t.index ["public_token"], name: "index_delphi_studies_on_public_token", unique: true
     t.index ["research_project_id"], name: "index_delphi_studies_on_research_project_id"
     t.index ["user_id"], name: "index_delphi_studies_on_user_id"

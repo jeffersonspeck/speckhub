@@ -114,7 +114,12 @@ class DelphiStudyPdfExporter
     end
     pdf.move_down 8
 
-    round.delphi_statements.ordered.each { |statement| render_statement(pdf, statement) }
+    if @study.responses_hidden_for?(round)
+      pdf.text I18n.t("journey.research.delphi.hidden_mode.pdf_hidden"), size: 9, style: :italic, color: "666666"
+      round.delphi_statements.ordered.each { |statement| pdf.text strip_html(statement.body), size: 11, style: :bold }
+    else
+      round.delphi_statements.ordered.each { |statement| render_statement(pdf, statement) }
+    end
     pdf.move_down 12
   end
 

@@ -6,7 +6,8 @@ class DelphiResponsesController < ApplicationController
     @delphi_study = @delphi_participant.delphi_study
     @current_round = current_round_for(@delphi_participant)
     @finalized_round = @delphi_participant.last_finalized_round
-    @current_round = nil if @delphi_participant.finalized_round?(@current_round)
+    @completed_round = @current_round if @delphi_participant.finalized_round?(@current_round)
+    @current_round = nil if @completed_round
     @delphi_participant.track_round_access!(@current_round) if @current_round
     @delphi_statements = @current_round ? @current_round.delphi_statements.ordered : DelphiStatement.none
     @responses_by_statement = @delphi_participant.delphi_responses.index_by(&:delphi_statement_id)

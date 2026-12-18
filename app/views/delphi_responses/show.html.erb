@@ -46,7 +46,17 @@
           </div>
         <% end %>
       <% elsif @current_round.blank? %>
-        <p class="text-muted"><%= t("journey.research.delphi.portal.no_open_round") %></p>
+        <% if @completed_round %>
+          <% done_scope = "journey.research.delphi.portal.completed" %>
+          <div class="delphi-completed-card text-center p-4 mb-4" role="status">
+            <div class="delphi-completed-icon mb-3"><i class="fas fa-check"></i></div>
+            <h2 class="h4 mb-2"><%= t("#{done_scope}.title", number: @completed_round.number) %></h2>
+            <p class="mb-1"><%= @delphi_participant.last_responded_at ? t("#{done_scope}.sent_at", date: l(@delphi_participant.last_responded_at, format: :long)) : t("#{done_scope}.sent") %></p>
+            <p class="text-muted mb-0"><%= t("#{done_scope}.nothing_else") %></p>
+          </div>
+        <% else %>
+          <p class="text-muted"><%= t("journey.research.delphi.portal.no_open_round") %></p>
+        <% end %>
         <% if @finalized_round %>
           <hr>
           <h2 class="h6"><%= t("journey.research.delphi.portal.your_answers_title", number: @finalized_round.number) %></h2>

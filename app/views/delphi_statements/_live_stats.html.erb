@@ -4,6 +4,9 @@
 <% answered_responses = statement.delphi_responses.real.where.not(score: nil).includes(:delphi_participant).order("delphi_participants.name") %>
 <% answered_responses = answered_responses.where(delphi_participant_id: participant_ids) if participant_ids %>
 <div class="small text-muted"><%= t("journey.research.delphi.statements.responses_received", count: answered_responses.size) %></div>
+<% if statement.delphi_round.delphi_study.responses_hidden_for?(statement.delphi_round) %>
+  <div class="small text-muted fst-italic"><i class="fas fa-eye-slash me-1"></i><%= t("journey.research.delphi.hidden_mode.statement_hidden") %></div>
+<% else %>
 <% if stats[:median] %>
   <div class="row g-2 small text-muted mt-1">
     <div class="col-auto"><%= t("journey.research.delphi.consolidation.fields.median") %>: <strong><%= stats[:median] %></strong></div>
@@ -24,4 +27,5 @@
       <% end %>
     </ul>
   </div>
+<% end %>
 <% end %>

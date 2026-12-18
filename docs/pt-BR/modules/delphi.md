@@ -30,6 +30,14 @@ de várias rodadas até convergir. Cada estudo pertence a um projeto de pesquisa
 - Para cada afirmação a plataforma calcula mediana, intervalo interquartil e concordância; há consenso quando a concordância ≥ o limiar do estudo.
 - Participantes não veem a identidade uns dos outros, a menos que o estudo permita.
 - O acesso do participante é por token; usuários cadastrados são vinculados automaticamente.
+- **Modo de acompanhamento** (`hidden_from_researcher`), escolhido ao criar o estudo. *Aberto* (padrão): o pesquisador vê
+  notas, comentários e estatísticas enquanto a rodada está aberta. *Oculto ao pesquisador*: convites e respostas seguem
+  normalmente, mas notas, comentários, estatísticas e o PDF de uma rodada só aparecem depois que ela é encerrada; durante
+  a rodada aparece apenas quem já concluiu. Depois que uma rodada abre no modo oculto, o estudo não volta a ser aberto.
+- **Lembrete** ("Notificar quem não concluiu", na rodada e no estudo): envia e-mail a todo participante ativo que ainda não
+  concluiu a rodada aberta. O prazo informado é o fim previsto da rodada; sem ele, o do estudo; sem nenhum, o e-mail não
+  cita prazo. A rodada guarda quando foi o último envio e para quantos (`last_reminder_sent_at`, `last_reminder_count`).
+- Quem já concluiu a rodada vê no portal uma confirmação de que respondeu, com data e hora do envio.
 
 ## Mapa do código
 

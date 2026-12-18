@@ -1,0 +1,26 @@
+<%# Button that reminds everyone who has not finished the open round yet. Locals: round. %>
+<% scope = "journey.research.delphi.reminders" %>
+<% pending_count = round.pending_participants.count %>
+<% deadline = round.delphi_study.response_deadline_for(round) %>
+<div class="journey-panel mb-4" id="delphi-round-reminder">
+  <div class="p-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div>
+      <strong><i class="fas fa-bell me-2 text-primary"></i><%= t("#{scope}.pending", count: pending_count) %></strong>
+      <p class="text-muted small mb-0">
+        <%= deadline ? t("#{scope}.deadline_included", date: l(deadline, format: :default)) : t("#{scope}.no_deadline") %>
+        <% if round.last_reminder_sent_at %>
+          <br><%= t("#{scope}.last_sent", date: l(round.last_reminder_sent_at, format: :short), count: round.last_reminder_count.to_i) %>
+        <% end %>
+      </p>
+    </div>
+    <% if pending_count.positive? %>
+      <%= button_to remind_pending_research_project_delphi_study_delphi_round_path(round.delphi_study.research_project, round.delphi_study, round),
+            method: :post, class: "btn btn-outline-primary flex-shrink-0",
+            form: { data: { turbo_confirm: t("#{scope}.confirm", count: pending_count) } } do %>
+        <i class="fas fa-paper-plane me-2"></i><%= t("#{scope}.button") %>
+      <% end %>
+    <% else %>
+      <span class="badge text-bg-success"><i class="fas fa-check me-1"></i><%= t("#{scope}.everyone_done") %></span>
+    <% end %>
+  </div>
+</div>

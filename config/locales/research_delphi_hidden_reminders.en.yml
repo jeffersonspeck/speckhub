@@ -1,0 +1,66 @@
+en:
+  journey:
+    research:
+      delphi:
+        hidden_mode:
+          field: "Following the answers"
+          open_label: "Open (default)"
+          open_hint: "You follow answers, comments and statistics while the round is open."
+          hidden_label: "Hidden from the researcher"
+          hidden_hint: "Invitations go out and participants answer as usual, but you only see answers, comments and results after closing each round. During the round you only see who has finished. This way nobody picks or steers the panel while it answers."
+          locked_hint: "This study already opened a round in hidden mode; it can no longer be switched back to open."
+          notice_title: "Hidden from the researcher"
+          notice_body: "The answers of this round only become visible after you close it. For now you only see the progress and who has finished."
+          statement_hidden: "Scores, comments and statistics appear once the round is closed."
+          participant_hidden: "Round not closed yet: this participant's answers stay hidden until then."
+          pdf_hidden: "Round not closed yet: answers and statistics hidden (hidden from the researcher)."
+        reminders:
+          pending:
+            zero: "Every participant has finished this round"
+            one: "1 participant has not finished this round yet"
+            other: "%{count} participants have not finished this round yet"
+          deadline_included: "The reminder states the deadline: until %{date}."
+          no_deadline: "No end date set on the round or the study; the reminder goes without a deadline."
+          last_sent:
+            one: "Last reminder on %{date}, to 1 participant."
+            other: "Last reminder on %{date}, to %{count} participants."
+          button: "Notify who has not finished"
+          confirm:
+            one: "Send an email reminder to 1 participant who has not finished?"
+            other: "Send an email reminder to the %{count} participants who have not finished?"
+          everyone_done: "Everyone finished"
+          sent:
+            zero: "Nobody needed a reminder: everyone has finished."
+            one: "Reminder sent to 1 participant."
+            other: "Reminder sent to %{count} participants."
+          round_not_open: "Reminders can only be sent while the round is open."
+          failed:
+            one: "1 reminder could not be sent. Try again in a few minutes."
+            other: "%{count} reminders could not be sent. Try again in a few minutes."
+        mailer:
+          round_reminder:
+            subject: "Reminder: round %{number} of \"%{title}\" is waiting for your answers"
+            heading: "Your answers are still pending — round %{number}"
+            greeting: "Hello, %{name}!"
+            body_not_started: "Round %{number} of the Delphi study \"%{title}\" is open and we have not received your answers yet."
+            body_started: "You have started round %{number} of the Delphi study \"%{title}\" but have not finished sending your answers."
+            deadline: "The round stays open until %{date}."
+            saved_note: "What you already filled in is saved; just continue where you stopped and click finish."
+            button: "Continue answering"
+            footer: "You received this email because you are taking part in this study on %{app_name}."
+        portal:
+          completed:
+            title: "You have already answered round %{number}"
+            sent_at: "Your answers were sent on %{date}."
+            sent: "Your answers were sent."
+            nothing_else: "There is nothing else to do in this round. We will email you when the next round opens."
+  activerecord:
+    attributes:
+      delphi_study:
+        hidden_from_researcher: "Following the answers"
+    errors:
+      models:
+        delphi_study:
+          attributes:
+            hidden_from_researcher:
+              locked: "cannot be switched back to open after a round was opened in hidden mode"

@@ -30,6 +30,14 @@ several rounds until they converge. Each study belongs to a research project.
 - Per statement the platform computes median, interquartile range and agreement; consensus is reached when agreement ≥ the study threshold.
 - Participants never see each other's identities unless the study enables it.
 - Participant access is by token; registered users are linked automatically.
+- **Follow-up mode** (`hidden_from_researcher`), chosen when creating the study. *Open* (default): the researcher sees
+  ratings, comments and statistics while the round is open. *Hidden from the researcher*: invitations and answers work as
+  usual, but a round's ratings, comments, statistics and PDF only show once it is closed; during the round only who has
+  finished is shown. Once a round has opened in hidden mode, the study cannot go back to open.
+- **Reminder** ("Notify who has not finished", on the round and study pages): e-mails every active participant who has not
+  finished the open round. The deadline given is the round's estimated end; failing that, the study's; with neither, the
+  e-mail names no deadline. The round records the last send and its count (`last_reminder_sent_at`, `last_reminder_count`).
+- Participants who finished the round see a confirmation in the portal that they answered, with the date and time sent.
 
 ## Code map
 

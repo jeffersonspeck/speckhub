@@ -100,7 +100,7 @@ class DelphiStudiesController < ApplicationController
     params.require(:delphi_study).permit(
       :title, :description, :objective, :variant,
       :consensus_threshold, :scale_min, :scale_max, :max_rounds, :stopping_criteria, :consent_terms,
-      :estimated_start_date, :estimated_end_date,
+      :estimated_start_date, :estimated_end_date, :hidden_from_researcher,
       scale_legends: {}
     )
   end

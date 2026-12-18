@@ -327,6 +327,19 @@ class DelphiResponsesControllerTest < ActionDispatch::IntegrationTest
     assert_select "h1", "Estudo encerrado"
   end
 
+  test "a participant's link stops working once the last allowed round is closed" do
+    @study.update!(max_rounds: 1)
+    @round.close!
+
+    get delphi_participant_portal_url(@participant.token)
+    assert_response :not_found
+    assert_select "h1", "Estudo encerrado"
+
+    patch delphi_participant_portal_url(@participant.token), params: { responses: { @statement.id.to_s => { score: "3" } } }
+    assert_response :not_found
+    assert_not DelphiResponse.exists?(delphi_participant: @participant)
+  end
+
   test "a participant's link stops working once the study is archived" do
     @study.update!(status: :archived)
 

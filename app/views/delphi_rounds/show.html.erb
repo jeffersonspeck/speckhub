@@ -14,7 +14,7 @@
     <% if @delphi_round.draft? %>
       <%= button_to t("journey.research.delphi.rounds.open"), open_research_project_delphi_study_delphi_round_path(@research_project, @delphi_study, @delphi_round), method: :patch, class: "btn btn-primary", form: { data: { turbo_confirm: t("journey.research.delphi.rounds.confirm_open") } } %>
     <% elsif @delphi_round.open? %>
-      <%= button_to t("journey.research.delphi.rounds.close"), close_research_project_delphi_study_delphi_round_path(@research_project, @delphi_study, @delphi_round), method: :patch, class: "btn btn-outline-danger", form: { data: { turbo_confirm: t("journey.research.delphi.rounds.confirm_close") } } %>
+      <%= button_to t("journey.research.delphi.rounds.close"), close_research_project_delphi_study_delphi_round_path(@research_project, @delphi_study, @delphi_round), method: :patch, class: "btn btn-outline-danger", form: { data: { turbo_confirm: t(@delphi_study.max_rounds.present? && @delphi_round.number >= @delphi_study.max_rounds ? "journey.research.delphi.rounds.confirm_close_last" : "journey.research.delphi.rounds.confirm_close") } } %>
     <% end %>
   </div>
 </div>

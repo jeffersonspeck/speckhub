@@ -30,6 +30,8 @@ several rounds until they converge. Each study belongs to a research project.
 - Per statement the platform computes median, interquartile range and agreement; consensus is reached when agreement ≥ the study threshold.
 - Participants never see each other's identities unless the study enables it.
 - Participant access is by token; registered users are linked automatically.
+- Once the study is over, answer links stop working and show "Study closed". That happens after "consolidate study",
+  on archiving, or when the last allowed round (`max_rounds`) is closed.
 - **Follow-up mode** (`hidden_from_researcher`), chosen when creating the study. *Open* (default): the researcher sees
   ratings, comments and statistics while the round is open. *Hidden from the researcher*: invitations and answers work as
   usual, but a round's ratings, comments, statistics and PDF only show once it is closed; during the round only who has

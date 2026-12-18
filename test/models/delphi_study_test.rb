@@ -77,6 +77,31 @@ class DelphiStudyTest < ActiveSupport::TestCase
     assert_not study.closed_for_participants?
   end
 
+  test "closed_for_participants? is true once the last allowed round is closed" do
+    study = build_study(max_rounds: 2)
+    study.save!
+    first = study.delphi_rounds.create!
+    first.open!
+    first.close!
+    assert_not study.closed_for_participants?, "a second round can still be opened"
+
+    second = study.delphi_rounds.create!
+    assert_not study.closed_for_participants?, "the last round has not been answered yet"
+    second.open!
+    assert_not study.closed_for_participants?
+    second.close!
+    assert study.reload.closed_for_participants?
+  end
+
+  test "closing a round of a study with no round limit keeps the links working" do
+    study = build_study
+    study.save!
+    round = study.delphi_rounds.create!
+    round.open!
+    round.close!
+    assert_not study.reload.closed_for_participants?
+  end
+
   test "scale_legend_for returns the configured legend for a value, blank otherwise" do
     study = build_study(scale_legends: { "1" => "Discordo totalmente", "5" => "Concordo totalmente" })
     study.save!

@@ -125,6 +125,14 @@
                     <% if participant.delphi_responses.where.not(score: nil).joins(:delphi_statement).where(delphi_statements: { delphi_round_id: @delphi_study.researcher_visible_round_ids }).exists? %>
                       <%= link_to t("journey.research.delphi.participants.view_answers"), research_project_delphi_study_delphi_participant_path(@research_project, @delphi_study, participant), class: "btn btn-sm btn-outline-primary" %>
                     <% end %>
+                    <% unless participant.removed? %>
+                      <button type="button" class="btn btn-sm btn-outline-secondary" title="<%= t("journey.research.delphi.participants.copy_link_hint") %>"
+                              data-controller="copy-link" data-action="copy-link#copy"
+                              data-copy-link-url-value="<%= delphi_participant_portal_url(participant.token) %>"
+                              data-copy-link-copied-value="<%= t("journey.research.delphi.participants.link_copied") %>">
+                        <i class="fas fa-link me-1"></i><span data-copy-link-target="label"><%= t("journey.research.delphi.participants.copy_link") %></span>
+                      </button>
+                    <% end %>
                     <% unless @current_round && participant.completed_current_round?(@current_round) %>
                       <%= button_to t("journey.research.delphi.participants.resend"), resend_invite_research_project_delphi_study_delphi_participant_path(@research_project, @delphi_study, participant), method: :post, class: "btn btn-sm btn-outline-secondary" %>
                     <% end %>

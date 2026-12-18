@@ -446,4 +446,17 @@ class DelphiStudiesControllerTest < ActionDispatch::IntegrationTest
 
     assert_select "a[href=?]", research_project_delphi_study_delphi_participant_path(@research_project, study, participant), count: 0
   end
+
+  test "each participant has a button to copy their personal link, except removed ones" do
+    study = @research_project.delphi_studies.create!(title: "Links pessoais", scale_min: 1, scale_max: 5)
+    ana = study.delphi_participants.create!(name: "Ana", email: "ana-link@example.com")
+    bia = study.delphi_participants.create!(name: "Bia", email: "bia-link@example.com")
+    bia.removed!
+
+    get research_project_delphi_study_url(@research_project, study, show_all_participants: "1")
+
+    assert_response :success
+    assert_select "button[data-controller='copy-link'][data-copy-link-url-value='#{delphi_participant_portal_url(ana.token)}']", 1
+    assert_select "button[data-copy-link-url-value='#{delphi_participant_portal_url(bia.token)}']", 0
+  end
 end

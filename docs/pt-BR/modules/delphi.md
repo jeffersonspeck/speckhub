@@ -30,6 +30,8 @@ de várias rodadas até convergir. Cada estudo pertence a um projeto de pesquisa
 - Para cada afirmação a plataforma calcula mediana, intervalo interquartil e concordância; há consenso quando a concordância ≥ o limiar do estudo.
 - Participantes não veem a identidade uns dos outros, a menos que o estudo permita.
 - O acesso do participante é por token; usuários cadastrados são vinculados automaticamente.
+- Quando o estudo termina, os links de resposta param de funcionar e mostram "Estudo encerrado". Isso vale depois de
+  "Finalizar e consolidar estudo", ao arquivar, ou quando a última rodada permitida (`max_rounds`) é encerrada.
 - **Modo de acompanhamento** (`hidden_from_researcher`), escolhido ao criar o estudo. *Aberto* (padrão): o pesquisador vê
   notas, comentários e estatísticas enquanto a rodada está aberta. *Oculto ao pesquisador*: convites e respostas seguem
   normalmente, mas notas, comentários, estatísticas e o PDF de uma rodada só aparecem depois que ela é encerrada; durante

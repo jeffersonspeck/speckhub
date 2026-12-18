@@ -73,8 +73,12 @@ class DelphiStudy < ApplicationRecord
     delphi_rounds.where(status: DelphiRound.statuses[:closed]).order(:number)
   end
 
+  # Participant links stop working once the study is over: consolidated or archived, or its last allowed
+  # round has been closed (no further round can be opened, so there is nothing left to answer).
   def closed_for_participants?
-    completed? || archived?
+    return true if completed? || archived?
+
+    max_rounds_reached? && !delphi_rounds.where.not(status: DelphiRound.statuses[:closed]).exists?
   end
 
   def scale_values

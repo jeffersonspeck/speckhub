@@ -1,7 +1,7 @@
 class DelphiStudiesController < ApplicationController
   before_action :ensure_personal_area!
   before_action :set_accessible_research_project, except: :mine
-  before_action :set_delphi_study, only: %i[show edit update destroy complete toggle_public_results toggle_participant_names report_pdf]
+  before_action :set_delphi_study, only: %i[show edit update destroy complete toggle_public_results report_pdf]
   before_action :ensure_platform_administrator!, only: %i[new create]
 
   def mine
@@ -71,15 +71,11 @@ class DelphiStudiesController < ApplicationController
     redirect_to research_project_delphi_study_path(@research_project, @delphi_study, anchor: "resultados-publicos"), notice: notice
   end
 
-  def toggle_participant_names
-    @delphi_study.update!(show_registered_participant_names: !@delphi_study.show_registered_participant_names?)
-    notice = @delphi_study.show_registered_participant_names? ? t("journey.research.delphi.flashes.participant_names_shown") : t("journey.research.delphi.flashes.participant_names_hidden")
-    redirect_to research_project_delphi_study_path(@research_project, @delphi_study, anchor: "resultados-publicos"), notice: notice
-  end
-
   def report_pdf
-    pdf_data = DelphiStudyPdfExporter.new(@delphi_study).render
-    send_data pdf_data, filename: "delphi_#{@delphi_study.id}_relatorio.pdf", type: "application/pdf", disposition: "inline"
+    anonymize = params[:anonymize].present?
+    pdf_data = DelphiStudyPdfExporter.new(@delphi_study, anonymize: anonymize).render
+    filename = anonymize ? "delphi_#{@delphi_study.id}_relatorio_anonimizado.pdf" : "delphi_#{@delphi_study.id}_relatorio.pdf"
+    send_data pdf_data, filename: filename, type: "application/pdf", disposition: "inline"
   end
 
   private

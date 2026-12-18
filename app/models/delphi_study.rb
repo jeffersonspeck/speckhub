@@ -89,6 +89,16 @@ class DelphiStudy < ApplicationRecord
     scale_legends[value.to_s].presence
   end
 
+  # A stable "Participante N" number for anonymized output (PDF report, public results page), based on
+  # invitation order, so the same participant always gets the same number within one export/page.
+  def anonymized_participant_number(participant)
+    anonymized_participant_numbers[participant.id]
+  end
+
+  def anonymized_participant_numbers
+    @anonymized_participant_numbers ||= delphi_participants.real.ordered.pluck(:id).each_with_index.to_h { |id, index| [id, index + 1] }
+  end
+
   private
 
   def generate_public_token

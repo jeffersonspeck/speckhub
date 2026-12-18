@@ -332,17 +332,6 @@ class DelphiStudiesControllerTest < ActionDispatch::IntegrationTest
     assert_no_match(/&lt;p&gt;/, @response.body)
   end
 
-  test "owner toggles whether registered participants' names are shown on the public page" do
-    study = @research_project.delphi_studies.create!(title: "Estudo com nomes configuráveis")
-    assert_not study.show_registered_participant_names?
-
-    patch toggle_participant_names_research_project_delphi_study_url(@research_project, study)
-    assert study.reload.show_registered_participant_names?
-
-    patch toggle_participant_names_research_project_delphi_study_url(@research_project, study)
-    assert_not study.reload.show_registered_participant_names?
-  end
-
   test "exports a PDF report with rounds, statements and responses" do
     study = @research_project.delphi_studies.create!(title: "Estudo para relatório", objective: "<p>Objetivo</p>", consensus_threshold: 70)
     participant = study.delphi_participants.create!(name: "Especialista PDF", email: "pdf@example.com")
@@ -376,6 +365,22 @@ class DelphiStudiesControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_equal "application/pdf", @response.media_type
+  end
+
+  test "exports an anonymized PDF report that still renders successfully" do
+    study = @research_project.delphi_studies.create!(title: "Estudo para relatório anonimizado", consensus_threshold: 70)
+    participant = study.delphi_participants.create!(name: "Especialista Anônimo", email: "anonimo@example.com", qualifications: "Mestre em Educação")
+    round = study.delphi_rounds.create!
+    statement = round.delphi_statements.create!(body: "Proposição do relatório")
+    round.open!
+    DelphiResponse.create!(delphi_statement: statement, delphi_participant: participant, score: 5, comment: "Comentário de teste")
+    round.close!
+
+    get report_pdf_research_project_delphi_study_url(@research_project, study, anonymize: 1)
+
+    assert_response :success
+    assert_equal "application/pdf", @response.media_type
+    assert_match(/anonimizado/, @response.headers["Content-Disposition"])
   end
 
   test "hides declined and removed participants from the study page unless asked to show them" do

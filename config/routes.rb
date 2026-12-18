@@ -112,7 +112,7 @@ Rails.application.routes.draw do
     resources :images, controller: "research_project_images", only: %i[index create]
     resources :radar_links, controller: "research_project_radar_links", only: %i[create destroy]
     resources :delphi_studies, only: %i[new create show edit update destroy] do
-      member { patch :complete; patch :toggle_public_results; patch :toggle_participant_names; get :report_pdf }
+      member { patch :complete; patch :toggle_public_results; get :report_pdf }
       resources :delphi_participants, only: %i[create show update destroy] do
         member { post :resend_invite }
       end

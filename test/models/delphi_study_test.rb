@@ -124,4 +124,16 @@ class DelphiStudyTest < ActiveSupport::TestCase
 
     assert_equal({ "1" => "Discordo totalmente" }, study.reload.scale_legends)
   end
+
+  test "anonymized_participant_number assigns a stable number per participant by invitation order" do
+    study = build_study
+    study.save!
+    first = study.delphi_participants.create!(name: "Primeiro", email: "primeiro@example.com")
+    second = study.delphi_participants.create!(name: "Segundo", email: "segundo@example.com")
+    pretest = study.delphi_participants.create!(name: "Pretest", email: "pretest@example.com", test: true)
+
+    assert_equal 1, study.anonymized_participant_number(first)
+    assert_equal 2, study.anonymized_participant_number(second)
+    assert_nil study.anonymized_participant_number(pretest)
+  end
 end

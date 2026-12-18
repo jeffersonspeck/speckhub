@@ -50,6 +50,21 @@
 
   <%= render "shared/delphi_methodology_help" %>
 
+  <% if @respondents.any? %>
+    <div class="journey-panel mb-4">
+      <div class="journey-panel-header">
+        <h2 class="mb-0"><%= t("journey.research.delphi.public_results.participants_title") %></h2>
+      </div>
+      <div class="p-4">
+        <ul class="list-unstyled mb-0">
+          <% @respondents.each do |respondent| %>
+            <li class="mb-2"><strong><%= t("journey.research.delphi.anonymized.participant_label", number: @delphi_study.anonymized_participant_number(respondent)) %>:</strong> <%= respondent.qualifications.presence || "—" %></li>
+          <% end %>
+        </ul>
+      </div>
+    </div>
+  <% end %>
+
   <% if @closed_rounds.any? %>
     <% @closed_rounds.each do |round| %>
       <section class="journey-panel mt-4">
@@ -78,7 +93,7 @@
                     <table class="table table-sm align-middle mb-0">
                       <thead>
                         <tr>
-                          <% if @delphi_study.show_registered_participant_names? %><th><%= t("journey.research.delphi.public_results.respondent") %></th><% end %>
+                          <th><%= t("journey.research.delphi.public_results.respondent") %></th>
                           <th style="width: 1%"><%= t("journey.research.delphi.public_results.response_score") %></th>
                           <th><%= t("journey.research.delphi.public_results.response_comment") %></th>
                         </tr>
@@ -86,9 +101,7 @@
                       <tbody>
                         <% responses.each do |response| %>
                           <tr>
-                            <% if @delphi_study.show_registered_participant_names? %>
-                              <td class="text-muted"><%= response.delphi_participant.registered? ? response.delphi_participant.name : t("journey.research.delphi.public_results.anonymous_respondent") %></td>
-                            <% end %>
+                            <td class="text-muted"><%= t("journey.research.delphi.anonymized.participant_label", number: @delphi_study.anonymized_participant_number(response.delphi_participant)) %></td>
                             <td><span class="badge text-bg-light text-dark border"><%= response.score || t("journey.research.delphi.statements.no_score") %></span></td>
                             <td class="text-muted"><%= response.comment.present? ? rich_text_content(response.comment) : "—" %></td>
                           </tr>

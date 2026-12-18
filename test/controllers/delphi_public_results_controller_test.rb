@@ -33,20 +33,23 @@ class DelphiPublicResultsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "when enabled, shows the name of a registered participant but keeps guests anonymous" do
+  test "respondents are identified only by number and their own qualifications, even when registered" do
     registered_user = users(:two)
-    registered_participant = @study.delphi_participants.create!(name: registered_user.name, email: registered_user.email, user: registered_user)
+    registered_participant = @study.delphi_participants.create!(name: registered_user.name, email: registered_user.email, user: registered_user,
+                                                                  qualifications: "Doutor em Enfermagem")
     DelphiResponse.create!(delphi_statement: @statement, delphi_participant: registered_participant, score: 5)
 
-    @study.update!(results_public: true, show_registered_participant_names: true)
+    @study.update!(results_public: true)
 
     get delphi_public_results_url(@study.public_token)
 
     assert_response :success
     assert_select "body" do |body|
-      assert_match registered_user.name, body.text
+      assert_no_match registered_user.name, body.text
       assert_no_match(/Fulano de Tal/, body.text)
-      assert_match(/Anônimo/, body.text)
+      assert_match(/Participante 1/, body.text)
+      assert_match(/Participante 2/, body.text)
+      assert_match(/Doutor em Enfermagem/, body.text)
     end
   end
 

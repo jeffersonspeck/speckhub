@@ -1,8 +1,9 @@
 class DelphiStudyPdfExporter
   Prawn::Fonts::AFM.hide_m17n_warning = true
 
-  def initialize(delphi_study)
+  def initialize(delphi_study, anonymize: false)
     @study = delphi_study
+    @anonymize = anonymize
   end
 
   def render
@@ -22,6 +23,10 @@ class DelphiStudyPdfExporter
     pdf.text I18n.t("journey.research.delphi.variants.#{@study.variant}"), size: 10, color: "666666"
     if @study.estimated_start_date.present? || @study.estimated_end_date.present?
       pdf.text I18n.t("journey.research.delphi.fields.estimated_period", start: format_date(@study.estimated_start_date), end: format_date(@study.estimated_end_date)), size: 9, color: "666666"
+    end
+    if @anonymize
+      pdf.move_down 4
+      pdf.text I18n.t("journey.research.delphi.anonymized.report_badge"), size: 9, style: :italic, color: "9A6700"
     end
     pdf.move_down 6
     pdf.stroke_color "CCCCCC"
@@ -70,20 +75,34 @@ class DelphiStudyPdfExporter
     pdf.move_down 4
 
     has_groups = @study.delphi_participant_groups.any?
-    header_row = ["Nome", "E-mail", "Origem", "Situação"]
-    header_row << I18n.t("journey.research.delphi.groups.column") if has_groups
 
-    rows = @study.delphi_participants.real.ordered.map do |participant|
-      row = [
-        participant.name,
-        participant.email,
-        participant.registered? ? I18n.t("journey.research.delphi.participants.registered") : I18n.t("journey.research.delphi.participants.guest"),
-        I18n.t("journey.research.delphi.participants.statuses.#{participant.status}")
-      ]
-      row << (participant.delphi_participant_group&.name || "—") if has_groups
-      row
+    if @anonymize
+      header_row = [I18n.t("journey.research.delphi.public_results.respondent"), I18n.t("journey.research.delphi.participants.fields.qualifications"), I18n.t("journey.research.delphi.participants.fields.status")]
+      header_row.insert(2, I18n.t("journey.research.delphi.groups.column")) if has_groups
+
+      rows = @study.delphi_participants.real.ordered.map do |participant|
+        row = [participant_label(participant), participant.qualifications.presence || "—"]
+        row << (participant.delphi_participant_group&.name || "—") if has_groups
+        row << I18n.t("journey.research.delphi.participants.statuses.#{participant.status}")
+        row
+      end
+      rows = [(["—", "—"] + (has_groups ? ["—"] : []) + ["—"])] if rows.empty?
+    else
+      header_row = ["Nome", "E-mail", "Origem", "Situação"]
+      header_row << I18n.t("journey.research.delphi.groups.column") if has_groups
+
+      rows = @study.delphi_participants.real.ordered.map do |participant|
+        row = [
+          participant.name,
+          participant.email,
+          participant.registered? ? I18n.t("journey.research.delphi.participants.registered") : I18n.t("journey.research.delphi.participants.guest"),
+          I18n.t("journey.research.delphi.participants.statuses.#{participant.status}")
+        ]
+        row << (participant.delphi_participant_group&.name || "—") if has_groups
+        row
+      end
+      rows = [(["—", "—", "—", "—"] + (has_groups ? ["—"] : []))] if rows.empty?
     end
-    rows = [(["—", "—", "—", "—"] + (has_groups ? ["—"] : []))] if rows.empty?
 
     pdf.table([header_row] + rows, header: true, width: pdf.bounds.width) do |table|
       table.row(0).font_style = :bold
@@ -160,7 +179,8 @@ class DelphiStudyPdfExporter
       end
     end
 
-    responses = statement.delphi_responses.real.includes(:delphi_participant).order("delphi_participants.name")
+    responses = statement.delphi_responses.real.includes(:delphi_participant)
+    responses = @anonymize ? responses.sort_by { |r| participant_number(r.delphi_participant) } : responses.sort_by { |r| r.delphi_participant.name }
     if responses.any?
       pdf.move_down 3
       has_groups = @study.delphi_participant_groups.any?
@@ -168,7 +188,7 @@ class DelphiStudyPdfExporter
       header_row.insert(1, I18n.t("journey.research.delphi.groups.column")) if has_groups
 
       rows = responses.map do |response|
-        row = [response.delphi_participant.name]
+        row = [@anonymize ? participant_label(response.delphi_participant) : response.delphi_participant.name]
         row << (response.delphi_participant.delphi_participant_group&.name || "—") if has_groups
         row << (response.score || I18n.t("journey.research.delphi.statements.no_score"))
         row << (strip_html(response.comment.to_s).presence || "—")
@@ -191,6 +211,14 @@ class DelphiStudyPdfExporter
       end
     end
     pdf.move_down 10
+  end
+
+  def participant_number(participant)
+    @study.anonymized_participant_number(participant)
+  end
+
+  def participant_label(participant)
+    I18n.t("journey.research.delphi.anonymized.participant_label", number: participant_number(participant))
   end
 
   def strip_html(html)

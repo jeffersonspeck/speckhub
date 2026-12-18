@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_18_130000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_18_202111) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -402,7 +402,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_130000) do
     t.jsonb "scale_legends", default: {}, null: false
     t.integer "scale_max", default: 5, null: false
     t.integer "scale_min", default: 1, null: false
-    t.boolean "show_registered_participant_names", default: false, null: false
     t.integer "status", default: 0, null: false
     t.text "stopping_criteria"
     t.string "title", null: false

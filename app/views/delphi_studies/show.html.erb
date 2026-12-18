@@ -13,7 +13,15 @@
   <div class="d-flex gap-2 align-items-start">
     <span class="badge text-bg-<%= @delphi_study.completed? ? "success" : "secondary" %> align-self-center"><%= t("journey.research.delphi.statuses.#{@delphi_study.status}") %></span>
     <%= link_to research_project_path(@research_project), class: "btn btn-light border" do %><i class="fas fa-arrow-left me-2"></i><%= t("app.common.back") %><% end %>
-    <%= link_to report_pdf_research_project_delphi_study_path(@research_project, @delphi_study), class: "btn btn-light border", target: "_blank", rel: "noopener" do %><i class="fas fa-file-pdf me-2"></i><%= t("journey.research.delphi.export_pdf") %><% end %>
+    <div class="btn-group">
+      <%= link_to report_pdf_research_project_delphi_study_path(@research_project, @delphi_study), class: "btn btn-light border", target: "_blank", rel: "noopener" do %><i class="fas fa-file-pdf me-2"></i><%= t("journey.research.delphi.export_pdf") %><% end %>
+      <button type="button" class="btn btn-light border dropdown-toggle dropdown-toggle-split" data-bs-toggle="dropdown" aria-expanded="false">
+        <span class="visually-hidden">Toggle Dropdown</span>
+      </button>
+      <ul class="dropdown-menu dropdown-menu-end">
+        <li><%= link_to report_pdf_research_project_delphi_study_path(@research_project, @delphi_study, anonymize: 1), class: "dropdown-item", target: "_blank", rel: "noopener" do %><i class="fas fa-user-secret me-2"></i><%= t("journey.research.delphi.export_pdf_anonymized") %><% end %></li>
+      </ul>
+    </div>
     <%= link_to edit_research_project_delphi_study_path(@research_project, @delphi_study), class: "btn btn-light border" do %><i class="fas fa-pen me-2"></i><%= t("app.common.edit") %><% end %>
     <%= button_to research_project_delphi_study_path(@research_project, @delphi_study), method: :delete, class: "btn btn-outline-danger", form: { data: { turbo_confirm: t("journey.research.delphi.confirm_remove") } } do %><i class="fas fa-trash me-2"></i><%= t("app.common.delete") %><% end %>
   </div>
@@ -41,12 +49,6 @@
       <div class="input-group mb-3">
         <input type="text" class="form-control" readonly value="<%= delphi_public_results_url(@delphi_study.public_token) %>">
         <%= link_to t("journey.research.delphi.public_results.open"), delphi_public_results_path(@delphi_study.public_token), target: "_blank", rel: "noopener", class: "btn btn-outline-primary" %>
-      </div>
-      <div class="d-flex align-items-center gap-2">
-        <%= button_to toggle_participant_names_research_project_delphi_study_path(@research_project, @delphi_study), method: :patch, class: "btn btn-sm #{@delphi_study.show_registered_participant_names? ? "btn-outline-secondary" : "btn-outline-primary"}" do %>
-          <i class="fas <%= @delphi_study.show_registered_participant_names? ? "fa-user-slash" : "fa-id-badge" %> me-1"></i><%= @delphi_study.show_registered_participant_names? ? t("journey.research.delphi.public_results.hide_names_action") : t("journey.research.delphi.public_results.show_names_action") %>
-        <% end %>
-        <span class="small text-muted"><%= t("journey.research.delphi.public_results.show_names_hint") %></span>
       </div>
     <% else %>
       <p class="text-muted small mb-0"><%= t("journey.research.delphi.public_results.disabled_hint") %></p>

@@ -33,7 +33,7 @@
         <h2><%= t("public_home.products_title") %></h2>
         <p><%= t("public_home.products_subtitle") %></p>
       </div>
-      <% products = { journey: "fa-route", research: "fa-microscope", delphi: "fa-people-arrows", radar: "fa-satellite-dish", curriculum: "fa-file-lines", profile: "fa-address-card", discussions: "fa-comments", network: "fa-users", institutions: "fa-building-columns", events: "fa-calendar-check", certificates: "fa-award", links: "fa-qrcode" } %>
+      <% products = { journey: "fa-route", research: "fa-microscope", delphi: "fa-people-arrows", reading_circles: "fa-book-open-reader", radar: "fa-satellite-dish", curriculum: "fa-file-lines", profile: "fa-address-card", discussions: "fa-comments", network: "fa-users", institutions: "fa-building-columns", events: "fa-calendar-check", certificates: "fa-award", links: "fa-qrcode" } %>
       <div class="hub-product-grid">
         <% products.each_with_index do |(product, icon), index| %>
           <article class="hub-product-card hub-product-card-<%= index % 6 + 1 %>">

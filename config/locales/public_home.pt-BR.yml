@@ -32,6 +32,14 @@ pt-BR:
           - "Portal do participante sem cadastro, com termo de consentimento"
           - "Mediana, intervalo interquartil e consenso calculados automaticamente"
           - "Resultados em PDF e página pública opcional"
+      reading_circles:
+        title: "Rodas de leitura"
+        description: "Compartilhe um texto com o grupo e reúna a análise de cada participante."
+        features:
+          - "Convite por e-mail ou link aberto para qualquer pessoa"
+          - "Participantes enviam texto e anexos sem cadastro nem login"
+          - "Texto de conclusão ao encerrar a roda"
+          - "Impressão das análises com nomes ou anonimizadas"
       radar:
         title: "Radar de publicação"
         description: "Agenda de congressos e revistas para onde enviar seus trabalhos."

@@ -32,6 +32,14 @@ en:
           - "Participant portal with no sign-up, including a consent form"
           - "Median, interquartile range and consensus calculated automatically"
           - "PDF results and an optional public page"
+      reading_circles:
+        title: "Reading circles"
+        description: "Share a text with the group and gather each participant's analysis."
+        features:
+          - "Invitation by e-mail or an open link for anyone"
+          - "Participants send text and attachments with no sign-up or sign-in"
+          - "A conclusion when the circle is closed"
+          - "Print the analyses with names or anonymized"
       radar:
         title: "Publishing radar"
         description: "A calendar of conferences and journals to submit your work to."

@@ -299,6 +299,7 @@ en:
           decline: "I don't want to take part in this study"
           confirm_decline: "Are you sure? You won't be able to answer further rounds of this study."
           round_unavailable: "This round is no longer open for responses."
+          round_already_finalized: "You have already submitted your final answers for this round. This questionnaire has been closed and can no longer be changed."
           responses_saved: "Responses saved. Thank you for participating!"
           declined: "You chose not to participate. Thank you for responding."
           not_found_title: "Invitation not found"

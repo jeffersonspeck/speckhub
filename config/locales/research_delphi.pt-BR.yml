@@ -299,6 +299,7 @@ pt-BR:
           decline: "Não desejo participar deste estudo"
           confirm_decline: "Tem certeza? Você não poderá mais responder às rodadas deste estudo."
           round_unavailable: "Esta rodada não está mais aberta para respostas."
+          round_already_finalized: "Você já enviou suas respostas definitivas para esta rodada. Este questionário foi encerrado e não pode mais ser alterado."
           responses_saved: "Respostas registradas. Obrigado por participar!"
           declined: "Você optou por não participar. Obrigado por responder."
           not_found_title: "Convite não encontrado"

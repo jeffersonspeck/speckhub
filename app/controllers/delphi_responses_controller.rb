@@ -24,6 +24,7 @@ class DelphiResponsesController < ApplicationController
     @current_round = current_round_for(@delphi_participant)
 
     return portal_error(t("journey.research.delphi.portal.round_unavailable")) if @current_round.blank?
+    return portal_error(t("journey.research.delphi.portal.round_already_finalized")) if @delphi_participant.finalized_round?(@current_round)
 
     save_responses(@current_round)
     @delphi_participant.update!(status: :active, last_responded_at: Time.current)

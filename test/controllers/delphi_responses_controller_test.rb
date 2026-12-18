@@ -377,4 +377,24 @@ class DelphiResponsesControllerTest < ActionDispatch::IntegrationTest
     assert_equal 1, @participant.reload.round_access_count_for(other_round)
     assert_equal 0, @participant.round_access_count_for(@round)
   end
+
+  test "a round already finalized by the participant rejects further submissions, even while still open" do
+    @statement.delphi_responses.create!(delphi_participant: @participant, score: 4)
+    @participant.update!(last_finalized_round_id: @round.id)
+
+    assert_no_difference -> { @statement.delphi_responses.find_by(delphi_participant: @participant).score } do
+      patch delphi_participant_portal_url(@participant.token), params: {
+        responses: { @statement.id.to_s => { score: "1", comment: "tentando mudar depois de encerrado" } }
+      }
+    end
+
+    assert_redirected_to delphi_participant_portal_url(@participant.token)
+    follow_redirect!
+    assert_match I18n.t("journey.research.delphi.portal.round_already_finalized"), @response.body
+
+    patch delphi_participant_portal_url(@participant.token),
+      params: { responses: { @statement.id.to_s => { score: "1" } } },
+      as: :json
+    assert_response :unprocessable_entity
+  end
 end

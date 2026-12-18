@@ -36,7 +36,7 @@
     <% if user_signed_in? %>
       <% institution_section_active = educational_management_screen? %>
       <% information_section_active = %w[certificates journeys journey_profiles journey_categories curriculum_items public_profiles].include?(controller_name) %>
-      <% research_section_active = %w[research_projects research_portfolios radar_items delphi_studies].include?(controller_name) %>
+      <% research_section_active = %w[research_projects research_portfolios radar_items delphi_studies reading_circles].include?(controller_name) %>
       <% community_section_active = %w[timeline discover discussions discussion_comments].include?(controller_name) || (controller_name == "events" && action_name == "events_public") %>
       <% events_section_active = %w[event_participants certificate_templates certificate_elements links].include?(controller_name) || (controller_name == "events" && action_name != "events_public") %>
       <% selected_company = accessible_companies.find_by(id: cookies[:selected_company_id]) %>

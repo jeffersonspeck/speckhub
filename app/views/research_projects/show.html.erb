@@ -133,6 +133,36 @@
 <% end %>
 
 <% if @research_project_participant %>
+  <section class="journey-panel mt-4" id="rodas-de-leitura">
+    <div class="journey-panel-header">
+      <div><span><%= t("reading_circles.eyebrow") %></span><h2><%= t("reading_circles.plural_title") %></h2></div>
+      <%= link_to new_research_project_reading_circle_path(@research_project), class: "btn btn-primary btn-sm" do %><i class="fas fa-plus me-1"></i><%= t("reading_circles.new") %><% end %>
+    </div>
+    <div class="p-4">
+      <% if @research_project.reading_circles.any? %>
+        <div class="row g-3">
+          <% @research_project.reading_circles.ordered.each do |reading_circle| %>
+            <div class="col-md-6">
+              <%= link_to research_project_reading_circle_path(@research_project, reading_circle), class: "text-decoration-none text-dark" do %>
+                <article class="border rounded p-3 h-100">
+                  <div class="d-flex justify-content-between align-items-start gap-2">
+                    <strong><%= reading_circle.title %></strong>
+                    <span class="badge text-bg-<%= reading_circle.closed? ? "success" : "primary" %>"><%= t("reading_circles.statuses.#{reading_circle.status}") %></span>
+                  </div>
+                  <div class="text-muted small mt-1"><%= t("reading_circles.summary_line", submitted: reading_circle.submitted_participants.count, participants: reading_circle.active_participants.count) %></div>
+                </article>
+              <% end %>
+            </div>
+          <% end %>
+        </div>
+      <% else %>
+        <p class="text-muted mb-0"><%= t("reading_circles.empty") %></p>
+      <% end %>
+    </div>
+  </section>
+<% end %>
+
+<% if @research_project_participant %>
   <div class="modal fade" id="new-update-modal" tabindex="-1" aria-hidden="true" aria-labelledby="new-update-modal-title" data-open-on-load="<%= @research_project_update.errors.any? %>" data-turbo="false">
     <div class="modal-dialog modal-dialog-centered modal-lg">
       <div class="modal-content">

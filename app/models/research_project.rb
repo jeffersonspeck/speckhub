@@ -12,6 +12,7 @@ class ResearchProject < ApplicationRecord
   has_many :companies, through: :research_institutions
   has_many :research_project_updates, dependent: :destroy
   has_many :delphi_studies, dependent: :destroy
+  has_many :reading_circles, dependent: :destroy
   has_many :radar_item_links, dependent: :destroy
   has_many :radar_items, through: :radar_item_links
 

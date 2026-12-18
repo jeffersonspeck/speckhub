@@ -1,0 +1,24 @@
+<%= form_with model: [@research_project, reading_circle] do |form| %>
+  <% if reading_circle.errors.any? %><div class="alert alert-danger"><%= reading_circle.errors.full_messages.to_sentence %></div><% end %>
+  <div class="row g-4">
+    <div class="col-12"><%= form.label :title, t("reading_circles.fields.title"), class: "form-label" %><%= form.text_field :title, class: "form-control", required: true, maxlength: 160 %></div>
+    <div class="col-12">
+      <%= form.label :description, t("reading_circles.fields.description"), class: "form-label" %>
+      <%= form.text_area :description, class: "form-control", rows: 5, data: { research_project_id: @research_project.id } %>
+      <div class="form-text"><%= t("reading_circles.fields.description_hint") %></div>
+    </div>
+    <div class="col-12">
+      <%= render "shared/attachment_dropzone", form: form, field: :files, label: t("reading_circles.fields.files"), direct_upload: true, field_hint: t("reading_circles.fields.files_hint") %>
+      <%= render "shared/attachment_removal", form: form, field: :files %>
+    </div>
+    <div class="col-md-6"><%= form.label :due_date, t("reading_circles.fields.due_date"), class: "form-label" %><%= form.date_field :due_date, class: "form-control" %></div>
+    <div class="col-md-6 d-flex align-items-end">
+      <div class="form-check form-switch mb-2">
+        <%= form.check_box :open_link_enabled, class: "form-check-input" %>
+        <%= form.label :open_link_enabled, t("reading_circles.fields.open_link_enabled"), class: "form-check-label" %>
+        <div class="form-text"><%= t("reading_circles.fields.open_link_enabled_hint") %></div>
+      </div>
+    </div>
+  </div>
+  <div class="text-end mt-4"><%= form.submit t("app.common.save"), class: "btn btn-primary" %></div>
+<% end %>

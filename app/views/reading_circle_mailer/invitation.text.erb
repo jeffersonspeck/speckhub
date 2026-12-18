@@ -1,0 +1,14 @@
+<%= t("reading_circles.mailer.invitation.heading") %>
+
+<%= t("reading_circles.mailer.invitation.greeting", name: @participant.name) %>
+
+<%= t("reading_circles.mailer.invitation.body", owner: @owner&.name.presence || @owner&.email, title: @reading_circle.title) %>
+<% if @reading_circle.due_date.present? %>
+<%= t("reading_circles.mailer.invitation.due_date", date: l(@reading_circle.due_date, format: :default)) %>
+<% end %>
+
+<%= t("reading_circles.mailer.invitation.no_login") %>
+
+<%= t("reading_circles.mailer.invitation.button") %>: <%= reading_circle_portal_url(@participant.token) %>
+
+<%= t("reading_circles.mailer.invitation.footer", app_name: t("app.name")) %>

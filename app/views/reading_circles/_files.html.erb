@@ -1,0 +1,8 @@
+<%# locals: files: — attached files shown as viewer/download buttons %>
+<% if files.attached? %>
+  <div class="d-flex flex-wrap gap-2">
+    <% files.each do |file| %>
+      <%= render "shared/attachment_viewer_link", url: rails_blob_path(file, disposition: "inline"), download_url: rails_blob_path(file, disposition: "attachment"), name: file.filename.to_s, content_type: file.content_type %>
+    <% end %>
+  </div>
+<% end %>

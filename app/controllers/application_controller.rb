@@ -7,6 +7,7 @@ class ApplicationController < ActionController::Base
     research_project_updates research_project_update_comments research_contributors
     curriculum_items lattes_imports timeline discover public_profiles follows
     delphi_studies delphi_participants delphi_rounds delphi_statements
+    reading_circles reading_circle_participants
     radar_items radar_subscriptions research_project_radar_links
   ].freeze
 

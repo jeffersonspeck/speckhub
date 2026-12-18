@@ -122,6 +122,12 @@ Rails.application.routes.draw do
         resources :delphi_statements, only: %i[create update destroy]
       end
     end
+    resources :reading_circles, only: %i[new create show edit update destroy] do
+      member { patch :close; patch :reopen; patch :toggle_open_link; get :report_pdf }
+      resources :reading_circle_participants, only: %i[create destroy] do
+        member { post :resend_invite }
+      end
+    end
   end
   resources :radar_items, path: "radar"
   resources :radar_imports, only: :create
@@ -135,6 +141,9 @@ Rails.application.routes.draw do
     collection { get :mine }
   end
   resources :delphi_studies, only: [] do
+    collection { get :mine }
+  end
+  resources :reading_circles, only: [] do
     collection { get :mine }
   end
   resources :curriculum_items do
@@ -178,6 +187,11 @@ Rails.application.routes.draw do
   patch "delphi/:token", to: "delphi_responses#update"
   patch "delphi/:token/accept", to: "delphi_responses#accept", as: :accept_delphi_participant_portal
   patch "delphi/:token/decline", to: "delphi_responses#decline", as: :decline_delphi_participant_portal
+
+  get "roda-de-leitura/link/:token", to: "reading_circle_open_links#show", as: :reading_circle_open_link
+  post "roda-de-leitura/link/:token", to: "reading_circle_open_links#create"
+  get "roda-de-leitura/:token", to: "reading_circle_responses#show", as: :reading_circle_portal
+  patch "roda-de-leitura/:token", to: "reading_circle_responses#update"
 
   get "termosdeuso", to: "static_pages#termosdeuso"
   get "politicadeprivacidade", to: "static_pages#politicadeprivacidade"

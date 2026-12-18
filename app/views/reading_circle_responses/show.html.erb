@@ -1,0 +1,43 @@
+<% content_for :title, @reading_circle.title %>
+<div class="container py-5" style="max-width: 980px;">
+  <div class="journey-panel">
+    <div class="p-4 p-lg-5">
+      <%= render "reading_circle_responses/intro", reading_circle: @reading_circle %>
+
+      <% if flash[:notice] %><div class="alert alert-success mt-3"><%= flash[:notice] %></div><% end %>
+      <% if flash[:alert] %><div class="alert alert-warning mt-3"><%= flash[:alert] %></div><% end %>
+
+      <hr class="my-4">
+
+      <% if @reading_circle.open? %>
+        <div class="alert alert-light border small d-flex align-items-start gap-2">
+          <i class="fas fa-bookmark mt-1"></i>
+          <span><%= t("reading_circles.portal.personal_link_hint") %></span>
+        </div>
+        <h2 class="h5 mb-3"><%= t("reading_circles.portal.your_analysis_as", name: @participant.name) %></h2>
+        <% if @analysis.errors.any? %><div class="alert alert-danger"><%= @analysis.errors.full_messages.to_sentence %></div><% end %>
+        <% if @participant.submitted? %>
+          <p class="text-muted small"><i class="fas fa-check me-1"></i><%= t("reading_circles.portal.last_sent_at", date: l(@participant.submitted_at, format: :long)) %></p>
+        <% end %>
+        <%= form_with model: @analysis, url: reading_circle_portal_path(@participant.token), method: :patch, scope: :reading_circle_analysis do |form| %>
+          <%= render "reading_circle_responses/analysis_fields", form: form, analysis: @analysis %>
+          <div class="text-end"><%= form.submit @participant.submitted? ? t("reading_circles.portal.update") : t("reading_circles.portal.submit"), class: "btn btn-primary" %></div>
+        <% end %>
+      <% else %>
+        <div class="alert alert-secondary"><i class="fas fa-lock me-2"></i><%= t("reading_circles.portal.closed_notice") %></div>
+        <% if @reading_circle.conclusion.present? %>
+          <h2 class="h5"><%= t("reading_circles.conclusion.title") %></h2>
+          <div class="journey-prose mb-4"><%= rich_text_content(@reading_circle.conclusion) %></div>
+        <% end %>
+        <% if @participant.submitted? && @participant.reading_circle_analysis %>
+          <h2 class="h6"><%= t("reading_circles.portal.your_analysis") %></h2>
+          <% analysis = @participant.reading_circle_analysis %>
+          <div class="border rounded p-3">
+            <% if analysis.visible_body? %><div class="journey-prose mb-2"><%= rich_text_content(analysis.body) %></div><% end %>
+            <%= render "reading_circles/files", files: analysis.attachments %>
+          </div>
+        <% end %>
+      <% end %>
+    </div>
+  </div>
+</div>

@@ -6,6 +6,7 @@
     <%= render "shared/favoritable_nav_link", key: "radar_items", icon: "fa-satellite-dish", label: t("radar.title"), path: radar_items_path, active: controller_name == "radar_items" %>
     <%= render "shared/favoritable_nav_link", key: "research_contributors_mine", icon: "fa-user-check", label: t("research_collaboration.mine.navigation"), path: mine_research_contributors_path, active: controller_name == "research_contributors" %>
     <%= render "shared/favoritable_nav_link", key: "delphi_mine", icon: "fa-people-arrows", label: t("journey.research.delphi.mine.title"), path: mine_delphi_studies_path, active: controller_name == "delphi_studies" && action_name == "mine" %>
+    <%= render "shared/favoritable_nav_link", key: "reading_circles_mine", icon: "fa-book-open-reader", label: t("reading_circles.mine.title"), path: mine_reading_circles_path, active: controller_name == "reading_circles" && action_name == "mine" %>
   </div>
 </div>
 <div class="sidebar-group <%= "is-open" if community_section_active %>">

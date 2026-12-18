@@ -12,6 +12,7 @@ class NavigationItem
     Definition.new(key: "radar_items", icon: "fa-satellite-dish", label_key: "radar.title", path_method: :radar_items_path),
     Definition.new(key: "research_contributors_mine", icon: "fa-user-check", label_key: "research_collaboration.mine.navigation", path_method: :mine_research_contributors_path),
     Definition.new(key: "delphi_mine", icon: "fa-people-arrows", label_key: "journey.research.delphi.mine.title", path_method: :mine_delphi_studies_path),
+    Definition.new(key: "reading_circles_mine", icon: "fa-book-open-reader", label_key: "reading_circles.mine.title", path_method: :mine_reading_circles_path),
     Definition.new(key: "discussions", icon: "fa-comments", label_key: "app.navigation.discussions", path_method: :discussions_path),
     Definition.new(key: "timeline", icon: "fa-stream", label_key: "app.navigation.timeline", path_method: :timeline_path),
     Definition.new(key: "discover", icon: "fa-compass", label_key: "journey.discover.title", path_method: :discover_path),

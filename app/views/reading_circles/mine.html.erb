@@ -1,0 +1,67 @@
+<% content_for :title, t("reading_circles.mine.title") %>
+
+<section class="journey-panel">
+  <div class="journey-panel-header">
+    <div>
+      <span><%= t("reading_circles.mine.eyebrow") %></span>
+      <h2><%= t("reading_circles.mine.participating_title") %></h2>
+    </div>
+    <span class="badge text-bg-warning"><%= @participations.count { |participant| participant.reading_circle.open? && !participant.submitted? } %></span>
+  </div>
+
+  <div class="journey-list">
+    <% @participations.each do |participant| %>
+      <% circle = participant.reading_circle %>
+      <div class="journey-list-item">
+        <span class="flex-grow-1">
+          <strong><%= circle.title %></strong>
+          <small>
+            <%= circle.research_project.title %> · <%= t("reading_circles.statuses.#{circle.status}") %>
+            <% if circle.open? && circle.due_date.present? %> · <%= t("reading_circles.due_date_label", date: l(circle.due_date, format: :default)) %><% end %>
+            · <%= participant.submitted? ? t("reading_circles.participants.statuses.submitted") : t("reading_circles.participants.statuses.pending") %>
+          </small>
+        </span>
+        <% label = if circle.closed? then t("reading_circles.mine.view") elsif participant.submitted? then t("reading_circles.mine.edit_analysis") else t("reading_circles.mine.respond") end %>
+        <%= link_to label, reading_circle_portal_path(participant.token), class: "btn btn-sm #{circle.open? && !participant.submitted? ? "btn-primary" : "btn-outline-primary"}" %>
+      </div>
+    <% end %>
+
+    <% if @participations.empty? %>
+      <div class="journey-empty">
+        <i class="fas fa-book-open-reader"></i>
+        <p><%= t("reading_circles.mine.no_participations") %></p>
+      </div>
+    <% end %>
+  </div>
+</section>
+
+<section class="journey-panel mt-4">
+  <div class="journey-panel-header">
+    <div>
+      <span><%= t("reading_circles.mine.eyebrow") %></span>
+      <h2><%= t("reading_circles.mine.managed_title") %></h2>
+    </div>
+  </div>
+
+  <div class="journey-list">
+    <% @managed_circles.each do |circle| %>
+      <div class="journey-list-item">
+        <span class="flex-grow-1">
+          <strong><%= circle.title %></strong>
+          <small>
+            <%= circle.research_project.title %> · <%= t("reading_circles.statuses.#{circle.status}") %>
+            · <%= t("reading_circles.summary_line", submitted: circle.submitted_participants.count, participants: circle.active_participants.count) %>
+          </small>
+        </span>
+        <%= link_to t("reading_circles.mine.manage"), research_project_reading_circle_path(circle.research_project, circle), class: "btn btn-sm btn-outline-primary" %>
+      </div>
+    <% end %>
+
+    <% if @managed_circles.empty? %>
+      <div class="journey-empty">
+        <i class="fas fa-book-open"></i>
+        <p><%= t("reading_circles.mine.no_managed") %></p>
+      </div>
+    <% end %>
+  </div>
+</section>

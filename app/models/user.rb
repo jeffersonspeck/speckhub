@@ -33,6 +33,8 @@ class User < ApplicationRecord
   has_many :radar_pins, dependent: :destroy
   has_many :delphi_studies, dependent: :destroy
   has_many :delphi_participants, dependent: :nullify
+  has_many :reading_circles, dependent: :destroy
+  has_many :reading_circle_participants, dependent: :nullify
   has_many :research_contributions, class_name: "ResearchContributor", dependent: :nullify
   has_many :follows, foreign_key: :follower_id, dependent: :destroy
   has_many :followers, as: :followable, class_name: "Follow", dependent: :destroy
@@ -140,6 +142,7 @@ class User < ApplicationRecord
   def after_confirmation
     ResearchContributors::LinkPendingByEmail.new(self).call
     link_delphi_participants!
+    link_reading_circle_participants!
   end
 
   def reset_password(new_password, new_password_confirmation)
@@ -166,6 +169,12 @@ class User < ApplicationRecord
 
   def link_delphi_participants!
     DelphiParticipant.where(user_id: nil).where("LOWER(email) = ?", email.downcase).find_each do |participant|
+      participant.update(user_id: id)
+    end
+  end
+
+  def link_reading_circle_participants!
+    ReadingCircleParticipant.where(user_id: nil).where("LOWER(email) = ?", email.downcase).find_each do |participant|
       participant.update(user_id: id)
     end
   end

@@ -1,0 +1,7 @@
+<%# locals: form:, analysis: — the participant's analysis text and attachments %>
+<div class="mb-3">
+  <%= form.label :body, t("reading_circles.portal.body_label"), class: "form-label" %>
+  <%= form.text_area :body, class: "form-control", rows: 10, maxlength: 50_000, placeholder: t("reading_circles.portal.body_placeholder") %>
+</div>
+<%= render "shared/attachment_dropzone", form: form, field: :attachments, label: t("reading_circles.portal.attachments_label"), field_hint: t("reading_circles.portal.attachments_hint") %>
+<%= render "shared/attachment_removal", form: form, field: :attachments %>

@@ -1,0 +1,208 @@
+<% content_for :title, @reading_circle.title %>
+<%= render "shared/flash" %>
+<% submitted = @participants.select(&:submitted?) %>
+<div class="page-heading">
+  <div class="page-heading-copy">
+    <span class="page-eyebrow"><%= link_to @research_project.title, @research_project %> &middot; <%= t("reading_circles.title") %></span>
+    <h1><%= @reading_circle.title %></h1>
+    <% if @reading_circle.due_date.present? %>
+      <p class="text-muted small mb-0"><i class="fas fa-calendar-days me-1"></i><%= t("reading_circles.due_date_label", date: l(@reading_circle.due_date, format: :default)) %></p>
+    <% end %>
+  </div>
+  <div class="d-flex flex-wrap gap-2 align-items-start">
+    <span class="badge text-bg-<%= @reading_circle.open? ? "primary" : "success" %> align-self-center"><%= t("reading_circles.statuses.#{@reading_circle.status}") %></span>
+    <%= link_to research_project_path(@research_project, anchor: "rodas-de-leitura"), class: "btn btn-light border" do %><i class="fas fa-arrow-left me-2"></i><%= t("app.common.back") %><% end %>
+    <div class="btn-group">
+      <%= link_to report_pdf_research_project_reading_circle_path(@research_project, @reading_circle), class: "btn btn-light border", target: "_blank", rel: "noopener" do %><i class="fas fa-print me-2"></i><%= t("reading_circles.export_pdf") %><% end %>
+      <button type="button" class="btn btn-light border dropdown-toggle dropdown-toggle-split" data-bs-toggle="dropdown" aria-expanded="false"><span class="visually-hidden"><%= t("reading_circles.export_options") %></span></button>
+      <ul class="dropdown-menu dropdown-menu-end">
+        <li><%= link_to report_pdf_research_project_reading_circle_path(@research_project, @reading_circle, anonymize: 1), class: "dropdown-item", target: "_blank", rel: "noopener" do %><i class="fas fa-user-secret me-2"></i><%= t("reading_circles.export_pdf_anonymized") %><% end %></li>
+      </ul>
+    </div>
+    <%= link_to edit_research_project_reading_circle_path(@research_project, @reading_circle), class: "btn btn-light border" do %><i class="fas fa-pen me-2"></i><%= t("app.common.edit") %><% end %>
+    <%= button_to research_project_reading_circle_path(@research_project, @reading_circle), method: :delete, class: "btn btn-outline-danger", form: { data: { turbo_confirm: t("reading_circles.confirm_remove") } } do %><i class="fas fa-trash me-2"></i><%= t("app.common.delete") %><% end %>
+  </div>
+</div>
+
+<section class="journey-panel mb-4">
+  <div class="journey-panel-header"><h2 class="mb-0"><%= t("reading_circles.text_title") %></h2></div>
+  <div class="p-4">
+    <% if @reading_circle.description.present? %><div class="journey-prose mb-3"><%= rich_text_content(@reading_circle.description) %></div><% end %>
+    <%= render "reading_circles/files", files: @reading_circle.files %>
+    <% if @reading_circle.description.blank? && !@reading_circle.files.attached? %><p class="text-muted mb-0"><%= t("reading_circles.no_text") %></p><% end %>
+  </div>
+</section>
+
+<section class="journey-panel mb-4" id="conclusao">
+  <div class="journey-panel-header">
+    <div><span><%= t("reading_circles.conclusion.eyebrow") %></span><h2><%= t("reading_circles.conclusion.title") %></h2></div>
+    <% if @reading_circle.open? %>
+      <button type="button" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#close-circle-modal"><i class="fas fa-lock me-1"></i><%= t("reading_circles.conclusion.close") %></button>
+    <% else %>
+      <div class="d-flex gap-2">
+        <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-toggle="modal" data-bs-target="#close-circle-modal"><i class="fas fa-pen me-1"></i><%= t("reading_circles.conclusion.edit") %></button>
+        <%= button_to reopen_research_project_reading_circle_path(@research_project, @reading_circle), method: :patch, class: "btn btn-outline-primary btn-sm", form: { data: { turbo_confirm: t("reading_circles.conclusion.confirm_reopen") } } do %><i class="fas fa-lock-open me-1"></i><%= t("reading_circles.conclusion.reopen") %><% end %>
+      </div>
+    <% end %>
+  </div>
+  <div class="p-4">
+    <% if @reading_circle.closed? %>
+      <p class="text-muted small"><%= t("reading_circles.conclusion.closed_at", date: l(@reading_circle.closed_at, format: :long)) if @reading_circle.closed_at %></p>
+      <% if @reading_circle.conclusion.present? %>
+        <div class="journey-prose"><%= rich_text_content(@reading_circle.conclusion) %></div>
+      <% else %>
+        <p class="text-muted mb-0"><%= t("reading_circles.conclusion.empty") %></p>
+      <% end %>
+    <% else %>
+      <p class="text-muted small mb-0"><%= t("reading_circles.conclusion.open_hint") %></p>
+    <% end %>
+  </div>
+</section>
+
+<section class="journey-panel mb-4" id="participantes">
+  <div class="journey-panel-header">
+    <div><span><%= t("reading_circles.participants.eyebrow") %></span><h2><%= t("reading_circles.participants.title") %></h2></div>
+    <button type="button" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#invite-reading-participant-modal"><i class="fas fa-user-plus me-1"></i><%= t("reading_circles.participants.invite") %></button>
+  </div>
+  <div class="p-4">
+    <div class="border rounded p-3 mb-4">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div>
+          <strong><i class="fas fa-link me-1"></i><%= t("reading_circles.open_link.title") %></strong>
+          <div class="text-muted small"><%= @reading_circle.open_link_enabled? ? t("reading_circles.open_link.enabled_hint") : t("reading_circles.open_link.disabled_hint") %></div>
+        </div>
+        <%= button_to toggle_open_link_research_project_reading_circle_path(@research_project, @reading_circle), method: :patch, class: "btn btn-sm #{@reading_circle.open_link_enabled? ? "btn-outline-secondary" : "btn-outline-primary"}" do %>
+          <%= @reading_circle.open_link_enabled? ? t("reading_circles.open_link.disable") : t("reading_circles.open_link.enable") %>
+        <% end %>
+      </div>
+      <% if @reading_circle.open_link_enabled? %>
+        <div class="input-group mt-3">
+          <input type="text" class="form-control" readonly value="<%= reading_circle_open_link_url(@reading_circle.public_token) %>" aria-label="<%= t("reading_circles.open_link.title") %>">
+          <button type="button" class="btn btn-outline-primary" data-controller="copy-link" data-action="copy-link#copy"
+                  data-copy-link-url-value="<%= reading_circle_open_link_url(@reading_circle.public_token) %>"
+                  data-copy-link-copied-value="<%= t("reading_circles.participants.link_copied") %>">
+            <i class="fas fa-copy me-1"></i><span data-copy-link-target="label"><%= t("reading_circles.participants.copy_link") %></span>
+          </button>
+        </div>
+      <% end %>
+    </div>
+
+    <% if @participants.any? %>
+      <div class="table-responsive">
+        <table class="table align-middle">
+          <thead>
+            <tr>
+              <th><%= t("reading_circles.participants.fields.name") %></th>
+              <th><%= t("reading_circles.participants.fields.origin") %></th>
+              <th><%= t("reading_circles.participants.fields.status") %></th>
+              <th class="text-end"></th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @participants.each do |participant| %>
+              <tr>
+                <td><strong><%= participant.name %></strong><% if participant.email.present? %><div class="text-muted small"><%= participant.email %></div><% end %></td>
+                <td><span class="badge text-bg-light text-dark border"><%= t("reading_circles.participants.sources.#{participant.source}") %></span></td>
+                <td>
+                  <% if participant.submitted? %>
+                    <span class="badge text-bg-success"><%= t("reading_circles.participants.statuses.submitted") %></span>
+                    <div class="text-muted small"><%= l(participant.submitted_at, format: :short) %></div>
+                  <% else %>
+                    <span class="badge text-bg-secondary"><%= t("reading_circles.participants.statuses.pending") %></span>
+                  <% end %>
+                </td>
+                <td class="text-end">
+                  <div class="btn-group">
+                    <button type="button" class="btn btn-sm btn-outline-secondary" title="<%= t("reading_circles.participants.copy_link_hint") %>"
+                            data-controller="copy-link" data-action="copy-link#copy"
+                            data-copy-link-url-value="<%= reading_circle_portal_url(participant.token) %>"
+                            data-copy-link-copied-value="<%= t("reading_circles.participants.link_copied") %>">
+                      <i class="fas fa-link me-1"></i><span data-copy-link-target="label"><%= t("reading_circles.participants.copy_link") %></span>
+                    </button>
+                    <% if participant.email.present? && !participant.submitted? %>
+                      <%= button_to t("reading_circles.participants.resend"), resend_invite_research_project_reading_circle_reading_circle_participant_path(@research_project, @reading_circle, participant), method: :post, class: "btn btn-sm btn-outline-secondary" %>
+                    <% end %>
+                    <%= button_to t("app.common.delete"), research_project_reading_circle_reading_circle_participant_path(@research_project, @reading_circle, participant), method: :delete, class: "btn btn-sm btn-outline-danger", form: { data: { turbo_confirm: t("reading_circles.participants.confirm_remove") } } %>
+                  </div>
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    <% else %>
+      <p class="text-muted mb-0"><%= t("reading_circles.participants.empty") %></p>
+    <% end %>
+  </div>
+</section>
+
+<section class="journey-panel mb-4" id="analises">
+  <div class="journey-panel-header">
+    <div><span><%= t("reading_circles.analyses.eyebrow") %></span><h2><%= t("reading_circles.analyses.title") %></h2></div>
+    <span class="badge text-bg-light text-dark border"><%= t("reading_circles.analyses.count", submitted: submitted.size, total: @participants.size) %></span>
+  </div>
+  <div class="p-4">
+    <% if submitted.any? %>
+      <% submitted.each do |participant| %>
+        <% analysis = participant.reading_circle_analysis %>
+        <article class="border rounded p-3 mb-3">
+          <div class="d-flex flex-wrap justify-content-between gap-2 mb-2">
+            <strong><%= participant.name %></strong>
+            <span class="text-muted small"><%= t("reading_circles.analyses.sent_at", date: l(participant.submitted_at, format: :long)) %></span>
+          </div>
+          <% if analysis&.visible_body? %><div class="journey-prose mb-2"><%= rich_text_content(analysis.body) %></div><% end %>
+          <% if analysis %><%= render "reading_circles/files", files: analysis.attachments %><% end %>
+        </article>
+      <% end %>
+    <% else %>
+      <p class="text-muted mb-0"><%= t("reading_circles.analyses.empty") %></p>
+    <% end %>
+  </div>
+</section>
+
+<div class="modal fade" id="invite-reading-participant-modal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title"><%= t("reading_circles.participants.invite") %></h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="<%= t('app.common.close') %>"></button>
+      </div>
+      <div class="modal-body" data-controller="delphi-participant-form">
+        <%= form_with model: @new_participant, url: research_project_reading_circle_reading_circle_participants_path(@research_project, @reading_circle) do |form| %>
+          <div class="mb-3">
+            <%= render "shared/autocomplete_field",
+                       id: "reading_circle_participant_user_id",
+                       name: "reading_circle_participant[user_id]",
+                       label: t("reading_circles.participants.registered_user"),
+                       url: autocomplete_path(resource: "users", context: "contributors"),
+                       placeholder: t("reading_circles.participants.search_user"),
+                       extra_data: { action: "change->delphi-participant-form#fillFromUser" } %>
+            <div class="form-text"><%= t("reading_circles.participants.registered_user_hint") %></div>
+          </div>
+          <div class="mb-3"><%= form.label :name, t("reading_circles.participants.fields.name"), class: "form-label" %><%= form.text_field :name, class: "form-control", required: true, maxlength: 160, data: { delphi_participant_form_target: "name" } %></div>
+          <div class="mb-3"><%= form.label :email, t("reading_circles.participants.fields.email"), class: "form-label" %><%= form.email_field :email, class: "form-control", required: true, data: { delphi_participant_form_target: "email" } %></div>
+          <div class="text-end"><%= form.submit t("reading_circles.participants.invite"), class: "btn btn-primary" %></div>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="close-circle-modal" tabindex="-1" aria-hidden="true" data-turbo="false">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title"><%= @reading_circle.open? ? t("reading_circles.conclusion.close") : t("reading_circles.conclusion.edit") %></h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="<%= t('app.common.close') %>"></button>
+      </div>
+      <div class="modal-body">
+        <%= form_with model: @reading_circle, url: close_research_project_reading_circle_path(@research_project, @reading_circle), method: :patch do |form| %>
+          <p class="text-muted small"><%= t("reading_circles.conclusion.modal_hint") %></p>
+          <%= form.label :conclusion, t("reading_circles.conclusion.title"), class: "form-label" %>
+          <%= form.text_area :conclusion, class: "form-control mb-3", rows: 8, data: { research_project_id: @research_project.id } %>
+          <div class="text-end"><%= form.submit @reading_circle.open? ? t("reading_circles.conclusion.close") : t("app.common.save"), class: "btn btn-primary" %></div>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>

@@ -129,6 +129,37 @@ class ResearchProjectsControllerTest < ActionDispatch::IntegrationTest
     assert_select "#delphi", count: 1
   end
 
+  test "a person linked only to the parent project reads its research but cannot act on it" do
+    owner = users(:one)
+    co_advisor = users(:member)
+    portfolio = owner.research_portfolios.create!(name: "Doutorado compartilhado", research_project_type: ResearchProjectType.default_type)
+    research = owner.research_projects.create!(title: "Pesquisa interna do doutorado", research_portfolio: portfolio, visibility: :private_record)
+    outside = owner.research_projects.create!(title: "Pesquisa fora do doutorado", visibility: :private_record)
+    link = portfolio.research_contributors.create!(user: co_advisor)
+
+    sign_in co_advisor
+    get research_project_url(research)
+    assert_response :not_found
+
+    link.accept!
+    sign_in co_advisor
+    get research_project_url(research)
+    assert_response :success
+    assert_select "#delphi", count: 1
+    assert_select "form[action='#{research_project_updates_path(research)}']", count: 0
+
+    sign_in co_advisor
+    get research_project_url(outside)
+    assert_response :not_found
+
+    sign_in co_advisor
+    post research_project_updates_url(research), params: { research_project_update: { title: "Tentativa" } }
+    assert_response :not_found
+    sign_in co_advisor
+    get edit_research_project_url(research)
+    assert_response :not_found
+  end
+
   test "index filters by title, author, type, and date" do
     user = users(:member)
     user.research_projects.destroy_all

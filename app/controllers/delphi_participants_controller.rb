@@ -1,6 +1,9 @@
 class DelphiParticipantsController < ApplicationController
+  include ResearchProjectAccess
+
   before_action :ensure_personal_area!
-  before_action :set_accessible_delphi_study
+  before_action :set_readable_delphi_study, only: :show
+  before_action :set_accessible_delphi_study, except: :show
   before_action :set_delphi_participant, only: %i[show update destroy resend_invite]
 
   def show
@@ -38,8 +41,13 @@ class DelphiParticipantsController < ApplicationController
 
   private
 
+  def set_readable_delphi_study
+    @research_project = find_readable_research_project(params[:research_project_id])
+    @delphi_study = @research_project.delphi_studies.find(params[:delphi_study_id])
+  end
+
   def set_accessible_delphi_study
-    @research_project = ResearchProject.owned_or_contributed_by(current_user).find(params[:research_project_id])
+    @research_project = find_editable_research_project(params[:research_project_id])
     @delphi_study = @research_project.delphi_studies.find(params[:delphi_study_id])
   end
 

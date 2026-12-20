@@ -1,6 +1,8 @@
 <% content_for :title, @reading_circle.title %>
 <%= render "shared/flash" %>
 <% submitted = @participants.select(&:submitted?) %>
+<%# People linked only to the parent project read the circle but get none of the controls. %>
+<% editable = research_project_editable? %>
 <div class="page-heading">
   <div class="page-heading-copy">
     <span class="page-eyebrow"><%= link_to @research_project.title, @research_project %> &middot; <%= t("reading_circles.title") %></span>
@@ -19,8 +21,10 @@
         <li><%= link_to report_pdf_research_project_reading_circle_path(@research_project, @reading_circle, anonymize: 1), class: "dropdown-item", target: "_blank", rel: "noopener" do %><i class="fas fa-user-secret me-2"></i><%= t("reading_circles.export_pdf_anonymized") %><% end %></li>
       </ul>
     </div>
-    <%= link_to edit_research_project_reading_circle_path(@research_project, @reading_circle), class: "btn btn-light border" do %><i class="fas fa-pen me-2"></i><%= t("app.common.edit") %><% end %>
-    <%= button_to research_project_reading_circle_path(@research_project, @reading_circle), method: :delete, class: "btn btn-outline-danger", form: { data: { turbo_confirm: t("reading_circles.confirm_remove") } } do %><i class="fas fa-trash me-2"></i><%= t("app.common.delete") %><% end %>
+    <% if editable %>
+      <%= link_to edit_research_project_reading_circle_path(@research_project, @reading_circle), class: "btn btn-light border" do %><i class="fas fa-pen me-2"></i><%= t("app.common.edit") %><% end %>
+      <%= button_to research_project_reading_circle_path(@research_project, @reading_circle), method: :delete, class: "btn btn-outline-danger", form: { data: { turbo_confirm: t("reading_circles.confirm_remove") } } do %><i class="fas fa-trash me-2"></i><%= t("app.common.delete") %><% end %>
+    <% end %>
   </div>
 </div>
 
@@ -36,7 +40,8 @@
 <section class="journey-panel mb-4" id="conclusao">
   <div class="journey-panel-header">
     <div><span><%= t("reading_circles.conclusion.eyebrow") %></span><h2><%= t("reading_circles.conclusion.title") %></h2></div>
-    <% if @reading_circle.open? %>
+    <% if !editable %>
+    <% elsif @reading_circle.open? %>
       <button type="button" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#close-circle-modal"><i class="fas fa-lock me-1"></i><%= t("reading_circles.conclusion.close") %></button>
     <% else %>
       <div class="d-flex gap-2">
@@ -62,9 +67,12 @@
 <section class="journey-panel mb-4" id="participantes">
   <div class="journey-panel-header">
     <div><span><%= t("reading_circles.participants.eyebrow") %></span><h2><%= t("reading_circles.participants.title") %></h2></div>
-    <button type="button" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#invite-reading-participant-modal"><i class="fas fa-user-plus me-1"></i><%= t("reading_circles.participants.invite") %></button>
+    <% if editable %>
+      <button type="button" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#invite-reading-participant-modal"><i class="fas fa-user-plus me-1"></i><%= t("reading_circles.participants.invite") %></button>
+    <% end %>
   </div>
   <div class="p-4">
+    <% if editable %>
     <div class="border rounded p-3 mb-4">
       <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
         <div>
@@ -86,6 +94,7 @@
         </div>
       <% end %>
     </div>
+    <% end %>
 
     <% if @participants.any? %>
       <div class="table-responsive">
@@ -112,6 +121,7 @@
                   <% end %>
                 </td>
                 <td class="text-end">
+                  <% if editable %>
                   <div class="btn-group">
                     <button type="button" class="btn btn-sm btn-outline-secondary" title="<%= t("reading_circles.participants.copy_link_hint") %>"
                             data-controller="copy-link" data-action="copy-link#copy"
@@ -124,6 +134,7 @@
                     <% end %>
                     <%= button_to t("app.common.delete"), research_project_reading_circle_reading_circle_participant_path(@research_project, @reading_circle, participant), method: :delete, class: "btn btn-sm btn-outline-danger", form: { data: { turbo_confirm: t("reading_circles.participants.confirm_remove") } } %>
                   </div>
+                  <% end %>
                 </td>
               </tr>
             <% end %>
@@ -160,6 +171,7 @@
   </div>
 </section>
 
+<% if editable %>
 <div class="modal fade" id="invite-reading-participant-modal" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content">
@@ -206,3 +218,4 @@
     </div>
   </div>
 </div>
+<% end %>

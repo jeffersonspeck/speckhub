@@ -99,11 +99,11 @@
   </div>
 </section>
 
-<% if @research_project_participant %>
+<% if @research_project_reader %>
   <section class="journey-panel mt-4" id="delphi">
     <div class="journey-panel-header">
       <div><span><%= t("journey.research.delphi.eyebrow") %></span><h2><%= t("journey.research.delphi.title") %></h2></div>
-      <% if current_user.admin? || current_user.master? %>
+      <% if @research_project_participant && (current_user.admin? || current_user.master?) %>
         <%= link_to new_research_project_delphi_study_path(@research_project), class: "btn btn-primary btn-sm" do %><i class="fas fa-plus me-1"></i><%= t("journey.research.delphi.new") %><% end %>
       <% end %>
     </div>
@@ -132,11 +132,13 @@
   </section>
 <% end %>
 
-<% if @research_project_participant %>
+<% if @research_project_reader %>
   <section class="journey-panel mt-4" id="rodas-de-leitura">
     <div class="journey-panel-header">
       <div><span><%= t("reading_circles.eyebrow") %></span><h2><%= t("reading_circles.plural_title") %></h2></div>
-      <%= link_to new_research_project_reading_circle_path(@research_project), class: "btn btn-primary btn-sm" do %><i class="fas fa-plus me-1"></i><%= t("reading_circles.new") %><% end %>
+      <% if @research_project_participant %>
+        <%= link_to new_research_project_reading_circle_path(@research_project), class: "btn btn-primary btn-sm" do %><i class="fas fa-plus me-1"></i><%= t("reading_circles.new") %><% end %>
+      <% end %>
     </div>
     <div class="p-4">
       <% if @research_project.reading_circles.any? %>

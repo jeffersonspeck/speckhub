@@ -23,6 +23,8 @@ class ResearchProjectsController < ApplicationController
 
   def show
     @research_project_participant = owner? || current_contributor&.accepted?
+    # Also true for people linked only to the parent project: they read Delphi and reading circles too.
+    @research_project_reader = @research_project_participant || ResearchProject.readable_by(current_user).exists?(@research_project.id)
     @research_project_update = @research_project.research_project_updates.new
     @update_status_filter = params[:update_status] if ResearchProjectUpdate.statuses.key?(params[:update_status])
     updates = @research_project.research_project_updates.includes(:user, comments: [:user, attachments_attachments: :blob], attachments_attachments: :blob).prioritized

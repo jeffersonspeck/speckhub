@@ -164,6 +164,7 @@ pt-BR:
           new_hint: "Proposições não consensuais da última rodada encerrada são copiadas automaticamente. Revise, ajuste ou adicione novas proposições antes de abrir a rodada."
           empty: "Nenhuma rodada criada ainda."
           manage: "Gerenciar"
+          view: "Ver"
           create: "Criar rodada"
           open: "Abrir rodada"
           close: "Encerrar rodada"

@@ -1,6 +1,11 @@
 class DelphiStudiesController < ApplicationController
+  include ResearchProjectAccess
+
+  READ_ACTIONS = %i[show report_pdf].freeze
+
   before_action :ensure_personal_area!
-  before_action :set_accessible_research_project, except: :mine
+  before_action :set_readable_research_project, only: READ_ACTIONS
+  before_action :set_accessible_research_project, except: [:mine, *READ_ACTIONS]
   before_action :set_delphi_study, only: %i[show edit update destroy complete toggle_public_results report_pdf]
   before_action :ensure_platform_administrator!, only: %i[new create]
 
@@ -80,8 +85,12 @@ class DelphiStudiesController < ApplicationController
 
   private
 
+  def set_readable_research_project
+    @research_project = find_readable_research_project(params[:research_project_id])
+  end
+
   def set_accessible_research_project
-    @research_project = ResearchProject.owned_or_contributed_by(current_user).find(params[:research_project_id])
+    @research_project = find_editable_research_project(params[:research_project_id])
   end
 
   def set_delphi_study

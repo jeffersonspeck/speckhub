@@ -39,7 +39,12 @@ class ResearchProject < ApplicationRecord
   }
   scope :owned_by, ->(user) { where(user_id: user.id) }
   scope :contributed_by, ->(user) { owned_or_contributed_by(user).where.not(user_id: user.id) }
-  scope :visible_to, ->(user) { owned_or_contributed_by(user).or(where(visibility: visibilities[:public_record])) }
+  # Read-only reach of the parent project (e.g. a co-advisor linked to the doctorate):
+  # sees every research inside it, but only owners/contributors of the research itself may act on it.
+  scope :in_portfolio_of, ->(user) { where(research_portfolio_id: ResearchPortfolio.owned_or_contributed_by(user).select(:id)) }
+  # Everything inside the research (timeline, Delphi, reading circles) may be read by these people.
+  scope :readable_by, ->(user) { owned_or_contributed_by(user).or(in_portfolio_of(user)) }
+  scope :visible_to, ->(user) { readable_by(user).or(where(visibility: visibilities[:public_record])) }
 
   def notifiable_users(exclude: nil)
     people = []

@@ -164,6 +164,7 @@ en:
           new_hint: "Non-consensual statements from the last closed round are copied over automatically. Review, adjust or add new statements before opening the round."
           empty: "No round created yet."
           manage: "Manage"
+          view: "View"
           create: "Create round"
           open: "Open round"
           close: "Close round"

@@ -1,8 +1,12 @@
 class ReadingCirclesController < ApplicationController
   include AttachmentMerging
+  include ResearchProjectAccess
+
+  READ_ACTIONS = %i[show report_pdf].freeze
 
   before_action :ensure_personal_area!
-  before_action :set_accessible_research_project, except: :mine
+  before_action :set_readable_research_project, only: READ_ACTIONS
+  before_action :set_accessible_research_project, except: [:mine, *READ_ACTIONS]
   before_action :set_reading_circle, only: %i[show edit update destroy close reopen toggle_open_link report_pdf]
 
   def mine
@@ -73,8 +77,12 @@ class ReadingCirclesController < ApplicationController
 
   private
 
+  def set_readable_research_project
+    @research_project = find_readable_research_project(params[:research_project_id])
+  end
+
   def set_accessible_research_project
-    @research_project = ResearchProject.owned_or_contributed_by(current_user).find(params[:research_project_id])
+    @research_project = find_editable_research_project(params[:research_project_id])
   end
 
   def set_reading_circle

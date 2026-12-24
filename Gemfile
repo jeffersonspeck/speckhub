@@ -9,7 +9,7 @@ gem 'rack', '~> 3.2'
 gem 'zeitwerk', '~> 2.7'
 gem "puma", "~> 7.2"
 gem "importmap-rails"
-gem "rubyzip", "~> 3.2"
+gem "rubyzip", "~> 3.8"
 gem "turbo-rails"
 gem "stimulus-rails"
 gem "jbuilder"

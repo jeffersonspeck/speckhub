@@ -7,7 +7,7 @@ gem "sprockets-rails"
 gem "pg", "~> 1.6", force_ruby_platform: true
 gem 'rack', '~> 3.2'
 gem 'zeitwerk', '~> 2.7'
-gem "puma", "~> 7.2"
+gem "puma", "~> 8.2"
 gem "importmap-rails"
 gem "rubyzip", "~> 3.2"
 gem "turbo-rails"

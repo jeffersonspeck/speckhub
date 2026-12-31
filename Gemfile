@@ -6,7 +6,7 @@ gem "sprockets-rails"
 # Compiled from source: the precompiled build needs a newer glibc than the production server has.
 gem "pg", "~> 1.6", force_ruby_platform: true
 gem 'rack', '~> 3.2'
-gem 'zeitwerk', '~> 2.7'
+gem 'zeitwerk', '~> 2.8'
 gem "puma", "~> 7.2"
 gem "importmap-rails"
 gem "rubyzip", "~> 3.2"

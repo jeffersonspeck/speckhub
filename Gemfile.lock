@@ -397,10 +397,6 @@ GEM
       racc
     pdf-core (0.10.0)
     pg (1.7.1)
-    pg (1.7.1-aarch64-linux)
-    pg (1.7.1-arm64-darwin)
-    pg (1.7.1-x86_64-darwin)
-    pg (1.7.1-x86_64-linux)
     popper_js (2.11.8)
     pp (0.6.4)
       prettyprint
@@ -606,7 +602,7 @@ GEM
       railties (>= 3.1.0)
     xpath (3.2.0)
       nokogiri (~> 1.8)
-    zeitwerk (2.8.3)
+    zeitwerk (2.8.4)
 
 PLATFORMS
   aarch64-linux
@@ -667,7 +663,7 @@ DEPENDENCIES
   web-console
   whenever
   wysihtml5-rails
-  zeitwerk (~> 2.7)
+  zeitwerk (~> 2.8)
 
 RUBY VERSION
    ruby 3.4.13p195
